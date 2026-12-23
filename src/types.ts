@@ -1,8 +1,16 @@
-export type DeskMood = 'studio' | 'wood' | 'graphite';
+export type DeskMood = 'light' | 'dark';
 
-export type TagStatus = 'active' | 'paused' | 'completed';
+export type TagStatus = 'todo' | 'inProgress' | 'completed';
 
-export type TagKind = 'demand' | 'client';
+export const TAG_STATUS_LABELS: Record<TagStatus, string> = {
+  todo: 'A fazer',
+  inProgress: 'Em andamento',
+  completed: 'Concluída',
+};
+
+export type TagKind = 'demand' | 'client' | 'dayOff';
+
+export const DAY_OFF_TAG_ID = 'marafon-day-off';
 
 export interface TagColorPalette {
   id: string;
@@ -19,6 +27,7 @@ export interface TimeSession {
   dateKey: string;     // YYYY-MM-DD (which day/line this session belongs to)
   startedAt: string;   // ISO timestamp
   endedAt: string | null; // ISO timestamp or null if currently running
+  manualMinutes?: number; // Fixed duration for manually recorded time
 }
 
 export interface Tag {
@@ -26,6 +35,7 @@ export interface Tag {
   name: string;
   kind?: TagKind;      // Defaults to 'demand' for backwards compatibility
   clientId?: string;   // For demand tags: client tag nested inside this demand
+  pendingDateKey?: string; // Initial hours move to the first day the tag is assigned to
   colorId: string;
   status: TagStatus;
   notes: string;
@@ -34,12 +44,13 @@ export interface Tag {
 }
 
 export function getTagKind(tag: Pick<Tag, 'kind'>): TagKind {
-  return tag.kind === 'client' ? 'client' : 'demand';
+  return tag.kind === 'client' || tag.kind === 'dayOff' ? tag.kind : 'demand';
 }
 
 export interface DayEntry {
   dateKey: string;     // YYYY-MM-DD
   text: string;        // Single-line blue Bic note
+  demandNotes?: Record<string, string>; // Daily descriptions keyed by demand ID
   tagIds: string[];    // Ordered tag IDs linked to this day
   updatedAt: string;
 }

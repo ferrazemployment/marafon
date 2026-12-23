@@ -1,0 +1,1050 @@
+{
+  "version": 1,
+  "entries": {
+    "2026-12-01": {
+      "dateKey": "2026-12-01",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-aurora-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-aurora-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-aurora-01",
+        "dem-aurora-02"
+      ],
+      "updatedAt": "2026-12-01T17:00:00.000Z"
+    },
+    "2026-12-02": {
+      "dateKey": "2026-12-02",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-aurora-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-brisa-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-aurora-02",
+        "dem-brisa-01"
+      ],
+      "updatedAt": "2026-12-02T17:00:00.000Z"
+    },
+    "2026-12-03": {
+      "dateKey": "2026-12-03",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-brisa-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-brisa-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-brisa-01",
+        "dem-brisa-02"
+      ],
+      "updatedAt": "2026-12-03T17:00:00.000Z"
+    },
+    "2026-12-04": {
+      "dateKey": "2026-12-04",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-brisa-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-cacto-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-brisa-02",
+        "dem-cacto-01"
+      ],
+      "updatedAt": "2026-12-04T17:00:00.000Z"
+    },
+    "2026-12-05": {
+      "dateKey": "2026-12-05",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-cacto-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-cacto-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-cacto-01",
+        "dem-cacto-02"
+      ],
+      "updatedAt": "2026-12-05T17:00:00.000Z"
+    },
+    "2026-12-06": {
+      "dateKey": "2026-12-06",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-cacto-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-delta-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-cacto-02",
+        "dem-delta-01"
+      ],
+      "updatedAt": "2026-12-06T17:00:00.000Z"
+    },
+    "2026-12-07": {
+      "dateKey": "2026-12-07",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-delta-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-delta-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-delta-01",
+        "dem-delta-02"
+      ],
+      "updatedAt": "2026-12-07T17:00:00.000Z"
+    },
+    "2026-12-08": {
+      "dateKey": "2026-12-08",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-delta-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-estrela-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-delta-02",
+        "dem-estrela-01"
+      ],
+      "updatedAt": "2026-12-08T17:00:00.000Z"
+    },
+    "2026-12-09": {
+      "dateKey": "2026-12-09",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-estrela-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-estrela-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-estrela-01",
+        "dem-estrela-02"
+      ],
+      "updatedAt": "2026-12-09T17:00:00.000Z"
+    },
+    "2026-12-10": {
+      "dateKey": "2026-12-10",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-estrela-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-farol-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-estrela-02",
+        "dem-farol-01"
+      ],
+      "updatedAt": "2026-12-10T17:00:00.000Z"
+    },
+    "2026-12-11": {
+      "dateKey": "2026-12-11",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-farol-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-farol-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-farol-01",
+        "dem-farol-02"
+      ],
+      "updatedAt": "2026-12-11T17:00:00.000Z"
+    },
+    "2026-12-12": {
+      "dateKey": "2026-12-12",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-farol-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-aurora-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-farol-02",
+        "dem-aurora-01"
+      ],
+      "updatedAt": "2026-12-12T17:00:00.000Z"
+    },
+    "2026-12-13": {
+      "dateKey": "2026-12-13",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-aurora-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-aurora-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-aurora-01",
+        "dem-aurora-02"
+      ],
+      "updatedAt": "2026-12-13T17:00:00.000Z"
+    },
+    "2026-12-14": {
+      "dateKey": "2026-12-14",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-aurora-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-brisa-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-aurora-02",
+        "dem-brisa-01"
+      ],
+      "updatedAt": "2026-12-14T17:00:00.000Z"
+    },
+    "2026-12-15": {
+      "dateKey": "2026-12-15",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-brisa-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-brisa-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-brisa-01",
+        "dem-brisa-02"
+      ],
+      "updatedAt": "2026-12-15T17:00:00.000Z"
+    },
+    "2026-12-16": {
+      "dateKey": "2026-12-16",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-brisa-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-cacto-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-brisa-02",
+        "dem-cacto-01"
+      ],
+      "updatedAt": "2026-12-16T17:00:00.000Z"
+    },
+    "2026-12-17": {
+      "dateKey": "2026-12-17",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-cacto-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-cacto-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-cacto-01",
+        "dem-cacto-02"
+      ],
+      "updatedAt": "2026-12-17T17:00:00.000Z"
+    },
+    "2026-12-18": {
+      "dateKey": "2026-12-18",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-cacto-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-delta-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-cacto-02",
+        "dem-delta-01"
+      ],
+      "updatedAt": "2026-12-18T17:00:00.000Z"
+    },
+    "2026-12-19": {
+      "dateKey": "2026-12-19",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-delta-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-delta-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-delta-01",
+        "dem-delta-02"
+      ],
+      "updatedAt": "2026-12-19T17:00:00.000Z"
+    },
+    "2026-12-20": {
+      "dateKey": "2026-12-20",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-delta-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-estrela-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-delta-02",
+        "dem-estrela-01"
+      ],
+      "updatedAt": "2026-12-20T17:00:00.000Z"
+    },
+    "2026-12-21": {
+      "dateKey": "2026-12-21",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-estrela-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-estrela-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-estrela-01",
+        "dem-estrela-02"
+      ],
+      "updatedAt": "2026-12-21T17:00:00.000Z"
+    },
+    "2026-12-22": {
+      "dateKey": "2026-12-22",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-estrela-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-farol-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-estrela-02",
+        "dem-farol-01"
+      ],
+      "updatedAt": "2026-12-22T17:00:00.000Z"
+    },
+    "2026-12-23": {
+      "dateKey": "2026-12-23",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-farol-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-farol-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-farol-01",
+        "dem-farol-02"
+      ],
+      "updatedAt": "2026-12-23T17:00:00.000Z"
+    },
+    "2026-12-24": {
+      "dateKey": "2026-12-24",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-farol-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-aurora-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-farol-02",
+        "dem-aurora-01"
+      ],
+      "updatedAt": "2026-12-24T17:00:00.000Z"
+    },
+    "2026-12-25": {
+      "dateKey": "2026-12-25",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-aurora-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-aurora-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-aurora-01",
+        "dem-aurora-02"
+      ],
+      "updatedAt": "2026-12-25T17:00:00.000Z"
+    },
+    "2026-12-26": {
+      "dateKey": "2026-12-26",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-aurora-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-brisa-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-aurora-02",
+        "dem-brisa-01"
+      ],
+      "updatedAt": "2026-12-26T17:00:00.000Z"
+    },
+    "2026-12-27": {
+      "dateKey": "2026-12-27",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-brisa-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-brisa-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-brisa-01",
+        "dem-brisa-02"
+      ],
+      "updatedAt": "2026-12-27T17:00:00.000Z"
+    },
+    "2026-12-28": {
+      "dateKey": "2026-12-28",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-brisa-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-cacto-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-brisa-02",
+        "dem-cacto-01"
+      ],
+      "updatedAt": "2026-12-28T17:00:00.000Z"
+    },
+    "2026-12-29": {
+      "dateKey": "2026-12-29",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-cacto-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-cacto-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-cacto-01",
+        "dem-cacto-02"
+      ],
+      "updatedAt": "2026-12-29T17:00:00.000Z"
+    },
+    "2026-12-30": {
+      "dateKey": "2026-12-30",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-cacto-02": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-delta-01": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-cacto-02",
+        "dem-delta-01"
+      ],
+      "updatedAt": "2026-12-30T17:00:00.000Z"
+    },
+    "2026-12-31": {
+      "dateKey": "2026-12-31",
+      "text": "Lorem ipsum — registrar andamento, decisões e próximos passos.",
+      "demandNotes": {
+        "dem-delta-01": "Lorem ipsum dolor sit amet; revisar pendências e registrar evidências.",
+        "dem-delta-02": "Lorem ipsum dolor sit amet; validar retorno e anotar próximos passos."
+      },
+      "tagIds": [
+        "dem-delta-01",
+        "dem-delta-02"
+      ],
+      "updatedAt": "2026-12-31T17:00:00.000Z"
+    }
+  },
+  "tags": {
+    "cli-aurora": {
+      "id": "cli-aurora",
+      "name": "AURORA",
+      "kind": "client",
+      "colorId": "rose",
+      "status": "todo",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": []
+    },
+    "cli-brisa": {
+      "id": "cli-brisa",
+      "name": "BRISA",
+      "kind": "client",
+      "colorId": "mint",
+      "status": "todo",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": []
+    },
+    "cli-cacto": {
+      "id": "cli-cacto",
+      "name": "CACTO",
+      "kind": "client",
+      "colorId": "gold",
+      "status": "todo",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": []
+    },
+    "cli-delta": {
+      "id": "cli-delta",
+      "name": "DELTA",
+      "kind": "client",
+      "colorId": "blue",
+      "status": "todo",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": []
+    },
+    "cli-estrela": {
+      "id": "cli-estrela",
+      "name": "ESTRELA",
+      "kind": "client",
+      "colorId": "lavender",
+      "status": "todo",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": []
+    },
+    "cli-farol": {
+      "id": "cli-farol",
+      "name": "FAROL",
+      "kind": "client",
+      "colorId": "orange",
+      "status": "todo",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": []
+    },
+    "dem-aurora-01": {
+      "id": "dem-aurora-01",
+      "name": "revisar-fluxo-de-login",
+      "kind": "demand",
+      "clientId": "cli-aurora",
+      "colorId": "rose",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-aurora-01-1",
+          "dateKey": "2026-12-01",
+          "startedAt": "2026-12-01T09:00:00.000Z",
+          "endedAt": "2026-12-01T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-01-12",
+          "dateKey": "2026-12-12",
+          "startedAt": "2026-12-12T09:00:00.000Z",
+          "endedAt": "2026-12-12T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-01-13",
+          "dateKey": "2026-12-13",
+          "startedAt": "2026-12-13T09:00:00.000Z",
+          "endedAt": "2026-12-13T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-01-24",
+          "dateKey": "2026-12-24",
+          "startedAt": "2026-12-24T09:00:00.000Z",
+          "endedAt": "2026-12-24T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-01-25",
+          "dateKey": "2026-12-25",
+          "startedAt": "2026-12-25T09:00:00.000Z",
+          "endedAt": "2026-12-25T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-aurora-02": {
+      "id": "dem-aurora-02",
+      "name": "mapear-erros-do-checkout",
+      "kind": "demand",
+      "clientId": "cli-aurora",
+      "colorId": "mint",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-aurora-02-1",
+          "dateKey": "2026-12-01",
+          "startedAt": "2026-12-01T09:00:00.000Z",
+          "endedAt": "2026-12-01T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-02-2",
+          "dateKey": "2026-12-02",
+          "startedAt": "2026-12-02T09:00:00.000Z",
+          "endedAt": "2026-12-02T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-02-13",
+          "dateKey": "2026-12-13",
+          "startedAt": "2026-12-13T09:00:00.000Z",
+          "endedAt": "2026-12-13T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-02-14",
+          "dateKey": "2026-12-14",
+          "startedAt": "2026-12-14T09:00:00.000Z",
+          "endedAt": "2026-12-14T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-02-25",
+          "dateKey": "2026-12-25",
+          "startedAt": "2026-12-25T09:00:00.000Z",
+          "endedAt": "2026-12-25T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-aurora-02-26",
+          "dateKey": "2026-12-26",
+          "startedAt": "2026-12-26T09:00:00.000Z",
+          "endedAt": "2026-12-26T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-brisa-01": {
+      "id": "dem-brisa-01",
+      "name": "organizar-base-de-clientes",
+      "kind": "demand",
+      "clientId": "cli-brisa",
+      "colorId": "blue",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-brisa-01-2",
+          "dateKey": "2026-12-02",
+          "startedAt": "2026-12-02T09:00:00.000Z",
+          "endedAt": "2026-12-02T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-01-3",
+          "dateKey": "2026-12-03",
+          "startedAt": "2026-12-03T09:00:00.000Z",
+          "endedAt": "2026-12-03T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-01-14",
+          "dateKey": "2026-12-14",
+          "startedAt": "2026-12-14T09:00:00.000Z",
+          "endedAt": "2026-12-14T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-01-15",
+          "dateKey": "2026-12-15",
+          "startedAt": "2026-12-15T09:00:00.000Z",
+          "endedAt": "2026-12-15T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-01-26",
+          "dateKey": "2026-12-26",
+          "startedAt": "2026-12-26T09:00:00.000Z",
+          "endedAt": "2026-12-26T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-01-27",
+          "dateKey": "2026-12-27",
+          "startedAt": "2026-12-27T09:00:00.000Z",
+          "endedAt": "2026-12-27T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-brisa-02": {
+      "id": "dem-brisa-02",
+      "name": "validar-importacao-de-dados",
+      "kind": "demand",
+      "clientId": "cli-brisa",
+      "colorId": "gold",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-brisa-02-3",
+          "dateKey": "2026-12-03",
+          "startedAt": "2026-12-03T09:00:00.000Z",
+          "endedAt": "2026-12-03T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-02-4",
+          "dateKey": "2026-12-04",
+          "startedAt": "2026-12-04T09:00:00.000Z",
+          "endedAt": "2026-12-04T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-02-15",
+          "dateKey": "2026-12-15",
+          "startedAt": "2026-12-15T09:00:00.000Z",
+          "endedAt": "2026-12-15T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-02-16",
+          "dateKey": "2026-12-16",
+          "startedAt": "2026-12-16T09:00:00.000Z",
+          "endedAt": "2026-12-16T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-02-27",
+          "dateKey": "2026-12-27",
+          "startedAt": "2026-12-27T09:00:00.000Z",
+          "endedAt": "2026-12-27T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-brisa-02-28",
+          "dateKey": "2026-12-28",
+          "startedAt": "2026-12-28T09:00:00.000Z",
+          "endedAt": "2026-12-28T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-cacto-01": {
+      "id": "dem-cacto-01",
+      "name": "criar-relatorio-semanal",
+      "kind": "demand",
+      "clientId": "cli-cacto",
+      "colorId": "lavender",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-cacto-01-4",
+          "dateKey": "2026-12-04",
+          "startedAt": "2026-12-04T09:00:00.000Z",
+          "endedAt": "2026-12-04T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-01-5",
+          "dateKey": "2026-12-05",
+          "startedAt": "2026-12-05T09:00:00.000Z",
+          "endedAt": "2026-12-05T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-01-16",
+          "dateKey": "2026-12-16",
+          "startedAt": "2026-12-16T09:00:00.000Z",
+          "endedAt": "2026-12-16T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-01-17",
+          "dateKey": "2026-12-17",
+          "startedAt": "2026-12-17T09:00:00.000Z",
+          "endedAt": "2026-12-17T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-01-28",
+          "dateKey": "2026-12-28",
+          "startedAt": "2026-12-28T09:00:00.000Z",
+          "endedAt": "2026-12-28T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-01-29",
+          "dateKey": "2026-12-29",
+          "startedAt": "2026-12-29T09:00:00.000Z",
+          "endedAt": "2026-12-29T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-cacto-02": {
+      "id": "dem-cacto-02",
+      "name": "ajustar-filtros-do-painel",
+      "kind": "demand",
+      "clientId": "cli-cacto",
+      "colorId": "rose",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-cacto-02-5",
+          "dateKey": "2026-12-05",
+          "startedAt": "2026-12-05T09:00:00.000Z",
+          "endedAt": "2026-12-05T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-02-6",
+          "dateKey": "2026-12-06",
+          "startedAt": "2026-12-06T09:00:00.000Z",
+          "endedAt": "2026-12-06T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-02-17",
+          "dateKey": "2026-12-17",
+          "startedAt": "2026-12-17T09:00:00.000Z",
+          "endedAt": "2026-12-17T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-02-18",
+          "dateKey": "2026-12-18",
+          "startedAt": "2026-12-18T09:00:00.000Z",
+          "endedAt": "2026-12-18T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-02-29",
+          "dateKey": "2026-12-29",
+          "startedAt": "2026-12-29T09:00:00.000Z",
+          "endedAt": "2026-12-29T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-cacto-02-30",
+          "dateKey": "2026-12-30",
+          "startedAt": "2026-12-30T09:00:00.000Z",
+          "endedAt": "2026-12-30T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-delta-01": {
+      "id": "dem-delta-01",
+      "name": "testar-integracao-da-api",
+      "kind": "demand",
+      "clientId": "cli-delta",
+      "colorId": "mint",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-delta-01-6",
+          "dateKey": "2026-12-06",
+          "startedAt": "2026-12-06T09:00:00.000Z",
+          "endedAt": "2026-12-06T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-01-7",
+          "dateKey": "2026-12-07",
+          "startedAt": "2026-12-07T09:00:00.000Z",
+          "endedAt": "2026-12-07T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-01-18",
+          "dateKey": "2026-12-18",
+          "startedAt": "2026-12-18T09:00:00.000Z",
+          "endedAt": "2026-12-18T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-01-19",
+          "dateKey": "2026-12-19",
+          "startedAt": "2026-12-19T09:00:00.000Z",
+          "endedAt": "2026-12-19T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-01-30",
+          "dateKey": "2026-12-30",
+          "startedAt": "2026-12-30T09:00:00.000Z",
+          "endedAt": "2026-12-30T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-01-31",
+          "dateKey": "2026-12-31",
+          "startedAt": "2026-12-31T09:00:00.000Z",
+          "endedAt": "2026-12-31T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-delta-02": {
+      "id": "dem-delta-02",
+      "name": "documentar-regras-de-negocio",
+      "kind": "demand",
+      "clientId": "cli-delta",
+      "colorId": "orange",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-delta-02-7",
+          "dateKey": "2026-12-07",
+          "startedAt": "2026-12-07T09:00:00.000Z",
+          "endedAt": "2026-12-07T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-02-8",
+          "dateKey": "2026-12-08",
+          "startedAt": "2026-12-08T09:00:00.000Z",
+          "endedAt": "2026-12-08T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-02-19",
+          "dateKey": "2026-12-19",
+          "startedAt": "2026-12-19T09:00:00.000Z",
+          "endedAt": "2026-12-19T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-02-20",
+          "dateKey": "2026-12-20",
+          "startedAt": "2026-12-20T09:00:00.000Z",
+          "endedAt": "2026-12-20T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-delta-02-31",
+          "dateKey": "2026-12-31",
+          "startedAt": "2026-12-31T09:00:00.000Z",
+          "endedAt": "2026-12-31T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-estrela-01": {
+      "id": "dem-estrela-01",
+      "name": "refinar-tela-de-anotacoes",
+      "kind": "demand",
+      "clientId": "cli-estrela",
+      "colorId": "blue",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-estrela-01-8",
+          "dateKey": "2026-12-08",
+          "startedAt": "2026-12-08T09:00:00.000Z",
+          "endedAt": "2026-12-08T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-estrela-01-9",
+          "dateKey": "2026-12-09",
+          "startedAt": "2026-12-09T09:00:00.000Z",
+          "endedAt": "2026-12-09T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-estrela-01-20",
+          "dateKey": "2026-12-20",
+          "startedAt": "2026-12-20T09:00:00.000Z",
+          "endedAt": "2026-12-20T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-estrela-01-21",
+          "dateKey": "2026-12-21",
+          "startedAt": "2026-12-21T09:00:00.000Z",
+          "endedAt": "2026-12-21T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-estrela-02": {
+      "id": "dem-estrela-02",
+      "name": "revisar-acessibilidade",
+      "kind": "demand",
+      "clientId": "cli-estrela",
+      "colorId": "gold",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-estrela-02-9",
+          "dateKey": "2026-12-09",
+          "startedAt": "2026-12-09T09:00:00.000Z",
+          "endedAt": "2026-12-09T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-estrela-02-10",
+          "dateKey": "2026-12-10",
+          "startedAt": "2026-12-10T09:00:00.000Z",
+          "endedAt": "2026-12-10T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-estrela-02-21",
+          "dateKey": "2026-12-21",
+          "startedAt": "2026-12-21T09:00:00.000Z",
+          "endedAt": "2026-12-21T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-estrela-02-22",
+          "dateKey": "2026-12-22",
+          "startedAt": "2026-12-22T09:00:00.000Z",
+          "endedAt": "2026-12-22T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-farol-01": {
+      "id": "dem-farol-01",
+      "name": "preparar-apresentacao-final",
+      "kind": "demand",
+      "clientId": "cli-farol",
+      "colorId": "lavender",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-farol-01-10",
+          "dateKey": "2026-12-10",
+          "startedAt": "2026-12-10T09:00:00.000Z",
+          "endedAt": "2026-12-10T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-farol-01-11",
+          "dateKey": "2026-12-11",
+          "startedAt": "2026-12-11T09:00:00.000Z",
+          "endedAt": "2026-12-11T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-farol-01-22",
+          "dateKey": "2026-12-22",
+          "startedAt": "2026-12-22T09:00:00.000Z",
+          "endedAt": "2026-12-22T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-farol-01-23",
+          "dateKey": "2026-12-23",
+          "startedAt": "2026-12-23T09:00:00.000Z",
+          "endedAt": "2026-12-23T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    },
+    "dem-farol-02": {
+      "id": "dem-farol-02",
+      "name": "conferir-retorno-do-usuario",
+      "kind": "demand",
+      "clientId": "cli-farol",
+      "colorId": "rose",
+      "status": "inProgress",
+      "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna.",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "sessions": [
+        {
+          "id": "sess-dem-farol-02-11",
+          "dateKey": "2026-12-11",
+          "startedAt": "2026-12-11T09:00:00.000Z",
+          "endedAt": "2026-12-11T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-farol-02-12",
+          "dateKey": "2026-12-12",
+          "startedAt": "2026-12-12T09:00:00.000Z",
+          "endedAt": "2026-12-12T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-farol-02-23",
+          "dateKey": "2026-12-23",
+          "startedAt": "2026-12-23T09:00:00.000Z",
+          "endedAt": "2026-12-23T13:00:00.000Z",
+          "manualMinutes": 240
+        },
+        {
+          "id": "sess-dem-farol-02-24",
+          "dateKey": "2026-12-24",
+          "startedAt": "2026-12-24T09:00:00.000Z",
+          "endedAt": "2026-12-24T13:00:00.000Z",
+          "manualMinutes": 240
+        }
+      ]
+    }
+  },
+  "deskMood": "light",
+  "lastSavedAt": "2026-12-01T09:00:00.000Z"
+}

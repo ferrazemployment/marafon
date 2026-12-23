@@ -1,4 +1,3 @@
-import React, { useMemo, useRef, useState } from 'react';
 import {
   Building2,
   CalendarDays,
@@ -6,6 +5,8 @@ import {
   Download,
   FileDown,
   FileText,
+  Link2,
+  NotebookTabs,
   PanelRightClose,
   PanelRightOpen,
   Search,
@@ -13,10 +14,10 @@ import {
   Trash2,
   Upload,
   X,
-} from 'lucide-react';
-import type { DeskMood, NotebookState, Tag } from '../types';
-import { getTagKind } from '../types';
-import { getPaletteById } from '../lib/colors';
+} from "lucide-react";
+import React, { useMemo, useRef, useState } from "react";
+import { getPaletteById } from "../lib/colors";
+import { getDayEntryPreviewText } from "../lib/dayEntries";
 import {
   formatDateShort,
   formatDurationCompact,
@@ -24,19 +25,24 @@ import {
   formatTimeHHMM,
   getMonthKeyFromDateKey,
   getSessionDurationMs,
-} from '../lib/date';
+  getTodayDateKey,
+} from "../lib/date";
+import { TAG_DRAG_TYPE } from "../lib/tagDrag";
+import type { DeskMood, NotebookState, Tag, TagStatus } from "../types";
+import { getTagKind, TAG_STATUS_LABELS } from "../types";
 
 interface SideMenuProps {
   state: NotebookState;
   currentMonthKey: string;
   activeFilterTagId: string | null;
-  nowMs: number;
   mobileOpen: boolean;
   onToggleMobile: () => void;
   onJumpMonth: (monthKey: string) => void;
   onJumpToday: () => void;
   onOpenNote: (dateKey: string) => void;
   onOpenTag: (tagId: string) => void;
+  onDeleteTag: (tagId: string) => void;
+  onAssignTag: (dateKey: string, tagId: string) => void;
   onFilterTag: (tagId: string | null) => void;
   onChangeDeskMood: (mood: DeskMood) => void;
   onExportJson: () => void;
@@ -46,24 +52,24 @@ interface SideMenuProps {
 }
 
 const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
-  { id: 'studio', label: 'Estúdio', swatch: '#23201d' },
-  { id: 'wood', label: 'Madeira', swatch: '#3d2c20' },
-  { id: 'graphite', label: 'Grafite', swatch: '#1e252d' },
+  { id: "light", label: "Light", swatch: "#f8f3e8" },
+  { id: "dark", label: "Dark", swatch: "#202733" },
 ];
 
-type SideTab = 'tags' | 'notes';
+type SideTab = "tags" | "notes";
 
 export const SideMenu: React.FC<SideMenuProps> = ({
   state,
   currentMonthKey,
   activeFilterTagId,
-  nowMs,
   mobileOpen,
   onToggleMobile,
   onJumpMonth,
   onJumpToday,
   onOpenNote,
   onOpenTag,
+  onDeleteTag,
+  onAssignTag,
   onFilterTag,
   onChangeDeskMood,
   onExportJson,
@@ -71,9 +77,12 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   onImport,
   onResetAll,
 }) => {
-  const [tab, setTab] = useState<SideTab>('tags');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [tab, setTab] = useState<SideTab>("tags");
+  const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [linkId, setLinkId] = useState<string | null>(null);
+  const [linkDate, setLinkDate] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -91,11 +100,12 @@ export const SideMenu: React.FC<SideMenuProps> = ({
 
   const allTags = useMemo(() => {
     return Object.values(state.tags)
-      .filter((t) => !normalizedQuery || t.name.toLowerCase().includes(normalizedQuery))
+      .filter(
+        (t) =>
+          getTagKind(t) !== "dayOff" &&
+          (!normalizedQuery || t.name.toLowerCase().includes(normalizedQuery)),
+      )
       .sort((a, b) => {
-        const aLive = a.sessions.some((s) => s.endedAt === null) ? 1 : 0;
-        const bLive = b.sessions.some((s) => s.endedAt === null) ? 1 : 0;
-        if (aLive !== bLive) return bLive - aLive;
         return b.createdAt.localeCompare(a.createdAt);
       });
   }, [state.tags, normalizedQuery]);
@@ -113,7 +123,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   const clientDemandCounts = useMemo(() => {
     const map = new Map<string, number>();
     for (const tag of Object.values(state.tags)) {
-      if (getTagKind(tag) === 'demand' && tag.clientId) {
+      if (getTagKind(tag) === "demand" && tag.clientId) {
         map.set(tag.clientId, (map.get(tag.clientId) ?? 0) + 1);
       }
     }
@@ -122,55 +132,57 @@ export const SideMenu: React.FC<SideMenuProps> = ({
 
   const allNotes = useMemo(() => {
     return Object.values(state.entries)
-      .filter((entry) => entry.text.trim().length > 0 || entry.tagIds.length > 0)
+      .filter(
+        (entry) => entry.text.trim().length > 0 || entry.tagIds.length > 0,
+      )
       .filter((entry) => {
         if (activeFilterTagId) {
           const matches = entry.tagIds.some(
             (tid) =>
               tid === activeFilterTagId ||
-              state.tags[tid]?.clientId === activeFilterTagId
+              state.tags[tid]?.clientId === activeFilterTagId,
           );
           if (!matches) return false;
         }
         if (!normalizedQuery) return true;
-        if (entry.text.toLowerCase().includes(normalizedQuery)) return true;
+        if (getDayEntryPreviewText(entry, state.tags).toLowerCase().includes(normalizedQuery)) return true;
         return entry.tagIds.some((tid) => {
           const t = state.tags[tid];
           if (!t) return false;
           if (t.name.toLowerCase().includes(normalizedQuery)) return true;
           const client = t.clientId ? state.tags[t.clientId] : undefined;
-          return client ? client.name.toLowerCase().includes(normalizedQuery) : false;
+          return client
+            ? client.name.toLowerCase().includes(normalizedQuery)
+            : false;
         });
       })
       .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
   }, [state.entries, state.tags, activeFilterTagId, normalizedQuery]);
 
-  const totalTagsCount = Object.keys(state.tags).length;
+  const totalTagsCount = Object.values(state.tags).filter((tag) => getTagKind(tag) !== "dayOff").length;
   const totalNotesCount = Object.values(state.entries).filter(
-    (e) => e.text.trim().length > 0 || e.tagIds.length > 0
+    (e) => e.text.trim().length > 0 || e.tagIds.length > 0,
   ).length;
   const clientTags = useMemo(
-    () => allTags.filter((t) => getTagKind(t) === 'client'),
-    [allTags]
+    () => allTags.filter((t) => getTagKind(t) === "client"),
+    [allTags],
   );
   const demandTags = useMemo(
-    () => allTags.filter((t) => getTagKind(t) === 'demand'),
-    [allTags]
-  );
-
-  const hasLiveTimer = Object.values(state.tags).some(
-    (t) => getTagKind(t) === 'demand' && t.sessions.some((s) => s.endedAt === null)
+    () => allTags.filter((t) => getTagKind(t) === "demand"),
+    [allTags],
   );
 
   const renderTagCard = (tag: Tag) => {
     const palette = getPaletteById(tag.colorId);
-    const isClient = getTagKind(tag) === 'client';
-    const nestedClient = !isClient && tag.clientId ? state.tags[tag.clientId] : undefined;
-    const nestedClientPalette = nestedClient ? getPaletteById(nestedClient.colorId) : null;
-    const isLive = !isClient && tag.sessions.some((s) => s.endedAt === null);
+    const isClient = getTagKind(tag) === "client";
+    const nestedClient =
+      !isClient && tag.clientId ? state.tags[tag.clientId] : undefined;
+    const nestedClientPalette = nestedClient
+      ? getPaletteById(nestedClient.colorId)
+      : null;
     const totalMs = isClient
       ? 0
-      : tag.sessions.reduce((acc, s) => acc + getSessionDurationMs(s, nowMs), 0);
+      : tag.sessions.reduce((acc, s) => acc + getSessionDurationMs(s), 0);
     const days = tagUsageCounts.get(tag.id) ?? 0;
     const demandCount = clientDemandCounts.get(tag.id) ?? 0;
     const isFiltering = activeFilterTagId === tag.id;
@@ -178,8 +190,18 @@ export const SideMenu: React.FC<SideMenuProps> = ({
     return (
       <div
         key={tag.id}
-        className={`sidemenu__tag-card ${isFiltering ? 'sidemenu__tag-card--active' : ''} ${isClient ? 'sidemenu__tag-card--client' : ''}`}
-        style={{ '--card-ink': palette.ink, '--card-bg': palette.pastel } as React.CSSProperties}
+        draggable
+        onDragStart={(e) => {
+          e.dataTransfer.setData(TAG_DRAG_TYPE, tag.id);
+          e.dataTransfer.effectAllowed = "copy";
+        }}
+        className={`sidemenu__tag-card ${isFiltering ? "sidemenu__tag-card--active" : ""} ${isClient ? "sidemenu__tag-card--client" : ""} ${!isClient && tag.status === "completed" ? "sidemenu__tag-card--done" : ""}`}
+        style={
+          {
+            "--card-ink": palette.ink,
+            "--card-bg": palette.pastel,
+          } as React.CSSProperties
+        }
       >
         <button
           type="button"
@@ -190,7 +212,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           }}
         >
           <span
-            className={`sidemenu__tag-dot ${isClient ? 'sidemenu__tag-dot--square' : ''}`}
+            className={`sidemenu__tag-dot ${isClient ? "sidemenu__tag-dot--square" : ""}`}
             style={{ backgroundColor: palette.ink }}
           />
           <span className="sidemenu__tag-info">
@@ -201,28 +223,29 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                   style={{
                     color: nestedClientPalette.ink,
                     borderColor: `${nestedClientPalette.ink}66`,
-                    backgroundColor: 'rgba(255,255,255,0.65)',
+                    backgroundColor: "rgba(255,255,255,0.65)",
                   }}
                 >
                   {nestedClient.name}
                 </span>
               )}
-              <span className="sidemenu__tag-name" style={{ color: palette.ink }}>
+              <span
+                className="sidemenu__tag-name"
+                style={{ color: palette.ink }}
+              >
                 {tag.name}
               </span>
             </span>
             <span className="sidemenu__tag-meta">
               {isClient ? (
                 <>
-                  <Building2 size={10} /> {demandCount}{' '}
-                  {demandCount === 1 ? 'demanda' : 'demandas'}
+                  <Building2 size={10} /> {demandCount}{" "}
+                  {demandCount === 1 ? "demanda" : "demandas"}
                 </>
               ) : (
                 <>
-                  {isLive && <span className="sidemenu__live-dot" />}
-                  <Clock size={10} /> {formatDurationCompact(totalMs)} · {days}{' '}
-                  {days === 1 ? 'dia' : 'dias'}
-                  {tag.status === 'completed' ? ' · concluída' : ''}
+                  <Clock size={10} /> {formatDurationCompact(totalMs)} · {days}{" "}
+                  {days === 1 ? "dia" : "dias"}
                 </>
               )}
             </span>
@@ -230,13 +253,73 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         </button>
         <button
           type="button"
-          className={`sidemenu__tag-filter ${isFiltering ? 'sidemenu__tag-filter--on' : ''}`}
+          className={`sidemenu__tag-filter ${isFiltering ? "sidemenu__tag-filter--on" : ""}`}
           onClick={() => onFilterTag(isFiltering ? null : tag.id)}
-          title={isFiltering ? 'Mostrar todas as linhas' : 'Destacar linhas desta tag'}
-          aria-label={isFiltering ? 'Remover filtro' : 'Destacar na folha'}
+          title={
+            isFiltering
+              ? "Mostrar todas as linhas"
+              : "Destacar linhas desta tag"
+          }
+          aria-label={isFiltering ? "Remover filtro" : "Destacar na folha"}
         >
           {isFiltering ? <X size={12} /> : <Search size={12} />}
         </button>
+        <button
+          type="button"
+          className="sidemenu__tag-filter"
+          title="Vincular a um dia"
+          aria-label={`Vincular ${tag.name} a um dia`}
+          onClick={() => {
+            setLinkId(tag.id);
+            setLinkDate(getTodayDateKey());
+            setDeleteId(null);
+          }}
+        >
+          <Link2 size={12} />
+        </button>
+        <button
+          type="button"
+          className="sidemenu__tag-filter"
+          title={deleteId === tag.id ? "Confirmar exclusão" : "Excluir tag"}
+          aria-label={
+            deleteId === tag.id ? "Confirmar exclusão" : `Excluir ${tag.name}`
+          }
+          onClick={() => {
+            if (deleteId === tag.id) {
+              onDeleteTag(tag.id);
+              setDeleteId(null);
+            } else setDeleteId(tag.id);
+            setLinkId(null);
+          }}
+        >
+          {deleteId === tag.id ? "Confirmar" : <Trash2 size={12} />}
+        </button>
+        {linkId === tag.id && (
+          <form
+            className="sidemenu__link-date"
+            draggable={false}
+            onDragStart={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (linkDate) {
+                onAssignTag(linkDate, tag.id);
+                setLinkId(null);
+              }
+            }}
+          >
+            <input
+              type="date"
+              required
+              aria-label="Dia para vincular"
+              value={linkDate}
+              onChange={(e) => setLinkDate(e.target.value)}
+            />
+            <button type="submit">Vincular</button>
+            <button type="button" onClick={() => setLinkId(null)}>
+              Cancelar
+            </button>
+          </form>
+        )}
       </div>
     );
   };
@@ -248,10 +331,13 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         type="button"
         className="mobile-menu-toggle"
         onClick={onToggleMobile}
-        aria-label={mobileOpen ? 'Fechar menu lateral' : 'Abrir menu lateral'}
+        aria-label={mobileOpen ? "Fechar menu lateral" : "Abrir menu lateral"}
       >
-        {mobileOpen ? <PanelRightClose size={17} /> : <PanelRightOpen size={17} />}
-        {hasLiveTimer && !mobileOpen && <span className="mobile-menu-toggle__dot" />}
+        {mobileOpen ? (
+          <PanelRightClose size={17} />
+        ) : (
+          <PanelRightOpen size={17} />
+        )}
       </button>
 
       {mobileOpen && (
@@ -263,15 +349,15 @@ export const SideMenu: React.FC<SideMenuProps> = ({
       )}
 
       <aside
-        className={`sidemenu sidemenu--${state.deskMood} ${mobileOpen ? 'sidemenu--open' : ''}`}
+        className={`sidemenu sidemenu--${state.deskMood} ${mobileOpen ? "sidemenu--open" : ""}`}
         aria-label="Painel lateral do caderno"
       >
         {/* Top brand / today shortcut */}
         <div className="sidemenu__head">
           <div className="sidemenu__title-block">
-            <span className="sidemenu__brand">MARAFON</span>
+            <span className="sidemenu__brand"><NotebookTabs size={20} strokeWidth={1.8} /> Meu caderno</span>
             <span className="sidemenu__saved">
-              {hasLiveTimer ? 'cronômetro ativo' : `salvo ${formatTimeHHMM(state.lastSavedAt)}`}
+              {`MARAFON · salvo ${formatTimeHHMM(state.lastSavedAt)}`}
             </span>
           </div>
           <button
@@ -296,7 +382,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               <button
                 key={mk}
                 type="button"
-                className={`sidemenu__month-chip ${mk === currentMonthKey ? 'sidemenu__month-chip--active' : ''}`}
+                className={`sidemenu__month-chip ${mk === currentMonthKey ? "sidemenu__month-chip--active" : ""}`}
                 onClick={() => {
                   onJumpMonth(mk);
                   if (mobileOpen) onToggleMobile();
@@ -313,18 +399,18 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           <button
             type="button"
             role="tab"
-            aria-selected={tab === 'tags'}
-            className={`sidemenu__tab ${tab === 'tags' ? 'sidemenu__tab--active' : ''}`}
-            onClick={() => setTab('tags')}
+            aria-selected={tab === "tags"}
+            className={`sidemenu__tab ${tab === "tags" ? "sidemenu__tab--active" : ""}`}
+            onClick={() => setTab("tags")}
           >
             <TagIcon size={12} /> Tags ({totalTagsCount})
           </button>
           <button
             type="button"
             role="tab"
-            aria-selected={tab === 'notes'}
-            className={`sidemenu__tab ${tab === 'notes' ? 'sidemenu__tab--active' : ''}`}
-            onClick={() => setTab('notes')}
+            aria-selected={tab === "notes"}
+            className={`sidemenu__tab ${tab === "notes" ? "sidemenu__tab--active" : ""}`}
+            onClick={() => setTab("notes")}
           >
             <FileText size={12} /> Anotações ({totalNotesCount})
           </button>
@@ -336,7 +422,9 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           <input
             type="text"
             className="sidemenu__search-input"
-            placeholder={tab === 'tags' ? 'Filtrar demandas…' : 'Buscar anotações…'}
+            placeholder={
+              tab === "tags" ? "Filtrar demandas…" : "Buscar anotações…"
+            }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -344,7 +432,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             <button
               type="button"
               className="sidemenu__search-clear"
-              onClick={() => setSearchQuery('')}
+              onClick={() => setSearchQuery("")}
               aria-label="Limpar busca"
             >
               <X size={12} />
@@ -369,13 +457,13 @@ export const SideMenu: React.FC<SideMenuProps> = ({
 
         {/* Scrollable content area */}
         <div className="sidemenu__scroll">
-          {tab === 'tags' ? (
+          {tab === "tags" ? (
             <div className="sidemenu__list">
               {allTags.length === 0 && (
                 <div className="sidemenu__empty">
                   {normalizedQuery
-                    ? 'Nenhuma tag encontrada.'
-                    : 'Nenhuma tag ainda. Clique no + de uma linha na folha.'}
+                    ? "Nenhuma tag encontrada."
+                    : "Nenhuma tag ainda. Clique no + de uma linha na folha."}
                 </div>
               )}
 
@@ -388,22 +476,26 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                 </div>
               )}
 
-              {demandTags.length > 0 && (
-                <div className="sidemenu__group">
-                  <div className="sidemenu__group-title">
-                    <Clock size={10} /> Demandas ({demandTags.length})
+              {(Object.keys(TAG_STATUS_LABELS) as TagStatus[]).map((status) => {
+                const items = demandTags.filter((tag) => tag.status === status);
+                return (
+                  <div className="sidemenu__group" key={status}>
+                    <div className="sidemenu__group-title">
+                      <Clock size={10} /> {TAG_STATUS_LABELS[status]} (
+                      {items.length})
+                    </div>
+                    {items.map(renderTagCard)}
                   </div>
-                  {demandTags.map(renderTagCard)}
-                </div>
-              )}
+                );
+              })}
             </div>
           ) : (
             <div className="sidemenu__list">
               {allNotes.length === 0 && (
                 <div className="sidemenu__empty">
                   {normalizedQuery
-                    ? 'Nenhuma anotação encontrada.'
-                    : 'Suas anotações aparecerão aqui conforme você escrever.'}
+                    ? "Nenhuma anotação encontrada."
+                    : "Suas anotações aparecerão aqui conforme você escrever."}
                 </div>
               )}
 
@@ -423,8 +515,8 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                     </span>
                     <span className="sidemenu__note-open">abrir</span>
                   </div>
-                  {entry.text.trim() ? (
-                    <p className="sidemenu__note-text">{entry.text}</p>
+                  {getDayEntryPreviewText(entry, state.tags) ? (
+                    <p className="sidemenu__note-text">{getDayEntryPreviewText(entry, state.tags)}</p>
                   ) : (
                     <p className="sidemenu__note-text sidemenu__note-text--empty">
                       (somente tags)
@@ -464,7 +556,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               <button
                 key={opt.id}
                 type="button"
-                className={`sidemenu__mood-btn ${state.deskMood === opt.id ? 'sidemenu__mood-btn--active' : ''}`}
+                className={`sidemenu__mood-btn ${state.deskMood === opt.id ? "sidemenu__mood-btn--active" : ""}`}
                 onClick={() => onChangeDeskMood(opt.id)}
                 title={`Tema ${opt.label}`}
               >
@@ -490,7 +582,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               type="button"
               className="sidemenu__backup-btn sidemenu__backup-btn--pdf"
               onClick={onExportPdf}
-              title="Gerar relatório PDF clicável com horas por demanda"
+              title="Gerar relatório PDF com horas por demanda"
             >
               <FileDown size={12} /> PDF
             </button>
@@ -509,7 +601,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) onImport(file);
-                e.target.value = '';
+                e.target.value = "";
               }}
             />
           </div>
@@ -538,6 +630,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           </div>
         </div>
       </aside>
+
     </>
   );
 };

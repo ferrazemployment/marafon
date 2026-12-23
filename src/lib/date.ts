@@ -144,12 +144,14 @@ export function applyHHMMToDateKey(dateKey: string, hhmm: string): string | null
 }
 
 export function getSessionDurationMs(
-  session: { startedAt: string; endedAt: string | null },
-  nowMs: number
+  session: { startedAt: string; endedAt: string | null; manualMinutes?: number },
 ): number {
+  if (typeof session.manualMinutes === 'number') {
+    return Math.max(0, session.manualMinutes * 60000);
+  }
   const start = new Date(session.startedAt).getTime();
   if (Number.isNaN(start)) return 0;
-  const end = session.endedAt ? new Date(session.endedAt).getTime() : nowMs;
+  const end = session.endedAt ? new Date(session.endedAt).getTime() : start;
   if (Number.isNaN(end)) return 0;
   return Math.max(0, end - start);
 }

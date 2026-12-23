@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Building2, Plus, Search, Trash2 } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import type { DayEntry, Tag } from '../types';
 import { getTagKind } from '../types';
 import { getPaletteById } from '../lib/colors';
@@ -11,28 +11,23 @@ import {
   getTodayDateKey,
   shiftMonthKey,
 } from '../lib/date';
-import { TagPicker } from './TagPicker';
+import { TAG_DRAG_TYPE } from '../lib/tagDrag';
+import { getTagMinutes } from './HoursStepper';
+import { getDayEntryPreviewText } from '../lib/dayEntries';
+import { DayOffTag } from './DayOffTag';
+import { DayOffScene } from './DayOffScene';
+import { useDayOffRace } from '../lib/dayOffRace';
 
 interface NotebookSheetProps {
   monthKey: string;
   entries: Record<string, DayEntry>;
   tags: Record<string, Tag>;
-  nowMs: number;
   pageTurnDir: 'next' | 'prev' | null;
   pulsedDateKey: string | null;
   activeFilterTagId: string | null;
-  onChangeLineText: (dateKey: string, text: string) => void;
   onAssignTag: (dateKey: string, tagId: string) => void;
-  onCreateAndAssignTag: (
-    dateKey: string,
-    name: string,
-    colorId: string,
-    clientId?: string,
-    newClientName?: string
-  ) => void;
   onOpenTag: (tagId: string, dateKey: string) => void;
   onOpenNoteModal: (dateKey: string) => void;
-  onClearLine: (dateKey: string) => void;
   onTurnPage: (dir: 'next' | 'prev') => void;
 }
 
@@ -57,49 +52,27 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
   monthKey,
   entries,
   tags,
-  nowMs,
   pageTurnDir,
   pulsedDateKey,
   activeFilterTagId,
-  onChangeLineText,
   onAssignTag,
-  onCreateAndAssignTag,
   onOpenTag,
   onOpenNoteModal,
-  onClearLine,
   onTurnPage,
 }) => {
-  const lineRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const lineRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const [focusedDateKey, setFocusedDateKey] = useState<string | null>(null);
-  const [pickerDateKey, setPickerDateKey] = useState<string | null>(null);
   const [hoveredTagId, setHoveredTagId] = useState<string | null>(null);
-  const [confirmClearKey, setConfirmClearKey] = useState<string | null>(null);
-  const confirmTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (confirmTimerRef.current) window.clearTimeout(confirmTimerRef.current);
-    };
-  }, []);
-
-  const handleTrashClick = (dateKey: string) => {
-    if (confirmClearKey === dateKey) {
-      if (confirmTimerRef.current) window.clearTimeout(confirmTimerRef.current);
-      setConfirmClearKey(null);
-      onClearLine(dateKey);
-      return;
-    }
-    setConfirmClearKey(dateKey);
-    if (confirmTimerRef.current) window.clearTimeout(confirmTimerRef.current);
-    confirmTimerRef.current = window.setTimeout(() => setConfirmClearKey(null), 2600);
-  };
+  const [dropDateKey, setDropDateKey] = useState<string | null>(null);
 
   const todayKey = getTodayDateKey();
   const days = useMemo(() => getDaysInMonth(monthKey), [monthKey]);
+  const raceDates = days.filter(({ dateKey }) =>
+    entries[dateKey]?.tagIds.some(id => tags[id] && getTagKind(tags[id]) === 'dayOff')
+  ).map(day => day.dateKey);
+  const { race, start } = useDayOffRace(raceDates);
   const prevMonthLabel = formatMonthPen(shiftMonthKey(monthKey, -1));
   const nextMonthLabel = formatMonthPen(shiftMonthKey(monthKey, 1));
-  const allTagsList = useMemo(() => Object.values(tags), [tags]);
 
   const highlightTagId = hoveredTagId ?? activeFilterTagId;
 
@@ -111,30 +84,6 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [pulsedDateKey, monthKey]);
-
-  const handleKeyDown = (
-    e: React.KeyboardEvent<HTMLInputElement>,
-    idx: number,
-    dateKey: string
-  ) => {
-    if (e.key === 'Enter' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const next = days[idx + 1];
-      if (next) lineRefs.current[next.dateKey]?.focus();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prev = days[idx - 1];
-      if (prev) lineRefs.current[prev.dateKey]?.focus();
-    } else if (e.key === 'Escape') {
-      e.currentTarget.blur();
-    } else if (
-      e.key === '#' &&
-      (e.currentTarget.selectionStart ?? 0) === e.currentTarget.value.length
-    ) {
-      e.preventDefault();
-      setPickerDateKey(dateKey);
-    }
-  };
 
   const turnClass =
     pageTurnDir === 'next'
@@ -184,16 +133,14 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
 
       {/* Ruled lines: strictly 1 line per calendar day */}
       <div className="ruled-lines">
-        {days.map((dayInfo, idx) => {
+        {days.map((dayInfo) => {
           const entry = entries[dayInfo.dateKey];
           const text = entry?.text ?? '';
-          const isMultiline = text.includes('\n');
-          const isLong = text.length > 52 || isMultiline;
           const tagIds = (entry?.tagIds ?? []).filter((id) => Boolean(tags[id]));
+          const isDayOff = raceDates.includes(dayInfo.dateKey);
           const isWritten = text.trim().length > 0 || tagIds.length > 0;
           const isToday = dayInfo.dateKey === todayKey;
           const isPulsed = dayInfo.dateKey === pulsedDateKey;
-          const isPickerOpen = pickerDateKey === dayInfo.dateKey;
           const jitter = getLineJitter(dayInfo.day);
 
           const matchesHighlightTag =
@@ -204,15 +151,32 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
           return (
             <div
               key={dayInfo.dateKey}
+              onClick={() => onOpenNoteModal(dayInfo.dateKey)}
+              onDragOver={(e) => {
+                if (!e.dataTransfer.types.includes(TAG_DRAG_TYPE)) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'copy';
+                setDropDateKey(dayInfo.dateKey);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropDateKey(null);
+              }}
+              onDrop={(e) => {
+                const tagId = e.dataTransfer.getData(TAG_DRAG_TYPE);
+                if (!tagId || !tags[tagId]) return;
+                e.preventDefault();
+                e.stopPropagation();
+                setDropDateKey(null);
+                onAssignTag(dayInfo.dateKey, tagId);
+              }}
               className={[
                 'note-line',
                 dayInfo.isWeekend ? 'note-line--weekend' : '',
                 isToday ? 'note-line--today' : '',
                 isPulsed ? 'note-line--pulsed' : '',
-                focusedDateKey === dayInfo.dateKey ? 'note-line--focused' : '',
                 matchesHighlightTag ? 'note-line--tag-match' : '',
                 dimmedByHighlight ? 'note-line--dimmed' : '',
-                isPickerOpen ? 'note-line--picker-open' : '',
+                dropDateKey === dayInfo.dateKey ? 'note-line--drop-target' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -232,44 +196,23 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
               </div>
 
               {/* Single-line writing zone in Blue Bic ballpoint pen */}
-              <div className="note-line__body">
-                {isMultiline ? (
-                  <button
-                    type="button"
-                    className="note-line__multiline-preview"
-                    onClick={() => onOpenNoteModal(dayInfo.dateKey)}
-                    title="Clique para abrir e editar o texto completo desta linha"
-                    style={{
-                      transform: `translateY(${jitter.shiftY.toFixed(2)}px) rotate(${jitter.rotate.toFixed(2)}deg)`,
-                    }}
-                  >
-                    {text.replace(/\s*\n+\s*/g, '  ·  ')}
-                  </button>
-                ) : (
-                  <input
-                    ref={(el) => {
-                      lineRefs.current[dayInfo.dateKey] = el;
-                    }}
-                    type="text"
-                    className="note-line__input"
-                    value={text}
-                    spellCheck={false}
-                    autoComplete="off"
-                    aria-label={`Anotação do dia ${dayInfo.shortDate}`}
-                    onFocus={() => setFocusedDateKey(dayInfo.dateKey)}
-                    onBlur={() =>
-                      setFocusedDateKey((cur) => (cur === dayInfo.dateKey ? null : cur))
-                    }
-                    onChange={(e) => onChangeLineText(dayInfo.dateKey, e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(e, idx, dayInfo.dateKey)}
-                    style={{
-                      transform: `translateY(${jitter.shiftY.toFixed(2)}px) rotate(${jitter.rotate.toFixed(2)}deg)`,
-                    }}
-                  />
-                )}
+              <div className={isDayOff ? 'note-line__body note-line__body--off' : 'note-line__body'}>
+                <button
+                  ref={(el) => { lineRefs.current[dayInfo.dateKey] = el; }}
+                  type="button"
+                  className="note-line__preview"
+                  aria-label={`Abrir anotação de ${dayInfo.shortDate}`}
+                  style={{
+                    transform: `translateY(${jitter.shiftY.toFixed(2)}px) rotate(${jitter.rotate.toFixed(2)}deg)`,
+                  }}
+                >
+                  {(entry ? getDayEntryPreviewText(entry, tags) : '').replace(/\s*\n+\s*/g, '  ·  ')}
+                </button>
+
+                {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} onStart={start} />}
 
                 {/* Right-side line controls: stacked tag deck + pinned actions (never pushed off) */}
-                <div className="note-line__right">
+                <div className="note-line__right" onClick={(e) => e.stopPropagation()}>
                   {tagIds.length > 0 && (
                     <div
                       className={[
@@ -283,6 +226,10 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                       {tagIds.map((tagId) => {
                         const tag = tags[tagId];
                         if (!tag) return null;
+                        if (getTagKind(tag) === 'dayOff') {
+                          return <button type="button" className="day-off-tag-button" key={tag.id}
+                            onClick={() => onOpenNoteModal(dayInfo.dateKey)}><DayOffTag /></button>;
+                        }
                         const palette = getPaletteById(tag.colorId);
                         const isClient = getTagKind(tag) === 'client';
                         const nestedClient =
@@ -290,13 +237,11 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                         const nestedClientPalette = nestedClient
                           ? getPaletteById(nestedClient.colorId)
                           : null;
-                        const runningSession = isClient
-                          ? undefined
-                          : tag.sessions.find((s) => s.endedAt === null);
+
                         const totalMs = isClient
                           ? 0
                           : tag.sessions.reduce(
-                              (acc, s) => acc + getSessionDurationMs(s, nowMs),
+                              (acc, s) => acc + getSessionDurationMs(s),
                               0
                             );
                         const tilt = getTagTilt(tag.id);
@@ -304,15 +249,12 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                         return (
                           <div
                             key={tag.id}
-                            role="button"
-                            tabIndex={0}
                             className={[
                               'hand-tag',
                               'hand-tag--deck-item',
                               isClient ? 'hand-tag--client' : '',
                               nestedClient ? 'hand-tag--has-client' : '',
                               !isClient && tag.status === 'completed' ? 'hand-tag--done' : '',
-                              runningSession ? 'hand-tag--live' : '',
                             ]
                               .filter(Boolean)
                               .join(' ')}
@@ -328,12 +270,6 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                               e.stopPropagation();
                               onOpenTag(tag.id, dayInfo.dateKey);
                             }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                onOpenTag(tag.id, dayInfo.dateKey);
-                              }
-                            }}
                             title={
                               isClient
                                 ? `Cliente: ${tag.name} (sem contador)`
@@ -341,12 +277,6 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                             }
                           >
                             {isClient && <Building2 size={10} strokeWidth={2.2} />}
-                            {!isClient && runningSession && (
-                              <span
-                                className="hand-tag__live-dot"
-                                style={{ backgroundColor: palette.ink }}
-                              />
-                            )}
                             {nestedClient && nestedClientPalette && (
                               <span
                                 className="hand-tag__nested-client"
@@ -367,88 +297,18 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                                 </span>
                               </span>
                             )}
-                            <span className="hand-tag__label">{tag.name}</span>
-                            {!isClient && runningSession && (
-                              <span className="hand-tag__elapsed">
-                                {formatDurationCompact(totalMs)}
-                              </span>
-                            )}
+                            <button type="button" className="hand-tag__label">{tag.name}</button>
+                            {!isClient && <span className="hand-tag__elapsed">
+                              {getTagMinutes(tag, dayInfo.dateKey) > 0
+                                ? formatDurationCompact(getTagMinutes(tag, dayInfo.dateKey) * 60000) : '0h'}
+                            </span>}
                           </div>
                         );
                       })}
                     </div>
                   )}
 
-                  {/* Pinned row actions: always visible on hover/focus, never pushed away */}
-                  <div className="note-line__actions">
-                    <button
-                      type="button"
-                      className={`line-zoom-btn ${isLong ? 'line-zoom-btn--hint' : ''}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenNoteModal(dayInfo.dateKey);
-                      }}
-                      aria-label={`Abrir folha completa de ${dayInfo.shortDate}`}
-                      title="Abrir esta linha em folha ampliada"
-                    >
-                      <Search size={12} strokeWidth={2.2} />
-                    </button>
 
-                    <div className="tag-trigger-wrap">
-                      <button
-                        type="button"
-                        className="tag-add-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPickerDateKey((cur) =>
-                            cur === dayInfo.dateKey ? null : dayInfo.dateKey
-                          );
-                        }}
-                        aria-label={`Adicionar tag em ${dayInfo.shortDate}`}
-                        title="Adicionar tag (ou digite # no final da linha)"
-                      >
-                        <Plus size={12} strokeWidth={2.2} />
-                      </button>
-
-                      {isPickerOpen && (
-                        <TagPicker
-                          existingTags={allTagsList}
-                          assignedTagIds={tagIds}
-                          onSelectExisting={(tagId) => onAssignTag(dayInfo.dateKey, tagId)}
-                          onCreateNew={(name, colorId, clientId, newClientName) =>
-                            onCreateAndAssignTag(
-                              dayInfo.dateKey,
-                              name,
-                              colorId,
-                              clientId,
-                              newClientName
-                            )
-                          }
-                          onClose={() => setPickerDateKey(null)}
-                        />
-                      )}
-                    </div>
-
-                    {isWritten && (
-                      <button
-                        type="button"
-                        className={`line-clear-btn ${confirmClearKey === dayInfo.dateKey ? 'line-clear-btn--confirm' : ''}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleTrashClick(dayInfo.dateKey);
-                        }}
-                        aria-label={`Excluir conteúdo de ${dayInfo.shortDate}`}
-                        title={
-                          confirmClearKey === dayInfo.dateKey
-                            ? 'Clique novamente para confirmar'
-                            : 'Limpar linha (remove texto e tags deste dia)'
-                        }
-                      >
-                        <Trash2 size={11.5} strokeWidth={2.1} />
-                        {confirmClearKey === dayInfo.dateKey && <span>apagar?</span>}
-                      </button>
-                    )}
-                  </div>
                 </div>
               </div>
             </div>

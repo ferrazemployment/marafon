@@ -23,7 +23,6 @@ import {
 interface PaperclipDrawerProps {
   state: NotebookState;
   currentMonthKey: string;
-  nowMs: number;
   onJumpMonth: (monthKey: string) => void;
   onJumpToday: () => void;
   onOpenTag: (tagId: string) => void;
@@ -34,15 +33,13 @@ interface PaperclipDrawerProps {
 }
 
 const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
-  { id: 'studio', label: 'Estúdio', swatch: '#22201e' },
-  { id: 'wood', label: 'Madeira', swatch: '#3d2c20' },
-  { id: 'graphite', label: 'Grafite', swatch: '#1e242b' },
+  { id: 'light', label: 'Light', swatch: '#f8f3e8' },
+  { id: 'dark', label: 'Dark', swatch: '#202733' },
 ];
 
 export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
   state,
   currentMonthKey,
-  nowMs,
   onJumpMonth,
   onJumpToday,
   onOpenTag,
@@ -90,14 +87,10 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
 
   const allTags = useMemo(() => {
     return Object.values(state.tags).sort((a, b) => {
-      const aLive = a.sessions.some((s) => s.endedAt === null) ? 1 : 0;
-      const bLive = b.sessions.some((s) => s.endedAt === null) ? 1 : 0;
-      if (aLive !== bLive) return bLive - aLive;
       return b.createdAt.localeCompare(a.createdAt);
     });
   }, [state.tags]);
 
-  const hasLiveTimer = allTags.some((t) => t.sessions.some((s) => s.endedAt === null));
 
   const tagUsageCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -119,7 +112,6 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
         title="Folhas, demandas e backup"
       >
         <Paperclip size={18} strokeWidth={1.8} />
-        {hasLiveTimer && <span className="paperclip-btn__live-dot" />}
       </button>
 
       {open && (
@@ -186,9 +178,8 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
               )}
               {allTags.map((tag) => {
                 const palette = getPaletteById(tag.colorId);
-                const live = tag.sessions.some((s) => s.endedAt === null);
                 const totalMs = tag.sessions.reduce(
-                  (acc, s) => acc + getSessionDurationMs(s, nowMs),
+                  (acc, s) => acc + getSessionDurationMs(s),
                   0
                 );
                 const days = tagUsageCounts.get(tag.id) ?? 0;
@@ -210,7 +201,6 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
                       {tag.name}
                     </span>
                     <span className="drawer__tag-meta">
-                      {live && <span className="drawer__live-badge" />}
                       <Clock size={10} /> {formatDurationCompact(totalMs)}
                       {days > 0 ? ` · ${days}d` : ''}
                     </span>
