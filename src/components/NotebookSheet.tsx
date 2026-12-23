@@ -64,10 +64,13 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
 
   const [hoveredTagId, setHoveredTagId] = useState<string | null>(null);
   const [dropDateKey, setDropDateKey] = useState<string | null>(null);
-  const { race, start } = useDayOffRace(monthKey);
 
   const todayKey = getTodayDateKey();
   const days = useMemo(() => getDaysInMonth(monthKey), [monthKey]);
+  const raceDates = days.filter(({ dateKey }) =>
+    entries[dateKey]?.tagIds.some(id => tags[id] && getTagKind(tags[id]) === 'dayOff')
+  ).map(day => day.dateKey);
+  const { race, start } = useDayOffRace(raceDates);
   const prevMonthLabel = formatMonthPen(shiftMonthKey(monthKey, -1));
   const nextMonthLabel = formatMonthPen(shiftMonthKey(monthKey, 1));
 
@@ -134,7 +137,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
           const entry = entries[dayInfo.dateKey];
           const text = entry?.text ?? '';
           const tagIds = (entry?.tagIds ?? []).filter((id) => Boolean(tags[id]));
-          const isDayOff = tagIds.some((id) => getTagKind(tags[id]) === 'dayOff');
+          const isDayOff = raceDates.includes(dayInfo.dateKey);
           const isWritten = text.trim().length > 0 || tagIds.length > 0;
           const isToday = dayInfo.dateKey === todayKey;
           const isPulsed = dayInfo.dateKey === pulsedDateKey;
@@ -192,10 +195,8 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                 <span className="note-line__weekday">{dayInfo.weekdayLabel}</span>
               </div>
 
-              {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} onStart={start} />}
-
               {/* Single-line writing zone in Blue Bic ballpoint pen */}
-              <div className="note-line__body">
+              <div className={isDayOff ? 'note-line__body note-line__body--off' : 'note-line__body'}>
                 <button
                   ref={(el) => { lineRefs.current[dayInfo.dateKey] = el; }}
                   type="button"
@@ -207,6 +208,8 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                 >
                   {(entry ? getDayEntryPreviewText(entry, tags) : '').replace(/\s*\n+\s*/g, '  ·  ')}
                 </button>
+
+                {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} onStart={start} />}
 
                 {/* Right-side line controls: stacked tag deck + pinned actions (never pushed off) */}
                 <div className="note-line__right" onClick={(e) => e.stopPropagation()}>
