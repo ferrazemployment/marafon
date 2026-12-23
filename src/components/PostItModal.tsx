@@ -1,27 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
   Building2,
-  Calendar,
-  CheckCircle2,
   Clock,
-  Pause,
-  Play,
   Plus,
-  RotateCcw,
-  Trash2,
   Unlink,
   X,
 } from 'lucide-react';
-import type { Tag } from '../types';
-import { getTagKind } from '../types';
+import type { Tag, TagStatus } from '../types';
+import { getTagKind, TAG_STATUS_LABELS } from '../types';
 import { getPaletteById } from '../lib/colors';
+import { HoursStepper, getTagMinutes } from './HoursStepper';
+import { getTodayDateKey, formatDateShort } from '../lib/date';
 import {
-  applyHHMMToDateKey,
-  formatDateShort,
-  formatDurationClock,
   formatDurationCompact,
-  formatTimeHHMM,
-  getSessionDurationMs,
 } from '../lib/date';
 
 interface PostItModalProps {
@@ -29,27 +20,15 @@ interface PostItModalProps {
   allClients: Tag[];
   clientDemands: Tag[];
   originDateKey: string | null;
-  nowMs: number;
   onClose: () => void;
-  onStartOrResume: (tagId: string, dateKey: string) => void;
-  onPause: (tagId: string) => void;
-  onComplete: (tagId: string) => void;
-  onReopen: (tagId: string, dateKey: string) => void;
+  onSetStatus: (tagId: string, status: TagStatus) => void;
   onUpdateNotes: (tagId: string, notes: string) => void;
   onRenameTag: (tagId: string, name: string) => void;
   onSetDemandClient: (demandTagId: string, clientId: string | undefined) => void;
   onCreateAndSetClient: (demandTagId: string, clientName: string) => void;
   onOpenTag: (tagId: string) => void;
-  onAddManualSession: (tagId: string, dateKey: string) => void;
-  onUpdateSession: (
-    tagId: string,
-    sessionId: string,
-    startedAt: string,
-    endedAt: string | null
-  ) => void;
-  onDeleteSession: (tagId: string, sessionId: string) => void;
+  onSetMinutes: (tagId: string, dateKey: string, minutes: number) => void;
   onDetachFromLine: (tagId: string, dateKey: string) => void;
-  onDeleteTag: (tagId: string) => void;
   onJumpToDate: (dateKey: string) => void;
 }
 
@@ -58,43 +37,40 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   allClients,
   clientDemands,
   originDateKey,
-  nowMs,
   onClose,
-  onStartOrResume,
-  onPause,
-  onComplete,
-  onReopen,
+  onSetStatus,
   onUpdateNotes,
   onRenameTag,
   onSetDemandClient,
   onCreateAndSetClient,
   onOpenTag,
-  onAddManualSession,
-  onUpdateSession,
-  onDeleteSession,
+  onSetMinutes,
   onDetachFromLine,
-  onDeleteTag,
   onJumpToDate,
 }) => {
   const palette = getPaletteById(tag.colorId);
   const isClient = getTagKind(tag) === 'client';
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(tag.name);
   const [clientPickerOpen, setClientPickerOpen] = useState(false);
   const [newClientDraft, setNewClientDraft] = useState('');
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
 
   useEffect(() => {
     setTitleDraft(tag.name);
     setEditingTitle(false);
-    setConfirmDelete(false);
     setClientPickerOpen(false);
     setNewClientDraft('');
+    setDescriptionOpen(false);
   }, [tag.id, tag.name]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (descriptionOpen) {
+          setDescriptionOpen(false);
+          return;
+        }
         if (clientPickerOpen) {
           setClientPickerOpen(false);
           return;
@@ -104,33 +80,20 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, clientPickerOpen]);
+  }, [onClose, clientPickerOpen, descriptionOpen]);
 
   const nestedClient = !isClient && tag.clientId
     ? allClients.find((c) => c.id === tag.clientId)
     : undefined;
   const nestedClientPalette = nestedClient ? getPaletteById(nestedClient.colorId) : null;
 
-  const runningSession = isClient ? undefined : tag.sessions.find((s) => s.endedAt === null);
-  const totalMs = isClient
-    ? 0
-    : tag.sessions.reduce((acc, s) => acc + getSessionDurationMs(s, nowMs), 0);
-  const targetDateKey =
-    originDateKey ??
-    tag.sessions[tag.sessions.length - 1]?.dateKey ??
-    new Date().toISOString().slice(0, 10);
-
-  const distinctDays = isClient
-    ? []
-    : Array.from(new Set(tag.sessions.map((s) => s.dateKey)));
-
-  const statusLabel = isClient
-    ? 'Cliente'
-    : runningSession
-      ? 'Em andamento'
-      : tag.status === 'completed'
-        ? 'Concluída'
-        : 'Pausada';
+  const totalMs = isClient ? 0 : getTagMinutes(tag) * 60000;
+  const [selectedDate, setSelectedDate] = useState(originDateKey ?? getTodayDateKey());
+  useEffect(() => {
+    setSelectedDate(originDateKey ?? getTodayDateKey());
+  }, [tag.id, originDateKey]);
+  const timeDates = Array.from(new Set([...tag.sessions.map((s) => s.dateKey), selectedDate])).sort().reverse();
+  const statusLabel = isClient ? 'Cliente' : TAG_STATUS_LABELS[tag.status];
 
   const commitTitle = () => {
     const clean = titleDraft.trim();
@@ -151,36 +114,11 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     setClientPickerOpen(false);
   };
 
-  const handleTimeChange = (
-    sessionId: string,
-    dateKey: string,
-    field: 'start' | 'end',
-    value: string,
-    currentStart: string,
-    currentEnd: string | null
-  ) => {
-    if (field === 'start') {
-      const next = applyHHMMToDateKey(dateKey, value);
-      if (!next) return;
-      onUpdateSession(tag.id, sessionId, next, currentEnd);
-    } else {
-      if (!value.trim()) {
-        onUpdateSession(tag.id, sessionId, currentStart, null);
-        return;
-      }
-      const next = applyHHMMToDateKey(dateKey, value);
-      if (!next) return;
-      onUpdateSession(tag.id, sessionId, currentStart, next);
-    }
-  };
-
-  const orderedSessions = [...tag.sessions].sort((a, b) =>
-    b.startedAt.localeCompare(a.startedAt)
-  );
-
   return (
+    <>
     <div
       className="postit-backdrop"
+      inert={descriptionOpen}
       onMouseDown={onClose}
       role="presentation"
     >
@@ -205,7 +143,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
               <Building2 size={12} />
             ) : (
               <span
-                className={`postit__status-dot ${runningSession ? 'postit__status-dot--live' : ''}`}
+                className="postit__status-dot"
               />
             )}
             {statusLabel}
@@ -344,74 +282,41 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           {!isClient ? (
             <div className="postit__timer-display">
               <Clock size={15} />
-              <span className="postit__clock">{formatDurationClock(totalMs)}</span>
-              {distinctDays.length > 0 && (
-                <span className="postit__days-count">
-                  · {distinctDays.length} {distinctDays.length === 1 ? 'dia' : 'dias'}
-                </span>
-              )}
+              <span className="postit__clock">{totalMs ? formatDurationCompact(totalMs) : '0h'}</span>
+
             </div>
           ) : (
             <div className="postit__client-sub">
-              Tag de cliente · sem contador de tempo
+              Tag de cliente
             </div>
           )}
         </div>
 
-        {/* Demand timer controls (hidden for Client tags) */}
         {!isClient && (
           <div className="postit__controls">
-            {runningSession ? (
-              <button
-                type="button"
-                className="postit__btn postit__btn--primary"
-                onClick={() => onPause(tag.id)}
-              >
-                <Pause size={14} /> Pausar
-              </button>
-            ) : tag.status === 'completed' ? (
-              <button
-                type="button"
-                className="postit__btn postit__btn--primary"
-                onClick={() => onReopen(tag.id, targetDateKey)}
-              >
-                <RotateCcw size={14} /> Reabrir demanda
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="postit__btn postit__btn--primary"
-                onClick={() => onStartOrResume(tag.id, targetDateKey)}
-              >
-                <Play size={14} /> {tag.sessions.length > 0 ? 'Continuar' : 'Iniciar'}
-              </button>
-            )}
-
-            {tag.status !== 'completed' && (
-              <button
-                type="button"
-                className="postit__btn postit__btn--ghost"
-                onClick={() => onComplete(tag.id)}
-              >
-                <CheckCircle2 size={14} /> Concluir
-              </button>
-            )}
+            <label className="postit__status-select">
+              Status
+              <select value={tag.status} onChange={(e) => onSetStatus(tag.id, e.target.value as TagStatus)}>
+                {(Object.keys(TAG_STATUS_LABELS) as TagStatus[]).map((status) => (
+                  <option key={status} value={status}>{TAG_STATUS_LABELS[status]}</option>
+                ))}
+              </select>
+            </label>
           </div>
         )}
 
-        {/* Quick notes */}
+        {/* Description preview */}
         <div className="postit__section">
-          <textarea
-            className="postit__notes"
-            placeholder={
-              isClient
-                ? 'Observações do cliente (contato, contexto, repositório)…'
-                : 'Anotações da demanda (branch, PR, pendências)…'
-            }
-            value={tag.notes}
-            onChange={(e) => onUpdateNotes(tag.id, e.target.value)}
-            rows={isClient ? 3 : 2}
-          />
+          <button
+            type="button"
+            className="postit__description-preview"
+            onClick={() => setDescriptionOpen(true)}
+          >
+            <span className="postit__description-label">Descrição <span>Editar</span></span>
+            <span className="postit__description-text">
+              {tag.notes.trim() || 'Adicionar descrição…'}
+            </span>
+          </button>
         </div>
 
         {/* Demands belonging to this Client OR Sessions history for this Demand */}
@@ -428,10 +333,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
               ) : (
                 clientDemands.map((d) => {
                   const dp = getPaletteById(d.colorId);
-                  const dMs = d.sessions.reduce(
-                    (acc, s) => acc + getSessionDurationMs(s, nowMs),
-                    0
-                  );
+                  const dMs = getTagMinutes(d) * 60000;
                   return (
                     <button
                       key={d.id}
@@ -456,108 +358,23 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           </div>
         ) : (
           <div className="postit__section postit__sessions-wrap">
-            <div className="postit__section-head">
-              <span>Registro de tempo</span>
-              <button
-                type="button"
-                className="postit__mini-add"
-                onClick={() => onAddManualSession(tag.id, targetDateKey)}
-                title={`Adicionar intervalo em ${formatDateShort(targetDateKey)}`}
-              >
-                <Plus size={12} /> horário manual
-              </button>
-            </div>
-
+            <div className="postit__section-head"><span>Horas por dia</span></div>
+            <label className="postit__date-select">
+              Data
+              <input type="date" value={selectedDate}
+                onChange={(e) => { if (e.target.value) setSelectedDate(e.target.value); }} />
+            </label>
             <div className="postit__sessions">
-              {orderedSessions.length === 0 && (
-                <p className="postit__empty">
-                  Nenhuma sessão registrada ainda. Clique em <strong>Iniciar</strong> ou adicione um horário manual.
-                </p>
-              )}
-              {orderedSessions.map((session) => {
-                const duration = getSessionDurationMs(session, nowMs);
-                const isLive = session.endedAt === null;
-                return (
-                  <div
-                    key={session.id}
-                    className={`postit__session ${isLive ? 'postit__session--live' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      className="postit__session-date"
-                      onClick={() => {
-                        onJumpToDate(session.dateKey);
-                        onClose();
-                      }}
-                      title="Ir para esta linha no caderno"
-                    >
-                      <Calendar size={11} />
-                      {formatDateShort(session.dateKey)}
-                    </button>
-
-                    <div className="postit__session-times">
-                      <input
-                        type="time"
-                        className="postit__time-input"
-                        value={formatTimeHHMM(session.startedAt)}
-                        aria-label="Início"
-                        onChange={(e) =>
-                          handleTimeChange(
-                            session.id,
-                            session.dateKey,
-                            'start',
-                            e.target.value,
-                            session.startedAt,
-                            session.endedAt
-                          )
-                        }
-                      />
-                      <span className="postit__time-sep">→</span>
-                      {isLive ? (
-                        <button
-                          type="button"
-                          className="postit__time-now"
-                          onClick={() => onPause(tag.id)}
-                          title="Encerrar agora"
-                        >
-                          agora…
-                        </button>
-                      ) : (
-                        <input
-                          type="time"
-                          className="postit__time-input"
-                          value={formatTimeHHMM(session.endedAt)}
-                          aria-label="Fim"
-                          onChange={(e) =>
-                            handleTimeChange(
-                              session.id,
-                              session.dateKey,
-                              'end',
-                              e.target.value,
-                              session.startedAt,
-                              session.endedAt
-                            )
-                          }
-                        />
-                      )}
-                    </div>
-
-                    <span className="postit__session-dur">
-                      {formatDurationCompact(duration)}
-                    </span>
-
-                    <button
-                      type="button"
-                      className="postit__session-del"
-                      onClick={() => onDeleteSession(tag.id, session.id)}
-                      aria-label="Remover sessão"
-                      title="Remover sessão"
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                );
-              })}
+              {timeDates.map((date) => (
+                <div className="postit__session" key={date}>
+                  <button type="button" className="postit__session-date"
+                    onClick={() => { onJumpToDate(date); onClose(); }}>
+                    {formatDateShort(date)}
+                  </button>
+                  <HoursStepper minutes={getTagMinutes(tag, date)} editable
+                    onChange={(minutes) => onSetMinutes(tag.id, date, minutes)} />
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -579,28 +396,44 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             <span />
           )}
 
-          {confirmDelete ? (
-            <button
-              type="button"
-              className="postit__link-btn postit__link-btn--danger"
-              onClick={() => {
-                onDeleteTag(tag.id);
-                onClose();
-              }}
-            >
-              <Trash2 size={12} /> Confirmar exclusão
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="postit__link-btn"
-              onClick={() => setConfirmDelete(true)}
-            >
-              <Trash2 size={12} /> Excluir tag
-            </button>
-          )}
+
         </div>
       </aside>
     </div>
+    {descriptionOpen && (
+      <div className="description-backdrop" onMouseDown={() => setDescriptionOpen(false)}>
+        <section
+          className="description-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="description-title"
+          style={{ '--pi-bg': palette.pastel, '--pi-border': palette.pastelBorder, '--pi-ink': palette.ink } as React.CSSProperties}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          <header className="description-modal__header">
+            <div>
+              <span className="description-modal__label">Descrição</span>
+              <h2 id="description-title">{tag.name}</h2>
+            </div>
+            <button type="button" onClick={() => setDescriptionOpen(false)} aria-label="Fechar descrição">
+              <X size={20} />
+            </button>
+          </header>
+          <textarea
+            className="description-modal__textarea"
+            aria-label="Descrição da tag"
+            placeholder={isClient ? 'Escreva os detalhes do cliente…' : 'Escreva os detalhes da demanda…'}
+            value={tag.notes}
+            onChange={(e) => onUpdateNotes(tag.id, e.target.value)}
+            autoFocus
+          />
+          <footer className="description-modal__footer">
+            <span>Salvo automaticamente</span>
+            <button type="button" onClick={() => setDescriptionOpen(false)}>Fechar</button>
+          </footer>
+        </section>
+      </div>
+    )}
+    </>
   );
 };

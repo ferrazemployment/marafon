@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DeskMood, NotebookState, Tag } from './types';
-import { getTagKind } from './types';
+import type { DeskMood, NotebookState, Tag, TagStatus } from './types';
+import { DAY_OFF_TAG_ID, getTagKind } from './types';
 import { pickRandomColorId } from './lib/colors';
 import {
   STORAGE_KEY,
@@ -13,11 +13,9 @@ import {
 } from './lib/storage';
 import { exportReportAsPdf } from './lib/pdf';
 import {
-  applyHHMMToDateKey,
   getCurrentMonthKey,
   getMonthKeyFromDateKey,
   getTodayDateKey,
-  pad2,
   shiftDateKey,
   shiftMonthKey,
 } from './lib/date';
@@ -31,7 +29,6 @@ interface ActiveModal {
   originDateKey: string | null;
 }
 
-const AZURE_SPRINT_URL = 'https://dev.azure.com/Lab21/J3F/_sprints/taskboard/SUSTENCAO/J3F';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<NotebookState>(() => loadState());
@@ -42,9 +39,7 @@ export const App: React.FC = () => {
   const [activeFilterTagId, setActiveFilterTagId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pulsedDateKey, setPulsedDateKey] = useState<string | null>(null);
-  const [azureAlertTagName, setAzureAlertTagName] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const turnTimerRef = useRef<number | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
@@ -75,17 +70,6 @@ export const App: React.FC = () => {
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
-
-  // Tick every second only while at least one demand stopwatch is actively running
-  const hasRunningTimer = Object.values(state.tags).some(
-    (tag) => getTagKind(tag) === 'demand' && tag.sessions.some((s) => s.endedAt === null)
-  );
-  useEffect(() => {
-    if (!hasRunningTimer) return;
-    setNowMs(Date.now());
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [hasRunningTimer]);
 
   const updateState = useCallback((updater: (prev: NotebookState) => NotebookState) => {
     setState((prev) => {
@@ -194,6 +178,8 @@ export const App: React.FC = () => {
   const handleAssignTag = useCallback(
     (dateKey: string, tagId: string) => {
       updateState((prev) => {
+        const tag = prev.tags[tagId];
+        if (!tag) return prev;
         const existing = prev.entries[dateKey] ?? {
           dateKey,
           text: '',
@@ -203,6 +189,15 @@ export const App: React.FC = () => {
         if (existing.tagIds.includes(tagId)) return prev;
         return {
           ...prev,
+          tags: tag.pendingDateKey ? {
+            ...prev.tags,
+            [tagId]: {
+              ...tag,
+              pendingDateKey: undefined,
+              sessions: tag.sessions.map((session) => session.dateKey === tag.pendingDateKey
+                ? { ...session, dateKey } : session),
+            },
+          } : prev.tags,
           entries: {
             ...prev.entries,
             [dateKey]: {
@@ -217,9 +212,31 @@ export const App: React.FC = () => {
     [updateState]
   );
 
+  const handleToggleDayOff = useCallback((dateKey: string) => {
+    updateState((prev) => {
+      const stamp = new Date().toISOString();
+      const entry = prev.entries[dateKey] ?? { dateKey, text: '', tagIds: [], updatedAt: stamp };
+      const included = entry.tagIds.includes(DAY_OFF_TAG_ID);
+      const tagIds = included
+        ? entry.tagIds.filter((id) => id !== DAY_OFF_TAG_ID)
+        : [...entry.tagIds, DAY_OFF_TAG_ID];
+      const entries = { ...prev.entries };
+      if (!entry.text.trim() && tagIds.length === 0) delete entries[dateKey];
+      else entries[dateKey] = { ...entry, tagIds, updatedAt: stamp };
+      const tags = included ? prev.tags : {
+        ...prev.tags,
+        [DAY_OFF_TAG_ID]: prev.tags[DAY_OFF_TAG_ID] ?? {
+          id: DAY_OFF_TAG_ID, name: 'Folga', kind: 'dayOff', colorId: 'butter',
+          status: 'todo', notes: '', createdAt: stamp, sessions: [],
+        },
+      };
+      return { ...prev, entries, tags };
+    });
+  }, [updateState]);
+
   const handleCreateAndAssignTag = useCallback(
     (
-      dateKey: string,
+      dateKey: string | null,
       name: string,
       colorId: string,
       clientId?: string,
@@ -229,6 +246,7 @@ export const App: React.FC = () => {
       if (!cleanName) return;
       const newTagId = createId('tag');
       const nowIso = new Date().toISOString();
+      const initialDate = dateKey ?? getTodayDateKey();
 
       updateState((prev) => {
         const nextTags = { ...prev.tags };
@@ -255,7 +273,7 @@ export const App: React.FC = () => {
               name: cleanClient,
               kind: 'client',
               colorId: clientColorId,
-              status: 'paused',
+              status: 'todo',
               notes: '',
               createdAt: nowIso,
               sessions: [],
@@ -270,13 +288,15 @@ export const App: React.FC = () => {
           kind: 'demand',
           clientId: resolvedClientId,
           colorId,
-          status: 'paused',
+          status: 'todo',
           notes: '',
           createdAt: nowIso,
-          sessions: [],
+          pendingDateKey: dateKey ? undefined : initialDate,
+          sessions: [{ id: createId('sess'), dateKey: initialDate, startedAt: nowIso, endedAt: nowIso, manualMinutes: 60 }],
         };
         nextTags[newTagId] = newTag;
 
+        if (!dateKey) return { ...prev, tags: nextTags };
         const existing = prev.entries[dateKey] ?? {
           dateKey,
           text: '',
@@ -296,7 +316,7 @@ export const App: React.FC = () => {
           },
         };
       });
-      setActiveModal({ tagId: newTagId, originDateKey: dateKey });
+      if (dateKey) setActiveModal({ tagId: newTagId, originDateKey: dateKey });
     },
     [updateState]
   );
@@ -345,7 +365,7 @@ export const App: React.FC = () => {
             name: cleanClient,
             kind: 'client',
             colorId: clientColorId,
-            status: 'paused',
+            status: 'todo',
             notes: '',
             createdAt: nowIso,
             sessions: [],
@@ -359,124 +379,34 @@ export const App: React.FC = () => {
     [updateState, showToast]
   );
 
-  const handleStartOrResume = useCallback(
-    (tagId: string, dateKey: string) => {
-      const nowIso = new Date().toISOString();
-      updateState((prev) => {
-        const tag = prev.tags[tagId];
-        if (!tag) return prev;
-        if (tag.sessions.some((s) => s.endedAt === null)) return prev;
-        return {
-          ...prev,
-          tags: {
-            ...prev.tags,
-            [tagId]: {
-              ...tag,
-              status: 'active',
-              sessions: [
-                ...tag.sessions,
-                {
-                  id: createId('sess'),
-                  dateKey,
-                  startedAt: nowIso,
-                  endedAt: null,
-                },
-              ],
-            },
-          },
-        };
-      });
-      setNowMs(Date.now());
-    },
-    [updateState]
-  );
+  const handleCreateClient = useCallback((name: string): string => {
+    const clean = name.trim();
+    const existing = Object.values(state.tags).find(
+      (tag) => getTagKind(tag) === 'client' && tag.name.trim().toLowerCase() === clean.toLowerCase()
+    );
+    if (existing) return existing.id;
+    const id = createId('cli');
+    updateState((prev) => ({
+      ...prev,
+      tags: {
+        ...prev.tags,
+        [id]: {
+          id, name: clean, kind: 'client',
+          colorId: pickRandomColorId(Object.values(prev.tags).map((tag) => tag.colorId)),
+          status: 'todo', notes: '', createdAt: new Date().toISOString(), sessions: [],
+        },
+      },
+    }));
+    return id;
+  }, [state.tags, updateState]);
 
-  const handlePause = useCallback(
-    (tagId: string) => {
-      const nowIso = new Date().toISOString();
-      updateState((prev) => {
-        const tag = prev.tags[tagId];
-        if (!tag) return prev;
-        return {
-          ...prev,
-          tags: {
-            ...prev.tags,
-            [tagId]: {
-              ...tag,
-              status: 'paused',
-              sessions: tag.sessions.map((s) =>
-                s.endedAt === null ? { ...s, endedAt: nowIso } : s
-              ),
-            },
-          },
-        };
-      });
-    },
-    [updateState]
-  );
-
-  const handleComplete = useCallback(
-    (tagId: string) => {
-      const target = state.tags[tagId];
-      if (!target || getTagKind(target) === 'client') return;
-      const tagName = target.name;
-      const nowIso = new Date().toISOString();
-      updateState((prev) => {
-        const tag = prev.tags[tagId];
-        if (!tag || getTagKind(tag) === 'client') return prev;
-        return {
-          ...prev,
-          tags: {
-            ...prev.tags,
-            [tagId]: {
-              ...tag,
-              status: 'completed',
-              sessions: tag.sessions.map((s) =>
-                s.endedAt === null ? { ...s, endedAt: nowIso } : s
-              ),
-            },
-          },
-        };
-      });
-      setAzureAlertTagName(tagName);
-    },
-    [state.tags, updateState]
-  );
-
-  const handleReopen = useCallback(
-    (tagId: string, dateKey: string) => {
-      const nowIso = new Date().toISOString();
-      updateState((prev) => {
-        const tag = prev.tags[tagId];
-        if (!tag) return prev;
-        const alreadyRunning = tag.sessions.some((s) => s.endedAt === null);
-        return {
-          ...prev,
-          tags: {
-            ...prev.tags,
-            [tagId]: {
-              ...tag,
-              status: 'active',
-              sessions: alreadyRunning
-                ? tag.sessions
-                : [
-                    ...tag.sessions,
-                    {
-                      id: createId('sess'),
-                      dateKey,
-                      startedAt: nowIso,
-                      endedAt: null,
-                    },
-                  ],
-            },
-          },
-        };
-      });
-      setNowMs(Date.now());
-      showToast('Demanda reaberta');
-    },
-    [updateState, showToast]
-  );
+  const handleSetStatus = useCallback((tagId: string, status: TagStatus) => {
+    updateState((prev) => {
+      const tag = prev.tags[tagId];
+      if (!tag || getTagKind(tag) !== 'demand') return prev;
+      return { ...prev, tags: { ...prev.tags, [tagId]: { ...tag, status } } };
+    });
+  }, [updateState]);
 
   const handleUpdateNotes = useCallback(
     (tagId: string, notes: string) => {
@@ -506,87 +436,32 @@ export const App: React.FC = () => {
     [updateState]
   );
 
-  const handleAddManualSession = useCallback(
-    (tagId: string, dateKey: string) => {
-      const now = new Date();
-      const endH = pad2(now.getHours());
-      const endM = pad2(now.getMinutes());
-      const startDate = new Date(now.getTime() - 30 * 60 * 1000);
-      const startH = pad2(startDate.getHours());
-      const startM = pad2(startDate.getMinutes());
-      const startedAt = applyHHMMToDateKey(dateKey, `${startH}:${startM}`) ?? now.toISOString();
-      const endedAt = applyHHMMToDateKey(dateKey, `${endH}:${endM}`) ?? now.toISOString();
-
-      updateState((prev) => {
-        const tag = prev.tags[tagId];
-        if (!tag) return prev;
-        return {
-          ...prev,
-          tags: {
-            ...prev.tags,
-            [tagId]: {
-              ...tag,
-              sessions: [
-                ...tag.sessions,
-                {
-                  id: createId('sess'),
-                  dateKey,
-                  startedAt,
-                  endedAt,
-                },
-              ],
-            },
-          },
-        };
-      });
-    },
-    [updateState]
-  );
-
-  const handleUpdateSession = useCallback(
-    (tagId: string, sessionId: string, startedAt: string, endedAt: string | null) => {
-      updateState((prev) => {
-        const tag = prev.tags[tagId];
-        if (!tag) return prev;
-        return {
-          ...prev,
-          tags: {
-            ...prev.tags,
-            [tagId]: {
-              ...tag,
-              sessions: tag.sessions.map((s) =>
-                s.id === sessionId ? { ...s, startedAt, endedAt } : s
-              ),
-            },
-          },
-        };
-      });
-    },
-    [updateState]
-  );
-
-  const handleDeleteSession = useCallback(
-    (tagId: string, sessionId: string) => {
-      updateState((prev) => {
-        const tag = prev.tags[tagId];
-        if (!tag) return prev;
-        const remaining = tag.sessions.filter((s) => s.id !== sessionId);
-        const stillLive = remaining.some((s) => s.endedAt === null);
-        return {
-          ...prev,
-          tags: {
-            ...prev.tags,
-            [tagId]: {
-              ...tag,
-              status: !stillLive && tag.status === 'active' ? 'paused' : tag.status,
-              sessions: remaining,
-            },
-          },
-        };
-      });
-    },
-    [updateState]
-  );
+  const handleSetMinutes = useCallback((tagId: string, dateKey: string, minutes: number) => {
+    if (!Number.isFinite(minutes) || minutes < 0) return;
+    updateState((prev) => {
+      const tag = prev.tags[tagId];
+      if (!tag || getTagKind(tag) !== 'demand') return prev;
+      const remaining = tag.sessions.filter((session) => session.dateKey !== dateKey);
+      const stamp = new Date().toISOString();
+      const sessions = minutes > 0
+        ? [...remaining, { id: createId('sess'), dateKey, startedAt: stamp, endedAt: stamp, manualMinutes: minutes }]
+        : remaining;
+      const entry = prev.entries[dateKey];
+      const entries = minutes > 0 && !entry?.tagIds.includes(tagId)
+        ? { ...prev.entries, [dateKey]: {
+            dateKey, text: entry?.text ?? '', tagIds: [...(entry?.tagIds ?? []), tagId], updatedAt: stamp,
+          } }
+        : prev.entries;
+      return {
+        ...prev,
+        entries,
+        tags: {
+          ...prev.tags,
+          [tagId]: { ...tag, sessions, pendingDateKey: tag.pendingDateKey === dateKey ? undefined : tag.pendingDateKey },
+        },
+      };
+    });
+  }, [updateState]);
 
   const handleDetachFromLine = useCallback(
     (tagId: string, dateKey: string) => {
@@ -709,16 +584,12 @@ export const App: React.FC = () => {
           monthKey={monthKey}
           entries={state.entries}
           tags={state.tags}
-          nowMs={nowMs}
           pageTurnDir={pageTurnDir}
           pulsedDateKey={pulsedDateKey}
           activeFilterTagId={activeFilterTagId}
-          onChangeLineText={handleChangeLineText}
           onAssignTag={handleAssignTag}
-          onCreateAndAssignTag={handleCreateAndAssignTag}
           onOpenTag={(tagId, dateKey) => setActiveModal({ tagId, originDateKey: dateKey })}
           onOpenNoteModal={handleOpenNoteModal}
-          onClearLine={handleClearLine}
           onTurnPage={handleTurnPage}
         />
       </main>
@@ -727,13 +598,14 @@ export const App: React.FC = () => {
         state={state}
         currentMonthKey={monthKey}
         activeFilterTagId={activeFilterTagId}
-        nowMs={nowMs}
         mobileOpen={mobileMenuOpen}
         onToggleMobile={() => setMobileMenuOpen((v) => !v)}
         onJumpMonth={(mk) => setMonthKey(mk)}
         onJumpToday={handleJumpToday}
         onOpenNote={handleOpenNoteModal}
         onOpenTag={(tagId) => setActiveModal({ tagId, originDateKey: null })}
+        onDeleteTag={handleDeleteTag}
+        onAssignTag={handleAssignTag}
         onFilterTag={setActiveFilterTagId}
         onChangeDeskMood={handleChangeDeskMood}
         onExportJson={handleExport}
@@ -747,11 +619,13 @@ export const App: React.FC = () => {
           dateKey={activeNoteDateKey}
           entry={state.entries[activeNoteDateKey]}
           tags={state.tags}
-          nowMs={nowMs}
+          covered={Boolean(activeTag)}
           onClose={() => setActiveNoteDateKey(null)}
           onChangeText={handleChangeLineText}
-          onAssignTag={handleAssignTag}
-          onCreateAndAssignTag={handleCreateAndAssignTag}
+          onCreateClient={handleCreateClient}
+          onCreateDemand={(name, colorId, clientId) => handleCreateAndAssignTag(activeNoteDateKey, name, colorId, clientId)}
+          onSelectDemand={(id) => handleAssignTag(activeNoteDateKey, id)}
+          onToggleDayOff={() => handleToggleDayOff(activeNoteDateKey)}
           onOpenTag={(tagId, dateKey) => setActiveModal({ tagId, originDateKey: dateKey })}
           onClearLine={(dateKey) => {
             handleClearLine(dateKey);
@@ -767,67 +641,17 @@ export const App: React.FC = () => {
           allClients={allClients}
           clientDemands={activeClientDemands}
           originDateKey={activeModal?.originDateKey ?? null}
-          nowMs={nowMs}
           onClose={() => setActiveModal(null)}
-          onStartOrResume={handleStartOrResume}
-          onPause={handlePause}
-          onComplete={handleComplete}
-          onReopen={handleReopen}
+          onSetStatus={handleSetStatus}
           onUpdateNotes={handleUpdateNotes}
           onRenameTag={handleRenameTag}
           onSetDemandClient={handleSetDemandClient}
           onCreateAndSetClient={handleCreateAndSetClient}
           onOpenTag={(tagId) => setActiveModal({ tagId, originDateKey: null })}
-          onAddManualSession={handleAddManualSession}
-          onUpdateSession={handleUpdateSession}
-          onDeleteSession={handleDeleteSession}
+          onSetMinutes={handleSetMinutes}
           onDetachFromLine={handleDetachFromLine}
-          onDeleteTag={handleDeleteTag}
           onJumpToDate={handleJumpToDate}
         />
-      )}
-
-      {azureAlertTagName && (
-        <div
-          className="alert-backdrop"
-          role="presentation"
-          onMouseDown={() => setAzureAlertTagName(null)}
-        >
-          <div
-            className="alert-card"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="azure-alert-title"
-            aria-describedby="azure-alert-desc"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <div className="alert-card__eyebrow">Tarefa concluída</div>
-            <h3 id="azure-alert-title" className="alert-card__title">
-              {azureAlertTagName}
-            </h3>
-            <p id="azure-alert-desc" className="alert-card__text">
-              Você será redirecionado para a sprint em curso no Azure para atualizar o status da demanda.
-            </p>
-            <div className="alert-card__actions">
-              <button
-                type="button"
-                className="alert-card__btn alert-card__btn--ghost"
-                onClick={() => setAzureAlertTagName(null)}
-              >
-                Agora não
-              </button>
-              <a
-                href={AZURE_SPRINT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="alert-card__btn alert-card__btn--primary"
-                onClick={() => setAzureAlertTagName(null)}
-              >
-                Ir para o Azure
-              </a>
-            </div>
-          </div>
-        </div>
       )}
 
       {toast && (

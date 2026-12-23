@@ -46,7 +46,7 @@ export function createInitialSeedState(): NotebookState {
       id: authTagId,
       name: 'fix/auth-token',
       colorId: 'lavender',
-      status: 'paused',
+      status: 'todo',
       notes: 'Renovação silenciosa do token expirava no refresh da aba.',
       createdAt: mkIso(prevDay, 9, 15),
       sessions:
@@ -167,10 +167,27 @@ export function validateNotebookState(input: unknown): NotebookState | null {
       ? obj.deskMood
       : 'studio';
 
+  const tags = Object.fromEntries(Object.entries(obj.tags as Record<string, Tag>).map(([id, tag]) => {
+    if (!tag || !Array.isArray(tag.sessions)) return [id, tag];
+    const sessions = tag.sessions.map((session) => {
+      if (typeof session.manualMinutes === 'number' && Number.isFinite(session.manualMinutes)) {
+        return { ...session, manualMinutes: Math.max(0, session.manualMinutes), endedAt: session.endedAt ?? session.startedAt };
+      }
+      const start = new Date(session.startedAt).getTime();
+      const end = session.endedAt ? new Date(session.endedAt).getTime() : Date.now();
+      const minutes = Number.isFinite(start) && Number.isFinite(end) ? Math.max(0, (end - start) / 60000) : 0;
+      return { ...session, manualMinutes: minutes, endedAt: session.endedAt ?? new Date(end).toISOString() };
+    });
+    const oldStatus: string = tag.status;
+    const status = oldStatus === 'completed' ? 'completed'
+      : oldStatus === 'active' || oldStatus === 'inProgress' ? 'inProgress' : 'todo';
+    return [id, { ...tag, sessions, status }];
+  }));
+
   return {
     version: 1,
     entries: obj.entries as Record<string, DayEntry>,
-    tags: obj.tags as Record<string, Tag>,
+    tags,
     deskMood,
     lastSavedAt: typeof obj.lastSavedAt === 'string' ? obj.lastSavedAt : new Date().toISOString(),
   };

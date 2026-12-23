@@ -1,35 +1,32 @@
-import type { NotebookState, Tag } from '../types';
-import { getTagKind } from '../types';
-import { getPaletteById } from './colors';
+import type { NotebookState, Tag } from "../types";
+import { getTagKind, TAG_STATUS_LABELS } from "../types";
+import { getPaletteById } from "./colors";
 import {
   formatDateFull,
   formatDateShort,
   formatDurationCompact,
   formatMonthFull,
-  formatTimeHHMM,
   getMonthKeyFromDateKey,
   getSessionDurationMs,
-} from './date';
+} from "./date";
 
 function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function summarizeLine(text: string, maxLen = 78): string {
-  const flat = text.replace(/\s*\n+\s*/g, ' · ').trim();
-  if (!flat) return '';
+  const flat = text.replace(/\s*\n+\s*/g, " · ").trim();
+  if (!flat) return "";
   return flat.length > maxLen ? `${flat.slice(0, maxLen - 1)}…` : flat;
 }
 
 function getStatusLabel(tag: Tag): string {
-  if (tag.sessions.some((s) => s.endedAt === null)) return 'Em andamento';
-  if (tag.status === 'completed') return 'Concluída';
-  return 'Pausada';
+  return TAG_STATUS_LABELS[tag.status];
 }
 
 /**
@@ -37,35 +34,41 @@ function getStatusLabel(tag: Tag): string {
  * from each index line to its full note section, plus an Hours-by-Demand report.
  * Zero external dependencies — works 100% offline via the browser's Save as PDF.
  */
-export function exportReportAsPdf(state: NotebookState, monthKey: string): boolean {
-  const win = window.open('', '_blank');
+export function exportReportAsPdf(
+  state: NotebookState,
+  monthKey: string,
+): boolean {
+  const win = window.open("", "_blank");
   if (!win) return false;
 
-  const nowMs = Date.now();
-  const generatedAt = new Date().toLocaleString('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
+  const generatedAt = new Date().toLocaleString("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
   });
 
   // Scope: entries inside the selected month AND demands linked to those entries or having sessions
   const allEntries = Object.values(state.entries)
-    .filter((e) => e.text.trim().length > 0 || e.tagIds.length > 0)
+    .filter((e) => e.text.trim().length > 0 || e.tagIds.some((id) => state.tags[id] && getTagKind(state.tags[id]) !== "dayOff"))
     .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 
   const monthEntries = allEntries.filter(
-    (e) => getMonthKeyFromDateKey(e.dateKey) === monthKey
+    (e) => getMonthKeyFromDateKey(e.dateKey) === monthKey,
   );
   const activeEntries = monthEntries.length > 0 ? monthEntries : allEntries;
   const scopeLabel =
-    monthEntries.length > 0
-      ? formatMonthFull(monthKey)
-      : 'Caderno completo';
+    monthEntries.length > 0 ? formatMonthFull(monthKey) : "Caderno completo";
 
   const demands = Object.values(state.tags)
-    .filter((t) => getTagKind(t) === 'demand')
+    .filter((t) => getTagKind(t) === "demand")
     .sort((a, b) => {
-      const aMs = a.sessions.reduce((acc, s) => acc + getSessionDurationMs(s, nowMs), 0);
-      const bMs = b.sessions.reduce((acc, s) => acc + getSessionDurationMs(s, nowMs), 0);
+      const aMs = a.sessions.reduce(
+        (acc, s) => acc + getSessionDurationMs(s),
+        0,
+      );
+      const bMs = b.sessions.reduce(
+        (acc, s) => acc + getSessionDurationMs(s),
+        0,
+      );
       return bMs - aMs;
     });
 
@@ -76,10 +79,10 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
   for (const entry of allEntries) {
     const clientsOnLine = entry.tagIds
       .map((id) => state.tags[id])
-      .filter((t): t is Tag => Boolean(t) && getTagKind(t) === 'client');
+      .filter((t): t is Tag => Boolean(t) && getTagKind(t) === "client");
     for (const tid of entry.tagIds) {
       const tag = state.tags[tid];
-      if (!tag || getTagKind(tag) !== 'demand') continue;
+      if (!tag || getTagKind(tag) !== "demand") continue;
       if (!demandDays.has(tid)) demandDays.set(tid, new Set());
       demandDays.get(tid)!.add(entry.dateKey);
       if (!demandClients.has(tid)) demandClients.set(tid, new Set());
@@ -98,8 +101,8 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
     .map((tag) => {
       const palette = getPaletteById(tag.colorId);
       const totalMs = tag.sessions.reduce(
-        (acc, s) => acc + getSessionDurationMs(s, nowMs),
-        0
+        (acc, s) => acc + getSessionDurationMs(s),
+        0,
       );
       grandTotalMs += totalMs;
       const relatedClients = Array.from(demandClients.get(tag.id) ?? []);
@@ -107,9 +110,9 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
       const daysLinksHtml = days
         .map(
           (dk) =>
-            `<a class="day-link" href="#detalhe-${escapeHtml(dk)}">${escapeHtml(formatDateShort(dk))}</a>`
+            `<a class="day-link" href="#detalhe-${escapeHtml(dk)}">${escapeHtml(formatDateShort(dk))}</a>`,
         )
-        .join(' ');
+        .join(" ");
 
       return `
         <tr>
@@ -118,7 +121,7 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
               ${escapeHtml(tag.name)}
             </span>
           </td>
-          <td>${relatedClients.length > 0 ? relatedClients.map((c) => escapeHtml(c)).join(', ') : '<span class="muted">—</span>'}</td>
+          <td>${relatedClients.length > 0 ? relatedClients.map((c) => escapeHtml(c)).join(", ") : '<span class="muted">—</span>'}</td>
           <td><span class="status-text">${escapeHtml(getStatusLabel(tag))}</span></td>
           <td class="num">${tag.sessions.length}</td>
           <td class="links-cell">${daysLinksHtml || '<span class="muted">—</span>'}</td>
@@ -126,40 +129,40 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
         </tr>
       `;
     })
-    .join('');
+    .join("");
 
   const indexRowsHtml = activeEntries
     .map((entry) => {
       const lineTags = entry.tagIds
         .map((id) => state.tags[id])
-        .filter((t): t is Tag => Boolean(t));
+        .filter((t): t is Tag => Boolean(t) && getTagKind(t) !== "dayOff");
 
       const clientTagsHtml = lineTags
-        .filter((t) => getTagKind(t) === 'client')
+        .filter((t) => getTagKind(t) === "client")
         .map((t) => {
           const p = getPaletteById(t.colorId);
           return `<span class="mini-pill mini-pill--client" style="color:${p.ink};border-color:${p.ink}88;background:${p.pastel};">Cliente: ${escapeHtml(t.name)}</span>`;
         })
-        .join('');
+        .join("");
 
       const demandTagsHtml = lineTags
-        .filter((t) => getTagKind(t) === 'demand')
+        .filter((t) => getTagKind(t) === "demand")
         .map((t) => {
           const p = getPaletteById(t.colorId);
           const nestedClient = t.clientId ? state.tags[t.clientId] : undefined;
           const nestedHtml = nestedClient
             ? `<span class="nested-client" style="color:${getPaletteById(nestedClient.colorId).ink};background:${getPaletteById(nestedClient.colorId).pastel};">${escapeHtml(nestedClient.name)}</span>`
-            : '';
+            : "";
           return `<span class="mini-pill" style="color:${p.ink};border-color:${p.ink}66;background:${p.pastel};">${nestedHtml}${escapeHtml(t.name)}</span>`;
         })
-        .join('');
+        .join("");
 
       // Sum time of sessions that belong to this specific day
       let dayMs = 0;
       for (const tag of demands) {
         for (const sess of tag.sessions) {
           if (sess.dateKey === entry.dateKey) {
-            dayMs += getSessionDurationMs(sess, nowMs);
+            dayMs += getSessionDurationMs(sess);
           }
         }
       }
@@ -184,37 +187,36 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
         </tr>
       `;
     })
-    .join('');
+    .join("");
 
   const detailCardsHtml = activeEntries
     .map((entry) => {
       const lineTags = entry.tagIds
         .map((id) => state.tags[id])
-        .filter((t): t is Tag => Boolean(t));
+        .filter((t): t is Tag => Boolean(t) && getTagKind(t) !== "dayOff");
 
       const pillsHtml = lineTags
         .map((t) => {
           const p = getPaletteById(t.colorId);
-          const isClient = getTagKind(t) === 'client';
-          const nestedClient = !isClient && t.clientId ? state.tags[t.clientId] : undefined;
+          const isClient = getTagKind(t) === "client";
+          const nestedClient =
+            !isClient && t.clientId ? state.tags[t.clientId] : undefined;
           const nestedHtml = nestedClient
             ? `<span class="nested-client" style="color:${getPaletteById(nestedClient.colorId).ink};background:${getPaletteById(nestedClient.colorId).pastel};">${escapeHtml(nestedClient.name)}</span>`
-            : '';
-          return `<span class="tag-pill ${isClient ? 'tag-pill--client' : ''}" style="color:${p.ink};border-color:${p.ink}77;background:${p.pastel};">
-            ${nestedHtml}${isClient ? 'Cliente · ' : ''}${escapeHtml(t.name)}
+            : "";
+          return `<span class="tag-pill ${isClient ? "tag-pill--client" : ""}" style="color:${p.ink};border-color:${p.ink}77;background:${p.pastel};">
+            ${nestedHtml}${isClient ? "Cliente · " : ""}${escapeHtml(t.name)}
           </span>`;
         })
-        .join('');
+        .join("");
 
-      const daySessions: Array<{ tag: Tag; start: string; end: string; dur: string }> = [];
+      const daySessions: Array<{ tag: Tag; dur: string }> = [];
       for (const tag of demands) {
         for (const sess of tag.sessions) {
           if (sess.dateKey === entry.dateKey) {
             daySessions.push({
               tag,
-              start: formatTimeHHMM(sess.startedAt),
-              end: sess.endedAt ? formatTimeHHMM(sess.endedAt) : 'em andamento',
-              dur: formatDurationCompact(getSessionDurationMs(sess, nowMs)),
+              dur: formatDurationCompact(getSessionDurationMs(sess)),
             });
           }
         }
@@ -229,16 +231,15 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
                   const p = getPaletteById(ds.tag.colorId);
                   return `<div class="detail-session-row">
                     <span class="sess-tag" style="color:${p.ink};">${escapeHtml(ds.tag.name)}</span>
-                    <span class="sess-range">${escapeHtml(ds.start)} → ${escapeHtml(ds.end)}</span>
                     <span class="sess-dur">${escapeHtml(ds.dur)}</span>
                   </div>`;
                 })
-                .join('')}
+                .join("")}
             </div>`
-          : '';
+          : "";
 
       const fullText = entry.text.trim()
-        ? escapeHtml(entry.text).replace(/\n/g, '<br/>')
+        ? escapeHtml(entry.text).replace(/\n/g, "<br/>")
         : '<span class="muted">Nenhuma anotação em texto para este dia.</span>';
 
       return `
@@ -247,13 +248,13 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
             <h3>${escapeHtml(formatDateFull(entry.dateKey))}</h3>
             <a class="back-link" href="#indice">↑ voltar ao índice</a>
           </div>
-          ${pillsHtml ? `<div class="detail-card__tags">${pillsHtml}</div>` : ''}
+          ${pillsHtml ? `<div class="detail-card__tags">${pillsHtml}</div>` : ""}
           <div class="detail-card__body">${fullText}</div>
           ${sessionsHtml}
         </article>
       `;
     })
-    .join('');
+    .join("");
 
   const html = `<!doctype html>
 <html lang="pt-BR">
@@ -497,7 +498,7 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
     <header class="report-head">
       <div>
         <div class="brand">MARAFON</div>
-        <div style="font-size:12.5px;color:#555d6e;margin-top:4px;">Relatório de Horas por Demanda &amp; Diário Clicável</div>
+        <div style="font-size:12.5px;color:#555d6e;margin-top:4px;">Relatório de Horas por Demanda &amp; Diário</div>
       </div>
       <div class="meta">
         <div><strong>Período:</strong> ${escapeHtml(scopeLabel)}</div>
@@ -516,7 +517,7 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
                   <th>Cliente</th>
                   <th>Status</th>
                   <th class="num">Sessões</th>
-                  <th>Dias (clicável)</th>
+                  <th>Dias</th>
                   <th class="num">Total</th>
                 </tr>
               </thead>
@@ -558,7 +559,7 @@ export function exportReportAsPdf(state: NotebookState, monthKey: string): boole
             <h2>Conteúdo Completo por Linha</h2>
             ${detailCardsHtml}
           </section>`
-        : ''
+        : ""
     }
   </main>
 

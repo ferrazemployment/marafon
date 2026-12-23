@@ -1,30 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Building2, ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Plus, Coffee, Trash2, X } from 'lucide-react';
 import type { DayEntry, Tag } from '../types';
 import { getTagKind } from '../types';
-import { getPaletteById } from '../lib/colors';
+import { getPaletteById, pickRandomColorId } from '../lib/colors';
 import {
   formatDateFull,
   formatDurationCompact,
   getSessionDurationMs,
 } from '../lib/date';
-import { TagPicker } from './TagPicker';
+import { getTagMinutes } from './HoursStepper';
+import { DayOffTag } from './DayOffTag';
+import { DemandCreateModal } from './DemandCreateModal';
 
 interface DayNoteModalProps {
   dateKey: string;
   entry: DayEntry | undefined;
   tags: Record<string, Tag>;
-  nowMs: number;
+  covered: boolean;
   onClose: () => void;
   onChangeText: (dateKey: string, text: string) => void;
-  onAssignTag: (dateKey: string, tagId: string) => void;
-  onCreateAndAssignTag: (
-    dateKey: string,
-    name: string,
-    colorId: string,
-    clientId?: string,
-    newClientName?: string
-  ) => void;
+  onCreateClient: (name: string) => string;
+  onCreateDemand: (name: string, colorId: string, clientId: string) => void;
+  onSelectDemand: (id: string) => void;
+  onToggleDayOff: () => void;
   onOpenTag: (tagId: string, dateKey: string) => void;
   onClearLine: (dateKey: string) => void;
   onNavigateDay: (deltaDays: number) => void;
@@ -34,26 +32,29 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
   dateKey,
   entry,
   tags,
-  nowMs,
+  covered,
   onClose,
   onChangeText,
-  onAssignTag,
-  onCreateAndAssignTag,
+  onCreateClient,
+  onCreateDemand,
+  onSelectDemand,
+  onToggleDayOff,
   onOpenTag,
   onClearLine,
   onNavigateDay,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [createColor, setCreateColor] = useState<string | null>(null);
 
   const text = entry?.text ?? '';
   const tagIds = (entry?.tagIds ?? []).filter((id) => Boolean(tags[id]));
   const hasContent = text.trim().length > 0 || tagIds.length > 0;
-  const allTagsList = Object.values(tags);
+  const hasDayOff = tagIds.some((id) => getTagKind(tags[id]) === 'dayOff');
+  const clients = Object.values(tags).filter((tag) => getTagKind(tag) === 'client');
+  const demands = Object.values(tags).filter((tag) => getTagKind(tag) === 'demand');
 
   useEffect(() => {
-    setPickerOpen(false);
     setConfirmClear(false);
     const el = textareaRef.current;
     if (el) {
@@ -65,18 +66,18 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (pickerOpen) return;
-      if (e.key === 'Escape') {
+      if (!covered && e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, pickerOpen]);
+  }, [onClose, covered]);
 
   return (
     <div
       className="sheet-modal-backdrop"
+      inert={covered}
       onMouseDown={onClose}
       role="presentation"
     >
@@ -130,6 +131,17 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
           </div>
         </header>
 
+        <div className="sheet-modal__tools">
+          <button type="button" className="sheet-modal__tool"
+            onClick={() => setCreateColor(pickRandomColorId(Object.values(tags).map((tag) => tag.colorId)))}>
+            <Plus size={15} /> Nova demanda
+          </button>
+          <button type="button" className="sheet-modal__tool sheet-modal__tool--day-off"
+            aria-pressed={hasDayOff} onClick={onToggleDayOff}>
+            <Coffee size={15} /> {hasDayOff ? 'Remover folga' : 'Adicionar folga'}
+          </button>
+        </div>
+
         {/* Roomy lined writing sheet */}
         <div className="sheet-modal__body">
           <textarea
@@ -148,6 +160,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
             {tagIds.map((tagId) => {
               const tag = tags[tagId];
               if (!tag) return null;
+              if (getTagKind(tag) === 'dayOff') return <DayOffTag key={tag.id} />;
               const palette = getPaletteById(tag.colorId);
               const isClient = getTagKind(tag) === 'client';
               const nestedClient =
@@ -155,24 +168,20 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
               const nestedClientPalette = nestedClient
                 ? getPaletteById(nestedClient.colorId)
                 : null;
-              const isLive = !isClient && tag.sessions.some((s) => s.endedAt === null);
               const totalMs = isClient
                 ? 0
                 : tag.sessions.reduce(
-                    (acc, s) => acc + getSessionDurationMs(s, nowMs),
+                    (acc, s) => acc + getSessionDurationMs(s),
                     0
                   );
               return (
                 <div
                   key={tag.id}
-                  role="button"
-                  tabIndex={0}
                   className={[
                     'hand-tag',
                     isClient ? 'hand-tag--client' : '',
                     nestedClient ? 'hand-tag--has-client' : '',
                     !isClient && tag.status === 'completed' ? 'hand-tag--done' : '',
-                    isLive ? 'hand-tag--live' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -182,12 +191,6 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
                     backgroundColor: palette.inkSoft,
                   }}
                   onClick={() => onOpenTag(tag.id, dateKey)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onOpenTag(tag.id, dateKey);
-                    }
-                  }}
                   title={
                     isClient
                       ? `Cliente: ${tag.name}`
@@ -195,12 +198,6 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
                   }
                 >
                   {isClient && <Building2 size={10} strokeWidth={2.2} />}
-                  {isLive && (
-                    <span
-                      className="hand-tag__live-dot"
-                      style={{ backgroundColor: palette.ink }}
-                    />
-                  )}
                   {nestedClient && nestedClientPalette && (
                     <span
                       className="hand-tag__nested-client"
@@ -219,37 +216,16 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
                       {nestedClient.name}
                     </span>
                   )}
-                  <span className="hand-tag__label">{tag.name}</span>
-                  {!isClient && (
-                    <span className="hand-tag__elapsed">{formatDurationCompact(totalMs)}</span>
-                  )}
+                  <button type="button" className="hand-tag__label">{tag.name}</button>
+                {!isClient && <span className="hand-tag__elapsed">
+                  {getTagMinutes(tag, dateKey) > 0
+                    ? formatDurationCompact(getTagMinutes(tag, dateKey) * 60000) : '0h'}
+                </span>}
                 </div>
               );
             })}
 
-            <div className="tag-trigger-wrap">
-              <button
-                type="button"
-                className="sheet-modal__add-tag"
-                onClick={() => setPickerOpen((v) => !v)}
-              >
-                <Plus size={12} strokeWidth={2.4} /> tag
-              </button>
 
-              {pickerOpen && (
-                <div className="sheet-modal__picker-anchor">
-                  <TagPicker
-                    existingTags={allTagsList}
-                    assignedTagIds={tagIds}
-                    onSelectExisting={(tagId) => onAssignTag(dateKey, tagId)}
-                    onCreateNew={(name, colorId, clientId, newClientName) =>
-                      onCreateAndAssignTag(dateKey, name, colorId, clientId, newClientName)
-                    }
-                    onClose={() => setPickerOpen(false)}
-                  />
-                </div>
-              )}
-            </div>
           </div>
 
           <div className="sheet-modal__footer-right">
@@ -278,6 +254,15 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
           </div>
         </footer>
       </article>
+      {createColor && (
+        <DemandCreateModal clients={clients} demands={demands} colorId={createColor} initialName=""
+          onCreateClient={onCreateClient} onClose={() => setCreateColor(null)}
+          onSelectDemand={(id) => { onSelectDemand(id); setCreateColor(null); }}
+          onCreateDemand={(name, clientId) => {
+            onCreateDemand(name, createColor, clientId);
+            setCreateColor(null);
+          }} />
+      )}
     </div>
   );
 };

@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Building2, Check, Plus, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import type { Tag } from '../types';
 import { getTagKind } from '../types';
 import { getPaletteById, pickRandomColorId } from '../lib/colors';
+import { DemandCreateModal } from './DemandCreateModal';
 
 interface TagPickerProps {
   existingTags: Tag[];
   assignedTagIds: string[];
   onSelectExisting: (tagId: string) => void;
   onCreateNew: (name: string, colorId: string, clientId?: string, newClientName?: string) => void;
+  onCreateClient: (name: string) => string;
   onClose: () => void;
 }
 
@@ -17,12 +19,11 @@ export const TagPicker: React.FC<TagPickerProps> = ({
   assignedTagIds,
   onSelectExisting,
   onCreateNew,
+  onCreateClient,
   onClose,
 }) => {
   const [query, setQuery] = useState('');
-  const [selectedClientId, setSelectedClientId] = useState<string>('');
-  const [newClientMode, setNewClientMode] = useState(false);
-  const [newClientName, setNewClientName] = useState('');
+  const [creating, setCreating] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -31,7 +32,6 @@ export const TagPicker: React.FC<TagPickerProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
-  const previewPalette = getPaletteById(previewColorId);
 
   const clientTags = useMemo(
     () =>
@@ -61,14 +61,15 @@ export const TagPicker: React.FC<TagPickerProps> = ({
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
-      if (cardRef.current && !cardRef.current.contains(e.target as Node)) {
+      if (!creating && cardRef.current && !cardRef.current.contains(e.target as Node)) {
         onClose();
       }
     };
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        if (creating) setCreating(false);
+        else onClose();
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -77,7 +78,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey);
     };
-  }, [onClose]);
+  }, [onClose, creating]);
 
   const trimmed = query.trim();
   const normalized = trimmed.toLowerCase();
@@ -94,21 +95,10 @@ export const TagPicker: React.FC<TagPickerProps> = ({
   const exactMatch = demandTags.some((t) => t.name.trim().toLowerCase() === normalized);
   const canCreate = trimmed.length > 0 && !exactMatch;
 
-  const triggerCreate = () => {
-    const cleanNewClient = newClientMode ? newClientName.trim() : '';
-    onCreateNew(
-      trimmed,
-      previewColorId,
-      !newClientMode && selectedClientId ? selectedClientId : undefined,
-      cleanNewClient || undefined
-    );
-    onClose();
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (canCreate) {
-      triggerCreate();
+      setCreating(true);
       return;
     }
     if (filteredDemands.length > 0) {
@@ -150,81 +140,11 @@ export const TagPicker: React.FC<TagPickerProps> = ({
         </button>
       </form>
 
-      {/* Optional client tag nested INSIDE the new demand */}
-      {canCreate && (
-        <div className="tag-picker__client-box">
-          <div className="tag-picker__client-label">
-            <Building2 size={10} /> Cliente dentro da demanda (opcional)
-          </div>
-          {!newClientMode ? (
-            <div className="tag-picker__client-row">
-              <select
-                className="tag-picker__client-select"
-                value={selectedClientId}
-                onChange={(e) => setSelectedClientId(e.target.value)}
-                aria-label="Selecionar cliente"
-              >
-                <option value="">Sem cliente</option>
-                {clientTags.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="tag-picker__new-client-btn"
-                onClick={() => setNewClientMode(true)}
-                title="Criar novo cliente"
-              >
-                <Plus size={11} /> novo
-              </button>
-            </div>
-          ) : (
-            <div className="tag-picker__client-row">
-              <input
-                type="text"
-                className="tag-picker__new-client-input"
-                placeholder="Nome do cliente…"
-                value={newClientName}
-                onChange={(e) => setNewClientName(e.target.value)}
-                maxLength={28}
-              />
-              <button
-                type="button"
-                className="tag-picker__new-client-btn"
-                onClick={() => {
-                  setNewClientMode(false);
-                  setNewClientName('');
-                }}
-                title="Escolher existente"
-              >
-                <X size={11} />
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
       <div className="tag-picker__list">
-        {canCreate && (
-          <button
-            type="button"
-            className="tag-picker__item tag-picker__item--create"
-            onClick={triggerCreate}
-          >
-            <span
-              className="tag-picker__dot"
-              style={{ backgroundColor: previewPalette.ink }}
-            />
-            <span className="tag-picker__name" style={{ color: previewPalette.ink }}>
-              {trimmed}
-            </span>
-            <span className="tag-picker__badge">
-              <Plus size={11} /> criar
-            </span>
-          </button>
-        )}
+        <button type="button" className="tag-picker__item tag-picker__item--create"
+          onClick={() => setCreating(true)}>
+          <span className="tag-picker__badge"><Plus size={11} /> Nova demanda</span>
+        </button>
 
         {filteredDemands.map((tag) => {
           const palette = getPaletteById(tag.colorId);
@@ -274,10 +194,19 @@ export const TagPicker: React.FC<TagPickerProps> = ({
 
         {!canCreate && filteredDemands.length === 0 && (
           <div className="tag-picker__empty">
-            Digite o nome da demanda para criar (você pode incluir um cliente dentro dela).
+            Nenhuma demanda encontrada.
           </div>
         )}
       </div>
+      {creating && (
+        <DemandCreateModal clients={clientTags} demands={demandTags} colorId={previewColorId} initialName={trimmed}
+          onCreateClient={onCreateClient} onClose={() => setCreating(false)}
+          onSelectDemand={(id) => { onSelectExisting(id); onClose(); }}
+          onCreateDemand={(name, clientId) => {
+            onCreateNew(name, previewColorId, clientId);
+            onClose();
+          }} />
+      )}
     </div>
   );
 };
