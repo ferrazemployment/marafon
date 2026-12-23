@@ -351,7 +351,58 @@ body {
 }
 
 /* Single-line writing body */
+.day-off-scene {
+  position: absolute;
+  inset: 0 0 0 var(--margin-left-x);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stickman {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--bic-blue);
+  will-change: transform;
+}
+
+.stickman__pose {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.day-off-start {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bic-blue);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.day-off-start:hover,
+.day-off-start:focus-visible {
+  border-color: var(--rule-blue);
+  background: rgba(21, 59, 143, 0.08);
+}
+
 .note-line__body {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   min-width: 0;
   height: 100%;
@@ -1401,6 +1452,17 @@ body {
   border-color: #e6d69d;
 }
 
+.sheet-modal__tool:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sheet-modal__rule-hint {
+  align-self: center;
+  color: var(--bic-blue-soft);
+  font: 500 11px var(--font-ui);
+}
+
 .day-off-tag,
 .day-off-tag-button {
   display: inline-flex;
@@ -1443,6 +1505,80 @@ body {
 
 .sheet-modal__textarea::placeholder {
   color: rgba(21, 59, 143, 0.34);
+}
+
+.sheet-modal__body {
+  display: block;
+  min-height: 0;
+  padding-top: 10px;
+  padding-bottom: 12px;
+  background-image: none;
+}
+
+.daily-demand-block,
+.daily-free-note {
+  margin: 0 0 14px;
+}
+
+.daily-demand-block {
+  padding: 8px 10px 4px;
+  border-left: 2px solid var(--block-ink);
+  border-radius: 0 6px 6px 0;
+  background: var(--block-bg);
+  color: var(--block-ink);
+}
+
+.daily-demand-block__tag {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--block-ink);
+  border-radius: 10px 7px 11px 6px;
+  background: var(--paper-base);
+  color: var(--block-ink);
+  font: 700 15px var(--font-hand);
+  cursor: pointer;
+}
+
+.daily-demand-block__client {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.daily-demand-block__tag small {
+  font: 600 11px var(--font-ui);
+}
+
+.daily-demand-block__done {
+  text-decoration: line-through;
+}
+
+.daily-demand-block__text,
+.daily-free-note textarea {
+  display: block;
+  width: 100%;
+  min-height: 102px;
+  resize: vertical;
+  padding: 2px 0 0;
+  border: 0;
+  background: transparent repeating-linear-gradient(to bottom, transparent 0, transparent 33px, var(--rule-blue) 33px, var(--rule-blue) 34px);
+  background-attachment: local;
+  color: var(--block-ink, var(--bic-blue));
+  font: 19px/34px var(--font-hand);
+}
+
+.daily-free-note label {
+  display: block;
+  color: var(--bic-blue-soft);
+  font: 600 12px var(--font-ui);
+  margin-bottom: 4px;
 }
 
 .sheet-modal__footer {

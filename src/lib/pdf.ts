@@ -1,6 +1,7 @@
 import type { NotebookState, Tag } from "../types";
 import { getTagKind, TAG_STATUS_LABELS } from "../types";
 import { getPaletteById } from "./colors";
+import { getDayEntryPreviewText } from "./dayEntries";
 import {
   formatDateFull,
   formatDateShort,
@@ -167,7 +168,7 @@ export function exportReportAsPdf(
         }
       }
 
-      const preview = summarizeLine(entry.text);
+      const preview = summarizeLine(getDayEntryPreviewText(entry, state.tags));
 
       return `
         <tr class="index-row">
@@ -238,9 +239,15 @@ export function exportReportAsPdf(
             </div>`
           : "";
 
-      const fullText = entry.text.trim()
+      const blockText = lineTags
+        .filter((tag) => getTagKind(tag) === "demand" && entry.demandNotes?.[tag.id]?.trim())
+        .map((tag) => `<p><strong>${escapeHtml(tag.name)}</strong><br/>${escapeHtml(entry.demandNotes![tag.id]).replace(/\n/g, "<br/>")}</p>`)
+        .join("");
+      const freeText = entry.text.trim()
         ? escapeHtml(entry.text).replace(/\n/g, "<br/>")
-        : '<span class="muted">Nenhuma anotação em texto para este dia.</span>';
+        : "";
+      const fullText = [blockText, freeText].filter(Boolean).join("<br/>")
+        || '<span class="muted">Nenhuma anotação em texto para este dia.</span>';
 
       return `
         <article class="detail-card" id="detalhe-${escapeHtml(entry.dateKey)}">

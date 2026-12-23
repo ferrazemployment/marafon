@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import React, { useMemo, useRef, useState } from "react";
 import { getPaletteById } from "../lib/colors";
+import { getDayEntryPreviewText } from "../lib/dayEntries";
 import {
   formatDateShort,
   formatDurationCompact,
@@ -144,7 +145,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           if (!matches) return false;
         }
         if (!normalizedQuery) return true;
-        if (entry.text.toLowerCase().includes(normalizedQuery)) return true;
+        if (getDayEntryPreviewText(entry, state.tags).toLowerCase().includes(normalizedQuery)) return true;
         return entry.tagIds.some((tid) => {
           const t = state.tags[tid];
           if (!t) return false;
@@ -514,8 +515,8 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                     </span>
                     <span className="sidemenu__note-open">abrir</span>
                   </div>
-                  {entry.text.trim() ? (
-                    <p className="sidemenu__note-text">{entry.text}</p>
+                  {getDayEntryPreviewText(entry, state.tags) ? (
+                    <p className="sidemenu__note-text">{getDayEntryPreviewText(entry, state.tags)}</p>
                   ) : (
                     <p className="sidemenu__note-text sidemenu__note-text--empty">
                       (somente tags)

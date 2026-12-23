@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DeskMood, NotebookState, Tag, TagStatus } from './types';
 import { DAY_OFF_TAG_ID, getTagKind } from './types';
+import { hasDayOff, hasDemandOnDay, preserveDetachedNote } from './lib/dayEntries';
 import { pickRandomColorId } from './lib/colors';
 import {
   STORAGE_KEY,
@@ -150,6 +151,7 @@ export const App: React.FC = () => {
           delete nextEntries[dateKey];
         } else {
           nextEntries[dateKey] = {
+            ...existing,
             dateKey,
             text,
             tagIds,
@@ -175,11 +177,34 @@ export const App: React.FC = () => {
     [updateState, showToast]
   );
 
+  const handleChangeDemandNote = useCallback((dateKey: string, tagId: string, note: string) => {
+    updateState((prev) => {
+      const entry = prev.entries[dateKey];
+      const tag = prev.tags[tagId];
+      if (!entry?.tagIds.includes(tagId) || !tag || getTagKind(tag) !== 'demand') return prev;
+      return {
+        ...prev,
+        entries: {
+          ...prev.entries,
+          [dateKey]: {
+            ...entry, demandNotes: { ...entry.demandNotes, [tagId]: note },
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      };
+    });
+  }, [updateState]);
+
   const handleAssignTag = useCallback(
     (dateKey: string, tagId: string) => {
+      if (state.tags[tagId] && getTagKind(state.tags[tagId]) === 'demand' && hasDayOff(state, dateKey)) {
+        showToast('Remova a folga antes de adicionar uma demanda');
+        return;
+      }
       updateState((prev) => {
         const tag = prev.tags[tagId];
         if (!tag) return prev;
+        if (getTagKind(tag) === 'demand' && hasDayOff(prev, dateKey)) return prev;
         const existing = prev.entries[dateKey] ?? {
           dateKey,
           text: '',
@@ -209,11 +234,16 @@ export const App: React.FC = () => {
         };
       });
     },
-    [updateState]
+    [state, updateState, showToast]
   );
 
   const handleToggleDayOff = useCallback((dateKey: string) => {
+    if (!hasDayOff(state, dateKey) && hasDemandOnDay(state, dateKey)) {
+      showToast('Este dia já possui demandas');
+      return;
+    }
     updateState((prev) => {
+      if (!hasDayOff(prev, dateKey) && hasDemandOnDay(prev, dateKey)) return prev;
       const stamp = new Date().toISOString();
       const entry = prev.entries[dateKey] ?? { dateKey, text: '', tagIds: [], updatedAt: stamp };
       const included = entry.tagIds.includes(DAY_OFF_TAG_ID);
@@ -232,7 +262,7 @@ export const App: React.FC = () => {
       };
       return { ...prev, entries, tags };
     });
-  }, [updateState]);
+  }, [state, updateState, showToast]);
 
   const handleCreateAndAssignTag = useCallback(
     (
@@ -244,11 +274,16 @@ export const App: React.FC = () => {
     ) => {
       const cleanName = name.trim();
       if (!cleanName) return;
+      if (dateKey && hasDayOff(state, dateKey)) {
+        showToast('Remova a folga antes de adicionar uma demanda');
+        return;
+      }
       const newTagId = createId('tag');
       const nowIso = new Date().toISOString();
       const initialDate = dateKey ?? getTodayDateKey();
 
       updateState((prev) => {
+        if (dateKey && hasDayOff(prev, dateKey)) return prev;
         const nextTags = { ...prev.tags };
         let resolvedClientId = clientId;
 
@@ -318,7 +353,7 @@ export const App: React.FC = () => {
       });
       if (dateKey) setActiveModal({ tagId: newTagId, originDateKey: dateKey });
     },
-    [updateState]
+    [state, updateState, showToast]
   );
 
   const handleSetDemandClient = useCallback(
@@ -438,7 +473,12 @@ export const App: React.FC = () => {
 
   const handleSetMinutes = useCallback((tagId: string, dateKey: string, minutes: number) => {
     if (!Number.isFinite(minutes) || minutes < 0) return;
+    if (minutes > 0 && hasDayOff(state, dateKey)) {
+      showToast('Remova a folga antes de registrar horas');
+      return;
+    }
     updateState((prev) => {
+      if (minutes > 0 && hasDayOff(prev, dateKey)) return prev;
       const tag = prev.tags[tagId];
       if (!tag || getTagKind(tag) !== 'demand') return prev;
       const remaining = tag.sessions.filter((session) => session.dateKey !== dateKey);
@@ -449,7 +489,7 @@ export const App: React.FC = () => {
       const entry = prev.entries[dateKey];
       const entries = minutes > 0 && !entry?.tagIds.includes(tagId)
         ? { ...prev.entries, [dateKey]: {
-            dateKey, text: entry?.text ?? '', tagIds: [...(entry?.tagIds ?? []), tagId], updatedAt: stamp,
+            ...entry, dateKey, text: entry?.text ?? '', tagIds: [...(entry?.tagIds ?? []), tagId], updatedAt: stamp,
           } }
         : prev.entries;
       return {
@@ -461,20 +501,21 @@ export const App: React.FC = () => {
         },
       };
     });
-  }, [updateState]);
+  }, [state, updateState, showToast]);
 
   const handleDetachFromLine = useCallback(
     (tagId: string, dateKey: string) => {
       updateState((prev) => {
         const entry = prev.entries[dateKey];
         if (!entry) return prev;
+        const preserved = preserveDetachedNote(entry, tagId, prev.tags[tagId]?.name ?? 'Demanda');
         const nextTagIds = entry.tagIds.filter((id) => id !== tagId);
         const nextEntries = { ...prev.entries };
-        if (!entry.text.trim() && nextTagIds.length === 0) {
+        if (!preserved.text.trim() && nextTagIds.length === 0) {
           delete nextEntries[dateKey];
         } else {
           nextEntries[dateKey] = {
-            ...entry,
+            ...preserved,
             tagIds: nextTagIds,
             updatedAt: new Date().toISOString(),
           };
@@ -496,9 +537,10 @@ export const App: React.FC = () => {
         }
         const nextEntries: typeof prev.entries = {};
         for (const [dk, entry] of Object.entries(prev.entries)) {
+          const preserved = preserveDetachedNote(entry, tagId, prev.tags[tagId]?.name ?? 'Demanda');
           const filtered = entry.tagIds.filter((id) => id !== tagId);
-          if (entry.text.trim() || filtered.length > 0) {
-            nextEntries[dk] = { ...entry, tagIds: filtered };
+          if (preserved.text.trim() || filtered.length > 0) {
+            nextEntries[dk] = { ...preserved, tagIds: filtered };
           }
         }
         return { ...prev, tags: nextTags, entries: nextEntries };
@@ -622,6 +664,7 @@ export const App: React.FC = () => {
           covered={Boolean(activeTag)}
           onClose={() => setActiveNoteDateKey(null)}
           onChangeText={handleChangeLineText}
+          onChangeDemandNote={handleChangeDemandNote}
           onCreateClient={handleCreateClient}
           onCreateDemand={(name, colorId, clientId) => handleCreateAndAssignTag(activeNoteDateKey, name, colorId, clientId)}
           onSelectDemand={(id) => handleAssignTag(activeNoteDateKey, id)}

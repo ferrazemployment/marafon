@@ -50,6 +50,7 @@ export function getTagKind(tag: Pick<Tag, 'kind'>): TagKind {
 export interface DayEntry {
   dateKey: string;     // YYYY-MM-DD
   text: string;        // Single-line blue Bic note
+  demandNotes?: Record<string, string>; // Daily descriptions keyed by demand ID
   tagIds: string[];    // Ordered tag IDs linked to this day
   updatedAt: string;
 }

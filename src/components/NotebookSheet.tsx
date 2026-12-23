@@ -13,7 +13,10 @@ import {
 } from '../lib/date';
 import { TAG_DRAG_TYPE } from '../lib/tagDrag';
 import { getTagMinutes } from './HoursStepper';
+import { getDayEntryPreviewText } from '../lib/dayEntries';
 import { DayOffTag } from './DayOffTag';
+import { DayOffScene } from './DayOffScene';
+import { useDayOffRace } from '../lib/dayOffRace';
 
 interface NotebookSheetProps {
   monthKey: string;
@@ -61,6 +64,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
 
   const [hoveredTagId, setHoveredTagId] = useState<string | null>(null);
   const [dropDateKey, setDropDateKey] = useState<string | null>(null);
+  const { race, start } = useDayOffRace(monthKey);
 
   const todayKey = getTodayDateKey();
   const days = useMemo(() => getDaysInMonth(monthKey), [monthKey]);
@@ -130,6 +134,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
           const entry = entries[dayInfo.dateKey];
           const text = entry?.text ?? '';
           const tagIds = (entry?.tagIds ?? []).filter((id) => Boolean(tags[id]));
+          const isDayOff = tagIds.some((id) => getTagKind(tags[id]) === 'dayOff');
           const isWritten = text.trim().length > 0 || tagIds.length > 0;
           const isToday = dayInfo.dateKey === todayKey;
           const isPulsed = dayInfo.dateKey === pulsedDateKey;
@@ -187,6 +192,8 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                 <span className="note-line__weekday">{dayInfo.weekdayLabel}</span>
               </div>
 
+              {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} onStart={start} />}
+
               {/* Single-line writing zone in Blue Bic ballpoint pen */}
               <div className="note-line__body">
                 <button
@@ -198,7 +205,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                     transform: `translateY(${jitter.shiftY.toFixed(2)}px) rotate(${jitter.rotate.toFixed(2)}deg)`,
                   }}
                 >
-                  {text.replace(/\s*\n+\s*/g, '  ·  ')}
+                  {(entry ? getDayEntryPreviewText(entry, tags) : '').replace(/\s*\n+\s*/g, '  ·  ')}
                 </button>
 
                 {/* Right-side line controls: stacked tag deck + pinned actions (never pushed off) */}

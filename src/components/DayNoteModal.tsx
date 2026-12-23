@@ -11,6 +11,7 @@ import {
 import { getTagMinutes } from './HoursStepper';
 import { DayOffTag } from './DayOffTag';
 import { DemandCreateModal } from './DemandCreateModal';
+import { hasDemandOnDay } from '../lib/dayEntries';
 
 interface DayNoteModalProps {
   dateKey: string;
@@ -19,6 +20,7 @@ interface DayNoteModalProps {
   covered: boolean;
   onClose: () => void;
   onChangeText: (dateKey: string, text: string) => void;
+  onChangeDemandNote: (dateKey: string, tagId: string, text: string) => void;
   onCreateClient: (name: string) => string;
   onCreateDemand: (name: string, colorId: string, clientId: string) => void;
   onSelectDemand: (id: string) => void;
@@ -35,6 +37,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
   covered,
   onClose,
   onChangeText,
+  onChangeDemandNote,
   onCreateClient,
   onCreateDemand,
   onSelectDemand,
@@ -44,6 +47,8 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
   onNavigateDay,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const blockRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const previousBlocks = useRef<{ dateKey: string; ids: string[] } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [createColor, setCreateColor] = useState<string | null>(null);
 
@@ -51,18 +56,31 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
   const tagIds = (entry?.tagIds ?? []).filter((id) => Boolean(tags[id]));
   const hasContent = text.trim().length > 0 || tagIds.length > 0;
   const hasDayOff = tagIds.some((id) => getTagKind(tags[id]) === 'dayOff');
+  const hasDemand = hasDemandOnDay({ tags, entries: entry ? { [dateKey]: entry } : {} }, dateKey);
   const clients = Object.values(tags).filter((tag) => getTagKind(tag) === 'client');
   const demands = Object.values(tags).filter((tag) => getTagKind(tag) === 'demand');
+  const dayDemands = tagIds.map((id) => tags[id]).filter((tag) => getTagKind(tag) === 'demand');
+  const dayMinutes = dayDemands.reduce((sum, tag) => sum + getTagMinutes(tag, dateKey), 0);
 
   useEffect(() => {
     setConfirmClear(false);
-    const el = textareaRef.current;
+  }, [dateKey]);
+
+  useEffect(() => {
+    if (covered) return;
+    const ids = (entry?.tagIds ?? []).filter((id) => tags[id] && getTagKind(tags[id]) === 'demand');
+    const previous = previousBlocks.current;
+    const nextId = previous?.dateKey === dateKey
+      ? ids.find((id) => !previous.ids.includes(id))
+      : ids[0];
+    const el = nextId ? blockRefs.current[nextId] : previous?.dateKey !== dateKey ? textareaRef.current : null;
     if (el) {
       el.focus();
       const len = el.value.length;
       el.setSelectionRange(len, len);
     }
-  }, [dateKey]);
+    previousBlocks.current = { dateKey, ids };
+  }, [dateKey, entry?.tagIds, tags, covered]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -133,31 +151,64 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
 
         <div className="sheet-modal__tools">
           <button type="button" className="sheet-modal__tool"
+            disabled={hasDayOff}
+            title={hasDayOff ? 'Remova a folga antes de adicionar uma demanda' : undefined}
             onClick={() => setCreateColor(pickRandomColorId(Object.values(tags).map((tag) => tag.colorId)))}>
             <Plus size={15} /> Nova demanda
           </button>
           <button type="button" className="sheet-modal__tool sheet-modal__tool--day-off"
+            disabled={hasDemand && !hasDayOff}
+            title={hasDemand && !hasDayOff ? 'Este dia já possui demandas' : undefined}
             aria-pressed={hasDayOff} onClick={onToggleDayOff}>
             <Coffee size={15} /> {hasDayOff ? 'Remover folga' : 'Adicionar folga'}
           </button>
+          {hasDemand && !hasDayOff && <span className="sheet-modal__rule-hint">Folga indisponível neste dia.</span>}
         </div>
 
-        {/* Roomy lined writing sheet */}
+        {/* Daily descriptions grouped by demand */}
         <div className="sheet-modal__body">
-          <textarea
-            ref={textareaRef}
-            className="sheet-modal__textarea"
-            value={text}
-            spellCheck={false}
-            placeholder="Escreva todos os detalhes deste dia aqui…"
-            onChange={(e) => onChangeText(dateKey, e.target.value)}
-          />
+          {dayDemands.map((tag) => {
+            const palette = getPaletteById(tag.colorId);
+            const client = tag.clientId ? tags[tag.clientId] : undefined;
+            const clientPalette = client ? getPaletteById(client.colorId) : null;
+            const minutes = getTagMinutes(tag, dateKey);
+            return (
+              <section className="daily-demand-block" key={tag.id}
+                style={{ '--block-ink': palette.ink, '--block-bg': palette.inkSoft } as React.CSSProperties}>
+                <button type="button" className="daily-demand-block__tag" onClick={() => onOpenTag(tag.id, dateKey)}>
+                  {client && clientPalette && <span className="daily-demand-block__client"
+                    style={{ color: clientPalette.ink, background: clientPalette.pastel }}>
+                    <Building2 size={11} /> {client.name}
+                  </span>}
+                  <span className={tag.status === 'completed' ? 'daily-demand-block__done' : ''}>{tag.name}</span>
+                  <small>{minutes ? formatDurationCompact(minutes * 60000) : '0h'}</small>
+                </button>
+                <textarea ref={(el) => { blockRefs.current[tag.id] = el; }}
+                  className="daily-demand-block__text" aria-label={`Descrição de ${tag.name} neste dia`}
+                  value={entry?.demandNotes?.[tag.id] ?? ''} spellCheck={false}
+                  placeholder="O que foi feito nesta demanda?"
+                  onChange={(e) => onChangeDemandNote(dateKey, tag.id, e.target.value)} />
+              </section>
+            );
+          })}
+          <section className="daily-free-note">
+            <label htmlFor="daily-free-text">Anotação livre</label>
+            <textarea
+              id="daily-free-text"
+              ref={textareaRef}
+              className="sheet-modal__textarea"
+              value={text}
+              spellCheck={false}
+              placeholder="Outras anotações deste dia…"
+              onChange={(e) => onChangeText(dateKey, e.target.value)}
+            />
+          </section>
         </div>
 
         {/* Tags linked to this line */}
         <footer className="sheet-modal__footer">
           <div className="sheet-modal__tags">
-            {tagIds.map((tagId) => {
+            {tagIds.filter((id) => getTagKind(tags[id]) !== 'demand').map((tagId) => {
               const tag = tags[tagId];
               if (!tag) return null;
               if (getTagKind(tag) === 'dayOff') return <DayOffTag key={tag.id} />;
@@ -230,7 +281,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
 
           <div className="sheet-modal__footer-right">
             <span className="sheet-modal__hint">
-              {text.length} {text.length === 1 ? 'caractere' : 'caracteres'} · salvo automaticamente
+              {dayDemands.length} {dayDemands.length === 1 ? 'demanda' : 'demandas'} · {dayMinutes ? formatDurationCompact(dayMinutes * 60000) : '0h'} · salvo automaticamente
             </span>
             {hasContent && (
               confirmClear ? (
