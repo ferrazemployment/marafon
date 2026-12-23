@@ -1,4 +1,4 @@
-export type DeskMood = 'studio' | 'wood' | 'graphite';
+export type DeskMood = 'light' | 'dark';
 
 export type TagStatus = 'todo' | 'inProgress' | 'completed';
 

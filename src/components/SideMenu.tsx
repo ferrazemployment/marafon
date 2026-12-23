@@ -6,6 +6,7 @@ import {
   FileDown,
   FileText,
   Link2,
+  NotebookTabs,
   PanelRightClose,
   PanelRightOpen,
   Search,
@@ -51,9 +52,8 @@ interface SideMenuProps {
 }
 
 const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
-  { id: "studio", label: "Estúdio", swatch: "#23201d" },
-  { id: "wood", label: "Madeira", swatch: "#3d2c20" },
-  { id: "graphite", label: "Grafite", swatch: "#1e252d" },
+  { id: "light", label: "Light", swatch: "#f8f3e8" },
+  { id: "dark", label: "Dark", swatch: "#202733" },
 ];
 
 type SideTab = "tags" | "notes";
@@ -355,9 +355,9 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         {/* Top brand / today shortcut */}
         <div className="sidemenu__head">
           <div className="sidemenu__title-block">
-            <span className="sidemenu__brand">MARAFON</span>
+            <span className="sidemenu__brand"><NotebookTabs size={20} strokeWidth={1.8} /> Meu caderno</span>
             <span className="sidemenu__saved">
-              {`salvo ${formatTimeHHMM(state.lastSavedAt)}`}
+              {`MARAFON · salvo ${formatTimeHHMM(state.lastSavedAt)}`}
             </span>
           </div>
           <button

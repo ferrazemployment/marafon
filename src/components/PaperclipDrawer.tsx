@@ -33,9 +33,8 @@ interface PaperclipDrawerProps {
 }
 
 const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
-  { id: 'studio', label: 'Estúdio', swatch: '#22201e' },
-  { id: 'wood', label: 'Madeira', swatch: '#3d2c20' },
-  { id: 'graphite', label: 'Grafite', swatch: '#1e242b' },
+  { id: 'light', label: 'Light', swatch: '#f8f3e8' },
+  { id: 'dark', label: 'Dark', swatch: '#202733' },
 ];
 
 export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({

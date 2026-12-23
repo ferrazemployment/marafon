@@ -33,6 +33,17 @@ interface ActiveModal {
 
 export const App: React.FC = () => {
   const [state, setState] = useState<NotebookState>(() => loadState());
+  const visibleState = useMemo(() => ({
+    ...state,
+    tags: Object.fromEntries(Object.entries(state.tags).map(([id, tag]) => [
+      id,
+      getTagKind(tag) === 'demand' ? {
+        ...tag,
+        sessions: tag.sessions.filter((session) =>
+          state.entries[session.dateKey]?.tagIds.includes(id) || tag.pendingDateKey === session.dateKey),
+      } : tag,
+    ])),
+  }), [state]);
   const [monthKey, setMonthKey] = useState<string>(() => getCurrentMonthKey());
   const [pageTurnDir, setPageTurnDir] = useState<'next' | 'prev' | null>(null);
   const [activeModal, setActiveModal] = useState<ActiveModal | null>(null);
@@ -170,7 +181,15 @@ export const App: React.FC = () => {
         if (!prev.entries[dateKey]) return prev;
         const nextEntries = { ...prev.entries };
         delete nextEntries[dateKey];
-        return { ...prev, entries: nextEntries };
+        const tags = { ...prev.tags };
+        for (const tagId of prev.entries[dateKey].tagIds) {
+          const tag = tags[tagId];
+          if (tag && getTagKind(tag) === 'demand') {
+            tags[tagId] = { ...tag, sessions: tag.sessions.filter((session) => session.dateKey !== dateKey),
+              pendingDateKey: tag.pendingDateKey === dateKey ? undefined : tag.pendingDateKey };
+          }
+        }
+        return { ...prev, entries: nextEntries, tags };
       });
       showToast('Linha limpa');
     },
@@ -520,7 +539,13 @@ export const App: React.FC = () => {
             updatedAt: new Date().toISOString(),
           };
         }
-        return { ...prev, entries: nextEntries };
+        const tag = prev.tags[tagId];
+        const tags = tag && getTagKind(tag) === 'demand' ? {
+          ...prev.tags,
+          [tagId]: { ...tag, sessions: tag.sessions.filter((session) => session.dateKey !== dateKey),
+            pendingDateKey: tag.pendingDateKey === dateKey ? undefined : tag.pendingDateKey },
+        } : prev.tags;
+        return { ...prev, entries: nextEntries, tags };
       });
     },
     [updateState]
@@ -564,13 +589,13 @@ export const App: React.FC = () => {
   }, [state, showToast]);
 
   const handleExportPdf = useCallback(() => {
-    const opened = exportReportAsPdf(state, monthKey);
+    const opened = exportReportAsPdf(visibleState, monthKey);
     if (!opened) {
       showToast('Permita pop-ups para gerar o PDF');
       return;
     }
     showToast('Relatório PDF pronto para salvar');
-  }, [state, monthKey, showToast]);
+  }, [visibleState, monthKey, showToast]);
 
   const handleImport = useCallback(
     (file: File) => {
@@ -602,7 +627,7 @@ export const App: React.FC = () => {
     showToast('Caderno limpo');
   }, [showToast]);
 
-  const activeTag = activeModal ? state.tags[activeModal.tagId] : null;
+  const activeTag = activeModal ? visibleState.tags[activeModal.tagId] : null;
 
   const allClients = useMemo(
     () =>
@@ -620,12 +645,12 @@ export const App: React.FC = () => {
   }, [activeTag, state.tags]);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell theme--${state.deskMood}`}>
       <main className="page-area">
         <NotebookSheet
           monthKey={monthKey}
           entries={state.entries}
-          tags={state.tags}
+          tags={visibleState.tags}
           pageTurnDir={pageTurnDir}
           pulsedDateKey={pulsedDateKey}
           activeFilterTagId={activeFilterTagId}
@@ -637,7 +662,7 @@ export const App: React.FC = () => {
       </main>
 
       <SideMenu
-        state={state}
+        state={visibleState}
         currentMonthKey={monthKey}
         activeFilterTagId={activeFilterTagId}
         mobileOpen={mobileMenuOpen}
@@ -660,7 +685,7 @@ export const App: React.FC = () => {
         <DayNoteModal
           dateKey={activeNoteDateKey}
           entry={state.entries[activeNoteDateKey]}
-          tags={state.tags}
+          tags={visibleState.tags}
           covered={Boolean(activeTag)}
           onClose={() => setActiveNoteDateKey(null)}
           onChangeText={handleChangeLineText}
@@ -683,6 +708,9 @@ export const App: React.FC = () => {
           tag={activeTag}
           allClients={allClients}
           clientDemands={activeClientDemands}
+          linkedDates={Object.values(state.entries)
+            .filter((entry) => entry.tagIds.includes(activeTag.id))
+            .map((entry) => entry.dateKey)}
           originDateKey={activeModal?.originDateKey ?? null}
           onClose={() => setActiveModal(null)}
           onSetStatus={handleSetStatus}

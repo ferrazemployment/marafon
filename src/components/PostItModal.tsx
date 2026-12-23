@@ -19,6 +19,7 @@ interface PostItModalProps {
   tag: Tag;
   allClients: Tag[];
   clientDemands: Tag[];
+  linkedDates: string[];
   originDateKey: string | null;
   onClose: () => void;
   onSetStatus: (tagId: string, status: TagStatus) => void;
@@ -36,6 +37,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   tag,
   allClients,
   clientDemands,
+  linkedDates,
   originDateKey,
   onClose,
   onSetStatus,
@@ -89,10 +91,16 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
   const totalMs = isClient ? 0 : getTagMinutes(tag) * 60000;
   const [selectedDate, setSelectedDate] = useState(originDateKey ?? getTodayDateKey());
+  const [dateChosen, setDateChosen] = useState(false);
   useEffect(() => {
     setSelectedDate(originDateKey ?? getTodayDateKey());
+    setDateChosen(false);
   }, [tag.id, originDateKey]);
-  const timeDates = Array.from(new Set([...tag.sessions.map((s) => s.dateKey), selectedDate])).sort().reverse();
+  const timeDates = Array.from(new Set([
+    ...tag.sessions.map((s) => s.dateKey),
+    ...linkedDates,
+    ...(dateChosen ? [selectedDate] : []),
+  ])).sort().reverse();
   const statusLabel = isClient ? 'Cliente' : TAG_STATUS_LABELS[tag.status];
 
   const commitTitle = () => {
@@ -362,7 +370,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             <label className="postit__date-select">
               Data
               <input type="date" value={selectedDate}
-                onChange={(e) => { if (e.target.value) setSelectedDate(e.target.value); }} />
+                onClick={() => setDateChosen(true)}
+                onChange={(e) => { if (e.target.value) { setSelectedDate(e.target.value); setDateChosen(true); } }} />
             </label>
             <div className="postit__sessions">
               {timeDates.map((date) => (

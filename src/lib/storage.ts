@@ -7,7 +7,7 @@ export function createId(prefix = 'id'): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function createEmptyState(deskMood: DeskMood = 'studio'): NotebookState {
+export function createEmptyState(deskMood: DeskMood = 'light'): NotebookState {
   return {
     version: 1,
     entries: {},
@@ -123,7 +123,7 @@ export function createInitialSeedState(): NotebookState {
     version: 1,
     entries,
     tags,
-    deskMood: 'studio',
+    deskMood: 'light',
     lastSavedAt: now.toISOString(),
   };
 }
@@ -163,9 +163,7 @@ export function validateNotebookState(input: unknown): NotebookState | null {
   if (!obj.tags || typeof obj.tags !== 'object') return null;
 
   const deskMood: DeskMood =
-    obj.deskMood === 'wood' || obj.deskMood === 'graphite' || obj.deskMood === 'studio'
-      ? obj.deskMood
-      : 'studio';
+    obj.deskMood === 'dark' || obj.deskMood === 'graphite' ? 'dark' : 'light';
 
   const tags = Object.fromEntries(Object.entries(obj.tags as Record<string, Tag>).map(([id, tag]) => {
     if (!tag || !Array.isArray(tag.sessions)) return [id, tag];
