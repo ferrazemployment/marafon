@@ -2,7 +2,8 @@ import { Button } from './Button';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Building2, Plus, X } from 'lucide-react';
-import type { Tag } from '../types';
+import type { Tag, TagStatus } from '../types';
+import { StatusPicker } from './StatusPicker';
 import { getPaletteById } from '../lib/colors';
 import { formatDurationCompact, getSessionDurationMs } from '../lib/date';
 
@@ -12,7 +13,7 @@ interface DemandCreateModalProps {
   colorId: string;
   initialName: string;
   onCreateClient: (name: string) => string;
-  onCreateDemand: (name: string, clientId: string) => void;
+  onCreateDemand: (name: string, clientId: string, status: TagStatus) => void;
   onSelectDemand: (id: string) => void;
   onClose: () => void;
 }
@@ -39,6 +40,8 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
   const [clientQuery, setClientQuery] = useState('');
   const [clientName, setClientName] = useState('');
   const [demandQuery, setDemandQuery] = useState(initialName);
+  const [status, setStatus] = useState<TagStatus | null>(null);
+  const [statusAttempts, setStatusAttempts] = useState(0);
   const palette = getPaletteById(colorId);
   const normalize = (text: string) => text.trim().toLocaleLowerCase('pt-BR');
   const clientMatches = clients.filter((tag) => normalize(tag.name).includes(normalize(clientQuery)));
@@ -123,7 +126,8 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                 e.preventDefault();
                 if (!demandQuery.trim()) return;
                 if (exactDemand) onSelectDemand(exactDemand.id);
-                else onCreateDemand(demandQuery.trim(), selectedClient.id);
+                else if (status) onCreateDemand(demandQuery.trim(), selectedClient.id, status);
+                else setStatusAttempts((count) => count + 1);
               }}>
                 <input autoFocus maxLength={32} value={demandQuery} onChange={(e) => setDemandQuery(e.target.value)}
                   placeholder="Buscar ou criar demanda…" aria-label="Buscar ou criar demanda" />
@@ -134,10 +138,11 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                   {demandMatches.length === 0 && <p>Nenhuma demanda encontrada.</p>}
                 </div>
                 {!exactDemand && demandQuery.trim() && (
+                  <><StatusPicker value={status} onChange={(value) => { setStatus(value); setStatusAttempts(0); }} error={!status && statusAttempts > 0} attempts={statusAttempts} />
                   <Button type="submit" className="demand-create-modal__action"
                     style={{ color: palette.ink, borderColor: palette.pastelBorder, background: palette.pastel }}>
                     <Plus size={15} /> Criar demanda · {demandQuery.trim()}
-                  </Button>
+                  </Button></>
                 )}
               </form>
             </>

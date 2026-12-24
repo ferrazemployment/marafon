@@ -11,6 +11,7 @@ import type { Tag, TagStatus } from '../types';
 import { getTagKind, TAG_STATUS_LABELS } from '../types';
 import { getPaletteById } from '../lib/colors';
 import { HoursStepper, getTagMinutes } from './HoursStepper';
+import { StatusPicker } from './StatusPicker';
 import { getTodayDateKey, formatDateShort } from '../lib/date';
 import {
   formatDurationCompact,
@@ -64,6 +65,14 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<TagStatus | null>(null);
+  const [statusAttempts, setStatusAttempts] = useState(0);
+  const [confirmUnchangedStatus, setConfirmUnchangedStatus] = useState(false);
+  const [draftNotes, setDraftNotes] = useState(tag.notes);
+  const [draftClient, setDraftClient] = useState(tag.clientId);
+  const [draftNewClient, setDraftNewClient] = useState('');
+  const [draftMinutes, setDraftMinutes] = useState<Record<string, number>>({});
 
   useEffect(() => {
     setTitleDraft(tag.name);
@@ -73,7 +82,15 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     setDescriptionOpen(false);
     setConfirmDelete(false);
     setLinkOpen(false);
-  }, [tag.id, tag.name]);
+    setEditing(false);
+    setDraftStatus(null);
+    setStatusAttempts(0);
+    setConfirmUnchangedStatus(false);
+    setDraftNotes(tag.notes);
+    setDraftClient(tag.clientId);
+    setDraftNewClient('');
+    setDraftMinutes({});
+  }, [tag.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -93,8 +110,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose, clientPickerOpen, descriptionOpen]);
 
-  const nestedClient = !isClient && tag.clientId
-    ? allClients.find((c) => c.id === tag.clientId)
+  const nestedClient = !isClient && (editing ? draftClient : tag.clientId)
+    ? allClients.find((c) => c.id === (editing ? draftClient : tag.clientId))
     : undefined;
   const nestedClientPalette = nestedClient ? getPaletteById(nestedClient.colorId) : null;
 
@@ -114,9 +131,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
   const commitTitle = () => {
     const clean = titleDraft.trim();
-    if (clean && clean !== tag.name) {
-      onRenameTag(tag.id, clean);
-    } else {
+    if (!clean) {
       setTitleDraft(tag.name);
     }
     setEditingTitle(false);
@@ -126,7 +141,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     e.preventDefault();
     const clean = newClientDraft.trim();
     if (!clean) return;
-    onCreateAndSetClient(tag.id, clean);
+    setDraftNewClient(clean);
+    setDraftClient(undefined);
     setNewClientDraft('');
     setClientPickerOpen(false);
   };
@@ -195,6 +211,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                   >
                     <Building2 size={10} /> {nestedClient.name}
                   </Button>
+                  {editing && <>
                   <Button
                     type="button"
                     className="postit__nested-change"
@@ -206,22 +223,22 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                   <Button
                     type="button"
                     className="postit__nested-change"
-                    onClick={() => onSetDemandClient(tag.id, undefined)}
+                    onClick={() => setDraftClient(undefined)}
                     title="Remover cliente desta demanda"
                     aria-label="Remover cliente"
                   >
                     <X size={11} />
-                  </Button>
+                  </Button></>}
                 </div>
-              ) : (
+              ) : editing ? (
                 <Button
                   type="button"
                   className="postit__add-client"
                   onClick={() => setClientPickerOpen((v) => !v)}
                 >
-                  <Building2 size={11} /> <Plus size={10} /> cliente
+                  <Building2 size={11} /> <Plus size={10} /> {draftNewClient || 'cliente'}
                 </Button>
-              )}
+              ) : null}
 
               {clientPickerOpen && (
                 <div className="postit__client-pop">
@@ -243,14 +260,15 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                     <div className="postit__client-list">
                       {allClients.map((c) => {
                         const cp = getPaletteById(c.colorId);
-                        const selected = tag.clientId === c.id;
+                        const selected = draftClient === c.id;
                         return (
                           <Button
                             key={c.id}
                             type="button"
                             className={`postit__client-opt ${selected ? 'postit__client-opt--sel' : ''}`}
                             onClick={() => {
-                              onSetDemandClient(tag.id, c.id);
+                              setDraftClient(c.id);
+                              setDraftNewClient('');
                               setClientPickerOpen(false);
                             }}
                           >
@@ -289,8 +307,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           ) : (
             <h2
               className="postit__title"
-              onClick={() => setEditingTitle(true)}
-              title="Clique para renomear"
+              onClick={() => { if (editing) setEditingTitle(true); }}
+              title={editing ? 'Clique para renomear' : undefined}
             >
               {tag.name}
             </h2>
@@ -309,16 +327,9 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           )}
         </div>
 
-        {!isClient && (
+        {!isClient && editing && (
           <div className="postit__controls">
-            <label className="postit__status-select">
-              Status
-              <select value={tag.status} onChange={(e) => onSetStatus(tag.id, e.target.value as TagStatus)}>
-                {(Object.keys(TAG_STATUS_LABELS) as TagStatus[]).map((status) => (
-                  <option key={status} value={status}>{TAG_STATUS_LABELS[status]}</option>
-                ))}
-              </select>
-            </label>
+            <StatusPicker value={draftStatus} onChange={(value) => { setDraftStatus(value); setStatusAttempts(0); setConfirmUnchangedStatus(false); }} error={!draftStatus && statusAttempts > 0} attempts={statusAttempts} highlight={confirmUnchangedStatus} />
           </div>
         )}
 
@@ -327,11 +338,11 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           <Button
             type="button"
             className="postit__description-preview"
-            onClick={() => setDescriptionOpen(true)}
+            onClick={() => { if (editing) setDescriptionOpen(true); }}
           >
-            <span className="postit__description-label">Descrição <span>Editar</span></span>
+            <span className="postit__description-label">Descrição {editing && <span>Editar</span>}</span>
             <span className="postit__description-text">
-              {tag.notes.trim() || 'Adicionar descrição…'}
+              {(editing ? draftNotes : tag.notes).trim() || 'Sem descrição'}
             </span>
           </Button>
         </div>
@@ -376,12 +387,12 @@ export const PostItModal: React.FC<PostItModalProps> = ({
         ) : (
           <div className="postit__section postit__sessions-wrap">
             <div className="postit__section-head"><span>Horas por dia</span></div>
-            <label className="postit__date-select">
+            {editing && <label className="postit__date-select">
               Data
               <input type="date" value={selectedDate}
                 onClick={() => setDateChosen(true)}
                 onChange={(e) => { if (e.target.value) { setSelectedDate(e.target.value); setDateChosen(true); } }} />
-            </label>
+            </label>}
             <div className="postit__sessions">
               {timeDates.map((date) => (
                 <div className="postit__session" key={date}>
@@ -389,8 +400,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                     onClick={() => { onJumpToDate(date); onClose(); }}>
                     {formatDateShort(date)}
                   </Button>
-                  <HoursStepper minutes={getTagMinutes(tag, date)} editable
-                    onChange={(minutes) => onSetMinutes(tag.id, date, minutes)} />
+                  {editing ? <HoursStepper minutes={draftMinutes[date] ?? getTagMinutes(tag, date)} editable
+                    onChange={(minutes) => setDraftMinutes((prev) => ({ ...prev, [date]: minutes }))} /> : <span>{formatDurationCompact(getTagMinutes(tag, date) * 60000)}</span>}
                 </div>
               ))}
             </div>
@@ -399,6 +410,22 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
         {/* Footer actions */}
         <div className="postit__footer">
+          {!editing ? <Button variant="primary" size="small" onClick={() => { setDraftStatus(tag.status); setConfirmUnchangedStatus(false); setEditing(true); }}>Editar</Button> : <>
+          <Button variant="primary" size="small" className="postit__save-button" onClick={() => {
+            if (!isClient && !draftStatus) { setStatusAttempts((count) => count + 1); return; }
+            if (!isClient && draftStatus === tag.status && !confirmUnchangedStatus) { setConfirmUnchangedStatus(true); return; }
+            const name = titleDraft.trim();
+            if (!name) return;
+            if (name !== tag.name) onRenameTag(tag.id, name);
+            if (draftNotes !== tag.notes) onUpdateNotes(tag.id, draftNotes);
+            if (!isClient && draftStatus && draftStatus !== tag.status) onSetStatus(tag.id, draftStatus);
+            if (draftNewClient) onCreateAndSetClient(tag.id, draftNewClient);
+            else if (draftClient !== tag.clientId) onSetDemandClient(tag.id, draftClient);
+            Object.entries(draftMinutes).forEach(([date, minutes]) => onSetMinutes(tag.id, date, minutes));
+            setEditing(false); setEditingTitle(false); setDraftStatus(null); setConfirmUnchangedStatus(false);
+            onClose();
+          }}>{confirmUnchangedStatus ? 'Salvar sem alterar status' : 'Salvar'}</Button>
+          <Button variant="ghost" size="small" onClick={() => { setTitleDraft(tag.name); setDraftNotes(tag.notes); setDraftStatus(null); setStatusAttempts(0); setConfirmUnchangedStatus(false); setDraftClient(tag.clientId); setDraftNewClient(''); setDraftMinutes({}); setEditing(false); setEditingTitle(false); setLinkOpen(false); setConfirmDelete(false); }}>Cancelar edição</Button>
           {originDateKey ? (
             <Button
               type="button"
@@ -422,6 +449,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             <input type="date" required aria-label="Dia para vincular" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
             <Button type="submit" variant="primary" size="small">Vincular</Button>
           </form>}
+          </>}
 
         </div>
       </aside>
@@ -449,12 +477,12 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             className="description-modal__textarea"
             aria-label="Descrição da tag"
             placeholder={isClient ? 'Escreva os detalhes do cliente…' : 'Escreva os detalhes da demanda…'}
-            value={tag.notes}
-            onChange={(e) => onUpdateNotes(tag.id, e.target.value)}
+            value={draftNotes}
+            onChange={(e) => setDraftNotes(e.target.value)}
             autoFocus
           />
           <footer className="description-modal__footer">
-            <span>Salvo automaticamente</span>
+            <span>Salve a edição para confirmar</span>
             <Button type="button" onClick={() => setDescriptionOpen(false)}>Fechar</Button>
           </footer>
         </section>

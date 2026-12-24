@@ -1,7 +1,7 @@
 import { Button } from './Button';
 import React, { useEffect, useRef, useState } from 'react';
 import { Building2, ChevronLeft, ChevronRight, Plus, Coffee, Trash2, X } from 'lucide-react';
-import type { DayEntry, Tag } from '../types';
+import type { DayEntry, Tag, TagStatus } from '../types';
 import { getTagKind } from '../types';
 import { getPaletteById, pickRandomColorId } from '../lib/colors';
 import {
@@ -23,7 +23,7 @@ interface DayNoteModalProps {
   onChangeText: (dateKey: string, text: string) => void;
   onChangeDemandNote: (dateKey: string, tagId: string, text: string) => void;
   onCreateClient: (name: string) => string;
-  onCreateDemand: (name: string, colorId: string, clientId: string) => void;
+  onCreateDemand: (name: string, colorId: string, clientId: string, status: TagStatus) => void;
   onSelectDemand: (id: string) => void;
   onToggleDayOff: () => void;
   onOpenTag: (tagId: string, dateKey: string) => void;
@@ -310,8 +310,8 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
         <DemandCreateModal clients={clients} demands={demands} colorId={createColor} initialName=""
           onCreateClient={onCreateClient} onClose={() => setCreateColor(null)}
           onSelectDemand={(id) => { onSelectDemand(id); setCreateColor(null); }}
-          onCreateDemand={(name, clientId) => {
-            onCreateDemand(name, createColor, clientId);
+          onCreateDemand={(name, clientId, status) => {
+            onCreateDemand(name, createColor, clientId, status);
             setCreateColor(null);
           }} />
       )}

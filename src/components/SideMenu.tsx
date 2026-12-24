@@ -7,15 +7,13 @@ import {
   FileDown,
   FileText,
   NotebookTabs,
-  PanelRightClose,
-  PanelRightOpen,
   Search,
   Tag as TagIcon,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getPaletteById } from "../lib/colors";
 import { getDayEntryPreviewText } from "../lib/dayEntries";
 import {
@@ -75,6 +73,13 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   const [tab, setTab] = useState<SideTab>("tags");
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [panel, setPanel] = useState<'meses' | 'tags' | 'notes' | 'arquivo' | null>(null);
+  useEffect(() => {
+    if (!panel) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setPanel(null); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [panel]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -200,6 +205,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           className="sidemenu__tag-main"
           onClick={() => {
             onOpenTag(tag.id);
+            setPanel(null);
             if (mobileOpen) onToggleMobile();
           }}
         >
@@ -262,32 +268,20 @@ export const SideMenu: React.FC<SideMenuProps> = ({
 
   return (
     <>
-      {/* Mobile-only toggle button when panel is collapsed */}
-      <Button
-        type="button"
-        className="mobile-menu-toggle"
-        onClick={onToggleMobile}
-        aria-label={mobileOpen ? "Fechar menu lateral" : "Abrir menu lateral"}
-      >
-        {mobileOpen ? (
-          <PanelRightClose size={17} />
-        ) : (
-          <PanelRightOpen size={17} />
-        )}
-      </Button>
-
-      {mobileOpen && (
-        <div
-          className="sidemenu-backdrop"
-          onClick={onToggleMobile}
-          aria-hidden="true"
-        />
-      )}
-
+      <nav className="topmenu" aria-label="Menu principal">
+        <div className="brand-mark topmenu__brand" aria-label="MARAFON"><span className="brand-mark__text">MARAFON</span><span className="brand-mark__bar" aria-hidden="true" /></div>
+        {([['meses', 'Caderno'], ['tags', 'Tags'], ['notes', 'Anotações'], ['arquivo', 'Arquivo']] as const).map(([id, label]) => (
+          <Button key={id} className="topmenu__item" aria-haspopup="dialog" onClick={() => { setPanel(id); if (id === 'tags' || id === 'notes') setTab(id); }}>{label}</Button>
+        ))}
+        <span className="topmenu__saved">Salvo {formatTimeHHMM(state.lastSavedAt)}</span>
+      </nav>
+      {panel && <div className="menu-modal-backdrop" onMouseDown={() => setPanel(null)}>
       <aside
-        className={`sidemenu sidemenu--${state.deskMood} ${mobileOpen ? "sidemenu--open" : ""}`}
-        aria-label="Painel lateral do caderno"
+        className={`sidemenu menu-modal menu-modal--${panel}`}
+        role="dialog" aria-modal="true" aria-label={panel === 'meses' ? 'Caderno' : panel === 'tags' ? 'Tags' : panel === 'notes' ? 'Anotações' : 'Arquivo'}
+        onMouseDown={(e) => e.stopPropagation()}
       >
+        <div className="menu-modal__title"><strong>{panel === 'meses' ? 'Caderno' : panel === 'tags' ? 'Tags' : panel === 'notes' ? 'Anotações' : 'Arquivo e aparência'}</strong><Button className="menu-modal__close" onClick={() => setPanel(null)} aria-label="Fechar"><X size={18}/></Button></div>
         {/* Top brand / today shortcut */}
         <div className="sidemenu__head">
           <div className="sidemenu__title-block">
@@ -301,6 +295,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             className="sidemenu__today-btn"
             onClick={() => {
               onJumpToday();
+              setPanel(null);
               if (mobileOpen) onToggleMobile();
             }}
           >
@@ -321,6 +316,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                 className={`sidemenu__month-chip ${mk === currentMonthKey ? "sidemenu__month-chip--active" : ""}`}
                 onClick={() => {
                   onJumpMonth(mk);
+                  setPanel(null);
                   if (mobileOpen) onToggleMobile();
                 }}
               >
@@ -442,6 +438,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                   className="sidemenu__note-card"
                   onClick={() => {
                     onOpenNote(entry.dateKey);
+                    setPanel(null);
                     if (mobileOpen) onToggleMobile();
                   }}
                 >
@@ -566,6 +563,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           </div>
         </div>
       </aside>
+      </div>}
 
     </>
   );

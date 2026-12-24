@@ -289,7 +289,8 @@ export const App: React.FC = () => {
       name: string,
       colorId: string,
       clientId?: string,
-      newClientName?: string
+      newClientName?: string,
+      status: TagStatus = 'todo'
     ) => {
       const cleanName = name.trim();
       if (!cleanName) return;
@@ -342,7 +343,7 @@ export const App: React.FC = () => {
           kind: 'demand',
           clientId: resolvedClientId,
           colorId,
-          status: 'todo',
+          status,
           notes: '',
           createdAt: nowIso,
           pendingDateKey: dateKey ? undefined : initialDate,
@@ -689,7 +690,7 @@ export const App: React.FC = () => {
           onChangeText={handleChangeLineText}
           onChangeDemandNote={handleChangeDemandNote}
           onCreateClient={handleCreateClient}
-          onCreateDemand={(name, colorId, clientId) => handleCreateAndAssignTag(activeNoteDateKey, name, colorId, clientId)}
+          onCreateDemand={(name, colorId, clientId, status) => handleCreateAndAssignTag(activeNoteDateKey, name, colorId, clientId, undefined, status)}
           onSelectDemand={(id) => handleAssignTag(activeNoteDateKey, id)}
           onToggleDayOff={() => handleToggleDayOff(activeNoteDateKey)}
           onOpenTag={(tagId, dateKey) => setActiveModal({ tagId, originDateKey: dateKey })}

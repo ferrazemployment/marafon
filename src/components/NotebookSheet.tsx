@@ -104,13 +104,6 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
       {/* Top margin band: bold uppercase Tilibra-style MARAFON mark on the right,
           handwritten prev/next month links right above the first rule */}
       <div className="sheet__top">
-        <div className="sheet__brand-row">
-          <div className="brand-mark" aria-label="MARAFON">
-            <span className="brand-mark__text">MARAFON</span>
-            <span className="brand-mark__bar" aria-hidden="true" />
-          </div>
-        </div>
-
         <nav className="sheet__month-nav" aria-label="Navegar entre meses">
           <Button
             type="button"
