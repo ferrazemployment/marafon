@@ -13,6 +13,7 @@ import { getPaletteById } from '../lib/colors';
 import { HoursStepper, getTagMinutes } from './HoursStepper';
 import { StatusPicker } from './StatusPicker';
 import { TagLinkNotebook } from './TagLinkNotebook';
+import { TutorialPointer } from './TutorialPointer';
 import { getTodayDateKey, formatDateShort } from '../lib/date';
 import {
   formatDurationCompact,
@@ -38,6 +39,11 @@ interface PostItModalProps {
   onJumpToDate: (dateKey: string) => void;
   onAssignTag: (dateKey: string, tagId: string) => void;
   onDeleteTag: (tagId: string) => void;
+  tutorialStep?: 'description' | 'secondDemand' | 'hours' | 'link' | null;
+  onTutorialDescriptionSaved?: () => void;
+  onTutorialHoursSaved?: () => void;
+  onTutorialLinked?: (date: string) => void;
+  startEditing?: boolean;
 }
 
 export const PostItModal: React.FC<PostItModalProps> = ({
@@ -60,6 +66,11 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   onJumpToDate,
   onAssignTag,
   onDeleteTag,
+  tutorialStep,
+  onTutorialDescriptionSaved,
+  onTutorialHoursSaved,
+  onTutorialLinked,
+  startEditing = false,
 }) => {
   const palette = getPaletteById(tag.colorId);
   const isClient = getTagKind(tag) === 'client';
@@ -70,11 +81,11 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [draftStatus, setDraftStatus] = useState<TagStatus | null>(null);
+  const [editing, setEditing] = useState(startEditing);
+  const [draftStatus, setDraftStatus] = useState<TagStatus | null>(startEditing ? tag.status : null);
   const [statusAttempts, setStatusAttempts] = useState(0);
   const [confirmUnchangedStatus, setConfirmUnchangedStatus] = useState(false);
-  const [statusConfirmed, setStatusConfirmed] = useState(false);
+  const [statusConfirmed, setStatusConfirmed] = useState(startEditing);
   const [draftNotes, setDraftNotes] = useState(tag.notes);
   const [draftClient, setDraftClient] = useState(tag.clientId);
   const [draftNewClient, setDraftNewClient] = useState('');
@@ -88,11 +99,11 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     setDescriptionOpen(false);
     setConfirmDelete(false);
     setLinkOpen(false);
-    setEditing(false);
-    setDraftStatus(null);
+    setEditing(startEditing);
+    setDraftStatus(startEditing ? tag.status : null);
     setStatusAttempts(0);
     setConfirmUnchangedStatus(false);
-    setStatusConfirmed(false);
+    setStatusConfirmed(startEditing);
     setDraftNotes(tag.notes);
     setDraftClient(tag.clientId);
     setDraftNewClient('');
@@ -190,13 +201,14 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           </span>
           <Button
             type="button"
-            className="postit__close"
+            className={`postit__close ${tutorialStep === 'secondDemand' ? 'tutorial-highlight' : ''}`}
             onClick={onClose}
             aria-label="Fechar post-it"
           >
             <X size={16} />
           </Button>
         </div>
+        {tutorialStep === 'secondDemand' && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message="Feche esta tag para criar outra com o mesmo cliente." /></span></div>}
 
         {/* Title, nested client tag (for Demands), and timer */}
         <div className="postit__head">
@@ -342,9 +354,10 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
         {/* Description preview */}
         <div className="postit__section">
+          {tutorialStep === 'description' && editing && !draftNotes.trim() && <div className="tutorial-note"><TutorialPointer message="Abra Descrição e escreva os detalhes da demanda." /></div>}
           <Button
             type="button"
-            className="postit__description-preview"
+            className={`postit__description-preview ${tutorialStep === 'description' && editing && !draftNotes.trim() ? 'tutorial-highlight' : ''}`}
             onClick={() => { if (editing) setDescriptionOpen(true); }}
           >
             <span className="postit__description-label">Descrição {editing && <span>Editar</span>}</span>
@@ -394,6 +407,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
         ) : (
           <div className="postit__section postit__sessions-wrap">
             <div className="postit__section-head"><span>Horas por dia</span></div>
+            {tutorialStep === 'hours' && editing && <div className="tutorial-note"><TutorialPointer message="Ajuste as horas com + ou − e salve." /></div>}
             {editing && <label className="postit__date-select">
               Data
               <input type="date" value={selectedDate}
@@ -407,7 +421,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                     onClick={() => { onJumpToDate(date); onClose(); }}>
                     {formatDateShort(date)}
                   </Button>
-                  {editing ? <HoursStepper minutes={draftMinutes[date] ?? getTagMinutes(tag, date)} editable
+                  {editing ? <HoursStepper minutes={draftMinutes[date] ?? getTagMinutes(tag, date)} editable tutorial={tutorialStep === 'hours' && date === (originDateKey ?? selectedDate)}
                     onChange={(minutes) => setDraftMinutes((prev) => ({ ...prev, [date]: minutes }))} /> : <span>{formatDurationCompact(getTagMinutes(tag, date) * 60000)}</span>}
                 </div>
               ))}
@@ -416,9 +430,12 @@ export const PostItModal: React.FC<PostItModalProps> = ({
         )}
 
         {/* Footer actions */}
+        {tutorialStep === 'description' && (!editing || draftNotes.trim()) && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message={!editing ? 'Clique em Editar para adicionar uma descrição.' : 'Salve a edição da demanda.'} /></span></div>}
+        {tutorialStep === 'hours' && !editing && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message="Clique em Editar para registrar as horas." /></span></div>}
+        {tutorialStep === 'link' && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message={editing ? 'Use Vincular a um dia para escolher outra linha.' : 'Clique em Editar para vincular esta demanda a outro dia.'} /></span></div>}
         <div className="postit__footer">
-          {!editing ? <Button variant="primary" size="small" onClick={() => { setDraftStatus(tag.status); setStatusConfirmed(false); setConfirmUnchangedStatus(false); setEditing(true); }}>Editar</Button> : <>
-          <Button variant="primary" size="small" className="postit__save-button" onClick={() => {
+          {!editing ? <Button variant="primary" size="small" className={tutorialStep === 'hours' || tutorialStep === 'link' || tutorialStep === 'description' ? 'tutorial-highlight' : ''} onClick={() => { setDraftStatus(tag.status); setStatusConfirmed(false); setConfirmUnchangedStatus(false); setEditing(true); }}>Editar</Button> : <>
+          <Button variant="primary" size="small" className={`postit__save-button ${(tutorialStep === 'description' && !!draftNotes.trim()) || (tutorialStep === 'hours' && Object.keys(draftMinutes).length > 0) ? 'tutorial-highlight' : ''}`} onClick={() => {
             if (!isClient && !draftStatus) { setStatusAttempts((count) => count + 1); return; }
             if (!isClient && draftStatus === tag.status && !statusConfirmed && !confirmUnchangedStatus) { setConfirmUnchangedStatus(true); return; }
             const name = titleDraft.trim();
@@ -431,6 +448,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             Object.entries(draftMinutes).forEach(([date, minutes]) => onSetMinutes(tag.id, date, minutes));
             setEditing(false); setEditingTitle(false); setDraftStatus(null); setConfirmUnchangedStatus(false);
             onClose();
+            if (tutorialStep === 'description' && draftNotes.trim()) onTutorialDescriptionSaved?.();
+            if (tutorialStep === 'hours' && Object.keys(draftMinutes).length > 0) onTutorialHoursSaved?.();
           }}>{confirmUnchangedStatus ? 'Salvar sem alterar status' : 'Salvar'}</Button>
           <Button variant="ghost" size="small" onClick={() => { setTitleDraft(tag.name); setDraftNotes(tag.notes); setDraftStatus(null); setStatusAttempts(0); setConfirmUnchangedStatus(false); setDraftClient(tag.clientId); setDraftNewClient(''); setDraftMinutes({}); setEditing(false); setEditingTitle(false); setLinkOpen(false); setConfirmDelete(false); }}>Cancelar edição</Button>
           {originDateKey ? (
@@ -447,7 +466,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           ) : (
             <span />
           )}
-          {!isClient && <Button variant="secondary" size="small" onClick={() => setLinkOpen(!linkOpen)}>Vincular a um dia</Button>}
+          {!isClient && <Button variant="secondary" size="small" className={tutorialStep === 'link' ? 'tutorial-highlight' : ''} onClick={() => setLinkOpen(!linkOpen)}>Vincular a um dia</Button>}
           <Button variant="danger" size="small" onClick={() => confirmDelete ? onDeleteTag(tag.id) : setConfirmDelete(true)}>
             {confirmDelete ? 'Confirmar exclusão' : 'Excluir tag'}
           </Button>
@@ -457,8 +476,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
         </div>
       </aside>
     </div>
-    {linkOpen && <TagLinkNotebook tag={tag} entries={entries} tags={tags} initialDate={originDateKey ?? getTodayDateKey()}
-      onClose={() => setLinkOpen(false)} onAssign={(date) => { onAssignTag(date, tag.id); setLinkOpen(false); }} />}
+    {linkOpen && <TagLinkNotebook tag={tag} entries={entries} tags={tags} initialDate={originDateKey ?? getTodayDateKey()} tutorial={tutorialStep === 'link'}
+      onClose={() => setLinkOpen(false)} onAssign={(date) => { onAssignTag(date, tag.id); setLinkOpen(false); if (tutorialStep === 'link') onTutorialLinked?.(date); }} />}
     {descriptionOpen && (
       <div className="description-backdrop" onMouseDown={() => setDescriptionOpen(false)}>
         <section
@@ -478,8 +497,9 @@ export const PostItModal: React.FC<PostItModalProps> = ({
               <X size={20} />
             </Button>
           </header>
+          {tutorialStep === 'description' && !draftNotes.trim() && <div className="description-tutorial-hint"><span className="tutorial-note"><TutorialPointer message="Escreva os detalhes da demanda aqui." /></span></div>}
           <textarea
-            className="description-modal__textarea"
+            className={`description-modal__textarea ${tutorialStep === 'description' && !draftNotes.trim() ? 'tutorial-highlight' : ''}`}
             aria-label="Descrição da tag"
             placeholder={isClient ? 'Escreva os detalhes do cliente…' : 'Escreva os detalhes da demanda…'}
             value={draftNotes}
@@ -487,8 +507,9 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             autoFocus
           />
           <footer className="description-modal__footer">
+            {tutorialStep === 'description' && draftNotes.trim() && <div className="description-tutorial-footer"><span className="tutorial-note"><TutorialPointer message="Feche esta janela e salve a edição." /></span></div>}
             <span>Salve a edição para confirmar</span>
-            <Button type="button" onClick={() => setDescriptionOpen(false)}>Fechar</Button>
+            <Button type="button" className={tutorialStep === 'description' && !!draftNotes.trim() ? 'tutorial-highlight' : ''} onClick={() => setDescriptionOpen(false)}>Fechar</Button>
           </footer>
         </section>
       </div>

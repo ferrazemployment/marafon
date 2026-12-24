@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Button } from './Button';
 import { getPaletteById } from '../lib/colors';
-import { formatMonthPen, getDaysInMonth, shiftMonthKey } from '../lib/date';
+import { formatDateShort, formatMonthPen, getDaysInMonth, getTodayDateKey, shiftDateKey, shiftMonthKey } from '../lib/date';
+import { TutorialPointer } from './TutorialPointer';
 import { TAG_DRAG_TYPE } from '../lib/tagDrag';
 import { getTagKind, type DayEntry, type Tag } from '../types';
 
@@ -13,10 +14,22 @@ interface Props {
   initialDate: string;
   onAssign: (dateKey: string) => void;
   onClose: () => void;
+  tutorial?: boolean;
 }
 
-export function TagLinkNotebook({ tag, entries, tags, initialDate, onAssign, onClose }: Props) {
-  const [month, setMonth] = useState(initialDate.slice(0, 7));
+export function TagLinkNotebook({ tag, entries, tags, initialDate, onAssign, onClose, tutorial = false }: Props) {
+  const targetDate = useMemo(() => {
+    if (!tutorial) return null;
+    const start = getTodayDateKey();
+    for (let offset = 1; offset <= 3660; offset++) {
+      const date = shiftDateKey(start, offset);
+      const ids = entries[date]?.tagIds ?? [];
+      if (!ids.includes(tag.id) && !ids.some((id) => tags[id] && getTagKind(tags[id]) === 'dayOff')) return date;
+    }
+    return null;
+  }, [tutorial, entries, tags, tag.id]);
+  const [month, setMonth] = useState((targetDate ?? initialDate).slice(0, 7));
+  const targetRef = useRef<HTMLButtonElement>(null);
   const [over, setOver] = useState<string | null>(null);
   const [touchPoint, setTouchPoint] = useState<{ x: number; y: number } | null>(null);
   const [hint, setHint] = useState(false);
@@ -26,6 +39,9 @@ export function TagLinkNotebook({ tag, entries, tags, initialDate, onAssign, onC
     return () => window.clearTimeout(timer);
   }, [hint]);
   const palette = getPaletteById(tag.colorId);
+  useEffect(() => {
+    if (targetDate && month === targetDate.slice(0, 7)) targetRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [month, targetDate]);
   const targetAt = (x: number, y: number) => {
     const line = document.elementFromPoint(x, y)?.closest<HTMLButtonElement>('[data-link-date]');
     return line && !line.disabled ? line.dataset.linkDate ?? null : null;
@@ -45,7 +61,8 @@ export function TagLinkNotebook({ tag, entries, tags, initialDate, onAssign, onC
         <Button className="tag-link-notebook__close" onClick={onClose} aria-label="Fechar"><X size={19} /></Button>
       </header>
       {hint && <p className="tag-link-notebook__hint" role="status">Arraste a tag até a linha desejada. No teclado, selecione uma linha com Enter.</p>}
-      <div className="tag-link-notebook__loose" draggable onDragStart={(event) => { event.dataTransfer.setData(TAG_DRAG_TYPE, tag.id); event.dataTransfer.effectAllowed = 'copy'; }}
+      {tutorial && <div className="tutorial-note"><TutorialPointer message={targetDate ? `Arraste esta tag até a linha destacada de ${formatDateShort(targetDate)}.` : 'Arraste a tag para um dia sem folga.'} /></div>}
+      <div className={`tag-link-notebook__loose ${tutorial ? 'tutorial-highlight' : ''}`} draggable onDragStart={(event) => { event.dataTransfer.setData(TAG_DRAG_TYPE, tag.id); event.dataTransfer.effectAllowed = 'copy'; }}
         onPointerDown={(event) => { if (event.pointerType !== 'touch') return; event.currentTarget.setPointerCapture(event.pointerId); setTouchPoint({ x: event.clientX, y: event.clientY }); }}
         onPointerMove={(event) => { if (event.pointerType !== 'touch' || !event.currentTarget.hasPointerCapture(event.pointerId)) return; setTouchPoint({ x: event.clientX, y: event.clientY }); setOver(targetAt(event.clientX, event.clientY)); }}
         onPointerUp={(event) => { if (event.pointerType !== 'touch') return; const date = targetAt(event.clientX, event.clientY); setTouchPoint(null); setOver(null); if (date) onAssign(date); }}
@@ -65,7 +82,7 @@ export function TagLinkNotebook({ tag, entries, tags, initialDate, onAssign, onC
           const dayOff = entry?.tagIds.some((id) => tags[id] && getTagKind(tags[id]) === 'dayOff');
           const linked = entry?.tagIds.includes(tag.id);
           const blocked = Boolean(dayOff || linked);
-          return <Button key={day.dateKey} data-link-date={day.dateKey} className={`tag-link-notebook__line ${over === day.dateKey ? 'tag-link-notebook__line--over' : ''}`} disabled={blocked}
+          return <Button key={day.dateKey} ref={day.dateKey === targetDate ? targetRef : undefined} data-link-date={day.dateKey} className={`tag-link-notebook__line ${over === day.dateKey ? 'tag-link-notebook__line--over' : ''} ${day.dateKey === targetDate ? 'tutorial-highlight' : ''}`} disabled={blocked}
             onClick={(event) => { if (event.detail === 0) onAssign(day.dateKey); else setHint(true); }}
             onDragOver={(event) => { if (!blocked && event.dataTransfer.types.includes(TAG_DRAG_TYPE)) { event.preventDefault(); setOver(day.dateKey); } }}
             onDragLeave={() => setOver(null)}

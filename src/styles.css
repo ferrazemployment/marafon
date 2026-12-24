@@ -3211,24 +3211,34 @@ body {
 .welcome-card h2 { margin: 10px 0; font: 700 27px var(--font-hand); }
 .welcome-card p { margin: 0 0 14px; font: 400 18px/34px var(--font-hand); background: repeating-linear-gradient(to bottom, transparent 0 32px, var(--rule-blue) 33px 34px); }
 .welcome-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.note-line--tutorial { outline: 2px solid #d19b30; outline-offset: -2px; background: rgba(255,224,137,.35); }
-.tutorial-highlight { outline: 2px solid #d19b30 !important; outline-offset: 2px; }
+.note-line--tutorial { --tutorial-glow: var(--bic-blue); outline: 2px solid var(--tutorial-glow); outline-offset: -2px; animation: tutorial-glow 5s ease-in-out infinite alternate; }
+.tutorial-highlight { --tutorial-glow: currentColor; outline: 2px solid var(--tutorial-glow) !important; outline-offset: 2px; animation: tutorial-glow 5s ease-in-out infinite alternate; }
+.postit .tutorial-highlight, .description-modal .tutorial-highlight { --tutorial-glow: var(--pi-ink); }
+.sheet-modal .button--primary.tutorial-highlight { --tutorial-glow: var(--bic-blue); }
+.tag-link-notebook__loose.tutorial-highlight { --tutorial-glow: currentColor; }
+@keyframes tutorial-glow { from { box-shadow: 0 0 10px 3px color-mix(in srgb, var(--tutorial-glow) 42%, transparent); } to { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--tutorial-glow) 50%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tutorial-highlight, .note-line--tutorial { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tutorial-glow) 30%, transparent); } }
 .tutorial-note { display: inline-block; color: #a05b10; background: none; border: 0; padding: 4px 0; font: 700 16px/1.3 var(--font-hand); }
 .tutorial-pointer { position: absolute; top: -26px; left: -16px; z-index: 15; display: inline-flex; align-items: center; gap: 6px; color: #ae6b16; pointer-events: none; }
 .tutorial-pointer > svg { flex: none; transform: rotate(135deg); filter: drop-shadow(0 1px 1px #fff); animation: tutorial-point 1s ease-in-out infinite; }
 .tutorial-pointer__message { display: block; width: max-content; max-width: min(240px, 55vw); white-space: normal; text-align: left; color: #a05b10; font: 700 15px/1.2 var(--font-hand); }
 .tutorial-example-tag { display: inline; padding: 1px 5px; font-size: inherit; line-height: 1.5; white-space: nowrap; }
-.tutorial-note:has(> .tutorial-pointer) { display: block; min-height: 30px; padding: 4px 0; }
-.tutorial-note > .tutorial-pointer { position: relative; top: auto; left: auto; }
+.tutorial-note:has(> .tutorial-pointer) { display: block; flex: 0 0 auto; min-width: 0; padding: 4px 0; }
+.tutorial-note > .tutorial-pointer { position: relative; top: auto; left: auto; display: flex; align-items: flex-start; max-width: 100%; }
+.tutorial-note > .tutorial-pointer > .tutorial-pointer__message { width: auto; max-width: 100%; min-width: 0; }
 .tutorial-tool-hint { padding: 8px 18px 0 58px; }
-.tutorial-tool-hint > .tutorial-pointer { position: relative; top: auto; left: auto; }
+.tutorial-tool-hint > .tutorial-pointer { position: relative; top: auto; left: auto; display: flex; align-items: flex-start; max-width: 100%; }
 .tutorial-save-hint { flex: 0 0 100%; min-width: 0; }
-.tutorial-save-hint > .tutorial-pointer { position: relative; top: auto; left: auto; max-width: 100%; }
+.tutorial-save-hint > .tutorial-pointer { position: relative; top: auto; left: auto; display: flex; align-items: flex-start; max-width: 100%; }
 .tutorial-save-hint .tutorial-pointer__message { width: auto; max-width: 100%; }
+.description-tutorial-hint { padding: 6px 24px 0; }
+.description-modal__footer:has(.description-tutorial-footer) { flex-wrap: wrap; }
+.description-tutorial-footer { flex: 0 0 100%; min-width: 0; }
+.description-modal__footer .tutorial-pointer__message { font: 700 15px/1.2 var(--font-hand); }
+.notebook-tutorial-hint { padding: 6px 18px 6px var(--margin-left-x); background: var(--paper-base); }
 :is(.demand-create-modal__action, .demand-create-modal__choices button, .postit__save-button, .sheet-modal__footer-right button):has(> .tutorial-pointer) { margin-top: 42px; }
 .demand-create-modal__choices:has(.tutorial-pointer) { padding-top: 4px; }
 :is(button, label, .tutorial-note):has(> .tutorial-pointer) { position: relative; overflow: visible; }
-.note-line--tutorial > .tutorial-pointer { top: auto; bottom: calc(100% + 5px); left: 8px; align-items: flex-end; }
 @keyframes tutorial-point { 0%, 100% { transform: translate(-3px, -3px) rotate(135deg); } 50% { transform: translate(2px, 2px) rotate(135deg); } }
 @media (prefers-reduced-motion: reduce) { .tutorial-pointer > svg { animation: none; } }
 .tutorial-guide { position: fixed; z-index: 220; right: 16px; bottom: 16px; max-width: min(350px, calc(100vw - 32px)); padding: 4px; border: 0; background: transparent; color: #a05b10; font: 700 16px/1.3 var(--font-hand); }
@@ -3271,7 +3281,7 @@ body {
 .tag-link-notebook__drag-preview { position: fixed; z-index: 220; pointer-events: none; transform: translate(-50%, -110%); box-shadow: 0 5px 14px #0003; }
 .tag-link-notebook__loose:active { cursor: grabbing; }
 .tag-link-notebook__month { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 14px 0 8px; font: 700 18px var(--font-hand); }
-.tag-link-notebook__pages { overflow-y: auto; border-top: 1px solid var(--rule-top); }
+.tag-link-notebook__pages { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--rule-top); }
 .tag-link-notebook__line { width: 100%; min-height: 34px; display: flex; align-items: center; gap: 12px; padding: 4px 10px; border: 0; border-bottom: 1px solid var(--rule-blue); background: transparent; color: var(--bic-blue); font: 700 15px var(--font-hand); text-align: left; cursor: pointer; }
 .tag-link-notebook__line span { flex: 0 0 95px; }
 .tag-link-notebook__line small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px var(--font-hand); opacity: .75; }

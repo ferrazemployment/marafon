@@ -30,7 +30,9 @@ interface DayNoteModalProps {
   onOpenTag: (tagId: string, dateKey: string) => void;
   onClearLine: (dateKey: string) => void;
   onNavigateDay: (deltaDays: number) => void;
-  tutorialStep?: 'write' | 'save' | 'createDemand' | null;
+  tutorialStep?: 'write' | 'save' | 'createDemand' | 'openDescription' | 'secondDemand' | 'openHours' | 'openLink' | 'dayoff' | null;
+  tutorialClient?: string | null;
+  tutorialTag?: string | null;
   onFinishTutorial?: () => void;
 }
 
@@ -50,6 +52,8 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
   onClearLine,
   onNavigateDay,
   tutorialStep,
+  tutorialClient,
+  tutorialTag,
   onFinishTutorial,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -155,15 +159,16 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
           </div>
         </header>
 
-        {tutorialStep === 'createDemand' && !hasDayOff && <div className="tutorial-tool-hint"><TutorialPointer message="Comece criando uma demanda." /></div>}
+        {(tutorialStep === 'createDemand' || tutorialStep === 'secondDemand') && !hasDayOff && <div className="tutorial-tool-hint"><TutorialPointer message={tutorialStep === 'secondDemand' ? 'Crie outra demanda para o mesmo cliente.' : 'Comece criando uma demanda.'} /></div>}
+        {tutorialStep === 'dayoff' && <div className="tutorial-tool-hint"><TutorialPointer message={hasDemand ? 'Este dia tem demandas. Feche e escolha outro dia.' : hasDayOff ? 'Este dia já é folga. Escolha outro dia.' : 'Adicione a folga nesta linha.'} /></div>}
         <div className="sheet-modal__tools">
-          <Button type="button" className={`sheet-modal__tool ${tutorialStep === 'createDemand' && !hasDayOff ? 'tutorial-highlight' : ''}`}
+          <Button type="button" className={`sheet-modal__tool ${(tutorialStep === 'createDemand' || tutorialStep === 'secondDemand') && !hasDayOff ? 'tutorial-highlight' : ''}`}
             disabled={hasDayOff}
             title={hasDayOff ? 'Remova a folga antes de adicionar uma demanda' : undefined}
             onClick={() => setCreateColor(pickRandomColorId(Object.values(tags).map((tag) => tag.colorId)))}>
             <Plus size={15} /> Nova demanda
           </Button>
-          <Button type="button" className="sheet-modal__tool sheet-modal__tool--day-off"
+          <Button type="button" className={`sheet-modal__tool sheet-modal__tool--day-off ${tutorialStep === 'dayoff' && !hasDemand && !hasDayOff ? 'tutorial-highlight' : ''}`}
             disabled={hasDemand && !hasDayOff}
             title={hasDemand && !hasDayOff ? 'Este dia já possui demandas' : undefined}
             aria-pressed={hasDayOff} onClick={onToggleDayOff}>
@@ -183,7 +188,8 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
             return (
               <section className="daily-demand-block" key={tag.id}
                 style={{ '--block-ink': palette.ink, '--block-bg': palette.inkSoft } as React.CSSProperties}>
-                <Button type="button" className="daily-demand-block__tag" onClick={() => onOpenTag(tag.id, dateKey)}>
+                {(tutorialStep === 'openDescription' || tutorialStep === 'openHours' || tutorialStep === 'openLink') && tag.id === tutorialTag && <div className="tutorial-note"><TutorialPointer message={tutorialStep === 'openDescription' ? 'Abra esta demanda para adicionar uma descrição.' : tutorialStep === 'openHours' ? 'Abra esta demanda para ajustar as horas.' : 'Abra esta demanda para vinculá-la a outro dia.'} /></div>}
+                <Button type="button" className={`daily-demand-block__tag ${(tutorialStep === 'openDescription' || tutorialStep === 'openHours' || tutorialStep === 'openLink') && tag.id === tutorialTag ? 'tutorial-highlight' : ''}`} onClick={() => onOpenTag(tag.id, dateKey)}>
                   {client && clientPalette && <span className="daily-demand-block__client"
                     style={{ color: clientPalette.ink, background: clientPalette.pastel }}>
                     <Building2 size={11} /> {client.name}
@@ -317,7 +323,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
         </footer>
       </article>
       {createColor && (
-        <DemandCreateModal clients={clients} demands={demands} colorId={createColor} initialName="" tutorial={tutorialStep === 'createDemand'}
+        <DemandCreateModal clients={clients} demands={demands} colorId={createColor} initialName="" tutorial={tutorialStep === 'createDemand' || tutorialStep === 'secondDemand'} tutorialClientId={tutorialStep === 'secondDemand' ? tutorialClient : null}
           onCreateClient={onCreateClient} onClose={() => setCreateColor(null)}
           onSelectDemand={(id) => { onSelectDemand(id); setCreateColor(null); }}
           onCreateDemand={(name, clientId, status) => {

@@ -32,6 +32,7 @@ interface NotebookSheetProps {
   onTurnPage: (dir: 'next' | 'prev') => void;
   tutorialDate?: string | null;
   tutorialDemand?: boolean;
+  tutorialDayoff?: boolean;
 }
 
 /** Deterministic subtle per-line variation so blue Bic text feels organically handwritten */
@@ -64,6 +65,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
   onTurnPage,
   tutorialDate,
   tutorialDemand,
+  tutorialDayoff,
 }) => {
   const lineRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -130,6 +132,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
       </div>
 
       {/* Ruled lines: strictly 1 line per calendar day */}
+      {tutorialDayoff && !tutorialDate && <div className="notebook-tutorial-hint"><span className="tutorial-note"><TutorialPointer message="Abra um dia sem demandas para marcar folga." /></span></div>}
       <div className="ruled-lines">
         {days.map((dayInfo) => {
           const entry = entries[dayInfo.dateKey];
@@ -147,8 +150,11 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
           const dimmedByHighlight = highlightTagId !== null && !matchesHighlightTag;
 
           return (
+            <React.Fragment key={dayInfo.dateKey}>
+            {tutorialDate === dayInfo.dateKey && <div className="notebook-tutorial-hint"><span className="tutorial-note"><TutorialPointer message={tutorialDayoff ? 'Abra este dia sem demandas para marcar folga.' : tutorialDemand ? <>
+              Agora abra novamente a linha para criar sua primeira <span className="choice-tag tutorial-example-tag" style={{ '--choice-ink': '#5b3c9c', '--choice-bg': '#ece6fa' } as React.CSSProperties}>tag de tarefa</span>.
+            </> : 'Abra a linha de hoje para começar.'} /></span></div>}
             <div
-              key={dayInfo.dateKey}
               onClick={() => onOpenNoteModal(dayInfo.dateKey)}
               onDragOver={(e) => {
                 if (!e.dataTransfer.types.includes(TAG_DRAG_TYPE)) return;
@@ -181,9 +187,6 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                 .join(' ')}
             >
               {/* Tiny pencil dot in left gutter indicating today */}
-              {tutorialDate === dayInfo.dateKey && <TutorialPointer message={tutorialDemand ? <>
-                Agora abra novamente a linha para criar sua primeira <span className="choice-tag tutorial-example-tag" style={{ '--choice-ink': '#5b3c9c', '--choice-bg': '#ece6fa' } as React.CSSProperties}>tag de tarefa</span>.
-              </> : 'Abra a linha de hoje para começar.'} />}
               {isToday && <span className="today-dot" aria-hidden="true" title="Hoje" />}
 
               {/* Date column: blank until written or tagged! Ghost preview on hover */}
@@ -314,6 +317,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                 </div>
               </div>
             </div>
+            </React.Fragment>
           );
         })}
       </div>

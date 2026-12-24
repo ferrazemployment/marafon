@@ -14,9 +14,10 @@ interface HoursStepperProps {
   minutes: number;
   onChange: (minutes: number) => void;
   editable?: boolean;
+  tutorial?: boolean;
 }
 
-export const HoursStepper: React.FC<HoursStepperProps> = ({ minutes, onChange, editable }) => {
+export const HoursStepper: React.FC<HoursStepperProps> = ({ minutes, onChange, editable, tutorial = false }) => {
   const [draft, setDraft] = useState<string | null>(null);
   const label = minutes >= 60
     ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${Math.round(minutes % 60)}m` : ''}`
@@ -33,17 +34,17 @@ export const HoursStepper: React.FC<HoursStepperProps> = ({ minutes, onChange, e
 
   return (
     <span className="hours-stepper" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-      <Button type="button" aria-label="Diminuir 30 minutos" disabled={minutes <= 0}
+      <Button type="button" className={tutorial && minutes > 0 ? 'tutorial-highlight' : ''} aria-label="Diminuir 30 minutos" disabled={minutes <= 0}
         onClick={() => onChange(Math.max(0, minutes - 30))}><Minus size={12} /></Button>
       {editable ? (
-        <input type="number" min="0" step="0.5" aria-label="Horas" title="Horas em incrementos de 0,5"
+        <input type="number" className={tutorial ? 'tutorial-highlight' : undefined} min="0" step="0.5" aria-label="Horas" title="Horas em incrementos de 0,5"
           value={draft ?? String(minutes / 60)}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
         />
       ) : <span>{label}</span>}
-      <Button type="button" aria-label="Adicionar 30 minutos"
+      <Button type="button" className={tutorial ? 'tutorial-highlight' : ''} aria-label="Adicionar 30 minutos"
         onClick={() => onChange(minutes + 30)}><Plus size={12} /></Button>
     </span>
   );
