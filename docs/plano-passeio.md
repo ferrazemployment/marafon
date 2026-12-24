@@ -6,7 +6,9 @@ Objetivo: conduzir o usuário por uma segunda demanda do mesmo cliente, edição
 - Editar horas na segunda demanda e confirmar o salvamento.
 - Vincular a demanda a outra linha pelo mini caderno.
 - Abrir um dia sem demanda e adicionar a folga.
+- Fechar a linha de folga; apresentar o menu; editar uma demanda existente, buscar e filtrar tags e apresentar JSON, PDF e importação sem executar operações de arquivo automaticamente.
+- Explicar a limpeza irreversível sem backup, orientar a largada da corrida na folga e concluir com boas-vindas.
 
 Aceite: o passeio avança por ações reais, permite interrupção e preserva bloqueios de folga e dados existentes. Verificar compilação e fluxo em desenvolvimento, incluindo telas pequenas quando o navegador estiver disponível.
 
-Andamento: etapas implementadas; `pnpm build` e `git diff --check` concluídos. A verificação visual e do fluxo completo em desktop e celular permanece pendente: o navegador de teste não conseguiu conectar ao servidor local na tentativa anterior.
+Andamento: encerramento com aviso de limpeza, corrida e boas-vindas implementado; `pnpm build` aprovado. A limpeza não é executada automaticamente; o passeio pode continuar mesmo se a folga não estiver disponível. Validação visual do fluxo completo em desktop e celular pendente.

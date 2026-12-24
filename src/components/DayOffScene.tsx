@@ -3,10 +3,11 @@ import { useEffect, useRef } from 'react';
 import { DANCE_START, type DayOffRace } from '../lib/dayOffRace';
 import { lineup, paintRace } from '../lib/raceScene';
 
-export function DayOffScene({ dateKey, race, onStart }: {
+export function DayOffScene({ dateKey, race, onStart, tutorial = false }: {
   dateKey: string;
   race: DayOffRace;
   onStart: () => void;
+  tutorial?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -54,7 +55,7 @@ export function DayOffScene({ dateKey, race, onStart }: {
     <div className="day-off-scene">
       <canvas ref={ref} aria-hidden="true" />
       {race.phase === 'ready' && (
-        <Button type="button" className="day-off-start" aria-label="Dar a largada em todas as linhas de folga"
+        <Button type="button" className={`day-off-start ${tutorial ? 'tutorial-highlight' : ''}`} aria-label="Dar a largada em todas as linhas de folga"
           title="Dar a largada" onClick={(event) => { event.stopPropagation(); onStart(); }}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

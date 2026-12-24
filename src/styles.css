@@ -3226,6 +3226,9 @@ body {
 .tutorial-note:has(> .tutorial-pointer) { display: block; flex: 0 0 auto; min-width: 0; padding: 4px 0; }
 .tutorial-note > .tutorial-pointer { position: relative; top: auto; left: auto; display: flex; align-items: flex-start; max-width: 100%; }
 .tutorial-note > .tutorial-pointer > .tutorial-pointer__message { width: auto; max-width: 100%; min-width: 0; }
+.sidemenu__footer > .tutorial-note { width: 100%; min-width: 0; flex-shrink: 0; }
+.tutorial-skip { display: block; margin: 3px 0 0 28px; padding: 3px 0; border: 0; background: transparent; color: #a05b10; font: 700 14px var(--font-hand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tutorial-skip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .tutorial-tool-hint { padding: 8px 18px 0 58px; }
 .tutorial-tool-hint > .tutorial-pointer { position: relative; top: auto; left: auto; display: flex; align-items: flex-start; max-width: 100%; }
 .tutorial-save-hint { flex: 0 0 100%; min-width: 0; }

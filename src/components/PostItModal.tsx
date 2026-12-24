@@ -39,7 +39,8 @@ interface PostItModalProps {
   onJumpToDate: (dateKey: string) => void;
   onAssignTag: (dateKey: string, tagId: string) => void;
   onDeleteTag: (tagId: string) => void;
-  tutorialStep?: 'description' | 'secondDemand' | 'hours' | 'link' | null;
+  tutorialStep?: 'description' | 'secondDemand' | 'hours' | 'link' | 'editDemand' | null;
+  onTutorialEditSaved?: () => void;
   onTutorialDescriptionSaved?: () => void;
   onTutorialHoursSaved?: () => void;
   onTutorialLinked?: (date: string) => void;
@@ -67,6 +68,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   onAssignTag,
   onDeleteTag,
   tutorialStep,
+  onTutorialEditSaved,
   onTutorialDescriptionSaved,
   onTutorialHoursSaved,
   onTutorialLinked,
@@ -431,10 +433,11 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
         {/* Footer actions */}
         {tutorialStep === 'description' && (!editing || draftNotes.trim()) && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message={!editing ? 'Clique em Editar para adicionar uma descrição.' : 'Salve a edição da demanda.'} /></span></div>}
+        {tutorialStep === 'editDemand' && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message={editing ? 'Altere o status ou a descrição e salve a demanda.' : 'Clique em Editar para alterar a demanda existente.'} /></span></div>}
         {tutorialStep === 'hours' && !editing && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message="Clique em Editar para registrar as horas." /></span></div>}
         {tutorialStep === 'link' && <div className="postit__section"><span className="tutorial-note"><TutorialPointer message={editing ? 'Use Vincular a um dia para escolher outra linha.' : 'Clique em Editar para vincular esta demanda a outro dia.'} /></span></div>}
         <div className="postit__footer">
-          {!editing ? <Button variant="primary" size="small" className={tutorialStep === 'hours' || tutorialStep === 'link' || tutorialStep === 'description' ? 'tutorial-highlight' : ''} onClick={() => { setDraftStatus(tag.status); setStatusConfirmed(false); setConfirmUnchangedStatus(false); setEditing(true); }}>Editar</Button> : <>
+          {!editing ? <Button variant="primary" size="small" className={tutorialStep === 'hours' || tutorialStep === 'link' || tutorialStep === 'description' || tutorialStep === 'editDemand' ? 'tutorial-highlight' : ''} onClick={() => { setDraftStatus(tag.status); setStatusConfirmed(false); setConfirmUnchangedStatus(false); setEditing(true); }}>Editar</Button> : <>
           <Button variant="primary" size="small" className={`postit__save-button ${(tutorialStep === 'description' && !!draftNotes.trim()) || (tutorialStep === 'hours' && Object.keys(draftMinutes).length > 0) ? 'tutorial-highlight' : ''}`} onClick={() => {
             if (!isClient && !draftStatus) { setStatusAttempts((count) => count + 1); return; }
             if (!isClient && draftStatus === tag.status && !statusConfirmed && !confirmUnchangedStatus) { setConfirmUnchangedStatus(true); return; }
@@ -449,6 +452,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             setEditing(false); setEditingTitle(false); setDraftStatus(null); setConfirmUnchangedStatus(false);
             onClose();
             if (tutorialStep === 'description' && draftNotes.trim()) onTutorialDescriptionSaved?.();
+            if (tutorialStep === 'editDemand' && (draftNotes !== tag.notes || draftStatus !== tag.status)) onTutorialEditSaved?.();
             if (tutorialStep === 'hours' && Object.keys(draftMinutes).length > 0) onTutorialHoursSaved?.();
           }}>{confirmUnchangedStatus ? 'Salvar sem alterar status' : 'Salvar'}</Button>
           <Button variant="ghost" size="small" onClick={() => { setTitleDraft(tag.name); setDraftNotes(tag.notes); setDraftStatus(null); setStatusAttempts(0); setConfirmUnchangedStatus(false); setDraftClient(tag.clientId); setDraftNewClient(''); setDraftMinutes({}); setEditing(false); setEditingTitle(false); setLinkOpen(false); setConfirmDelete(false); }}>Cancelar edição</Button>

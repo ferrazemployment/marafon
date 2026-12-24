@@ -30,7 +30,8 @@ interface DayNoteModalProps {
   onOpenTag: (tagId: string, dateKey: string) => void;
   onClearLine: (dateKey: string) => void;
   onNavigateDay: (deltaDays: number) => void;
-  tutorialStep?: 'write' | 'save' | 'createDemand' | 'openDescription' | 'secondDemand' | 'openHours' | 'openLink' | 'dayoff' | null;
+  tutorialStep?: 'write' | 'save' | 'createDemand' | 'openDescription' | 'secondDemand' | 'openHours' | 'openLink' | 'dayoff' | 'dayoffSave' | null;
+  onTutorialDayoffSaved?: () => void;
   tutorialClient?: string | null;
   tutorialTag?: string | null;
   onFinishTutorial?: () => void;
@@ -52,6 +53,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
   onClearLine,
   onNavigateDay,
   tutorialStep,
+  onTutorialDayoffSaved,
   tutorialClient,
   tutorialTag,
   onFinishTutorial,
@@ -294,7 +296,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
 
           </div>
 
-          {tutorialStep === 'save' && <div className="tutorial-save-hint"><TutorialPointer message="Anotação salva automaticamente. Feche a linha para continuar." /></div>}
+          {(tutorialStep === 'save' || tutorialStep === 'dayoffSave') && <div className="tutorial-save-hint"><TutorialPointer message={tutorialStep === 'dayoffSave' ? 'A folga está registrada. Salve e feche a linha para continuar.' : 'Anotação salva automaticamente. Feche a linha para continuar.'} /></div>}
           <div className="sheet-modal__footer-right">
             <span className="sheet-modal__hint">
               {dayDemands.length} {dayDemands.length === 1 ? 'demanda' : 'demandas'} · {dayMinutes ? formatDurationCompact(dayMinutes * 60000) : '0h'} · salvo automaticamente
@@ -318,7 +320,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
                 </Button>
               )
             )}
-            <Button variant="primary" size="small" className={tutorialStep === 'save' ? 'tutorial-highlight' : ''} onClick={() => { onClose(); if (tutorialStep === 'save') onFinishTutorial?.(); }}>Salvar e fechar</Button>
+            <Button variant="primary" size="small" className={tutorialStep === 'save' || tutorialStep === 'dayoffSave' ? 'tutorial-highlight' : ''} onClick={() => { onClose(); if (tutorialStep === 'save') onFinishTutorial?.(); else if (tutorialStep === 'dayoffSave') onTutorialDayoffSaved?.(); }}>Salvar e fechar</Button>
           </div>
         </footer>
       </article>
