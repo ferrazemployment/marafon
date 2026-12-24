@@ -17,6 +17,7 @@ import { getTagMinutes } from './HoursStepper';
 import { DayOffTag } from './DayOffTag';
 import { DayOffScene } from './DayOffScene';
 import { useDayOffRace } from '../lib/dayOffRace';
+import { TutorialPointer } from './TutorialPointer';
 
 interface NotebookSheetProps {
   monthKey: string;
@@ -29,6 +30,8 @@ interface NotebookSheetProps {
   onOpenTag: (tagId: string, dateKey: string) => void;
   onOpenNoteModal: (dateKey: string) => void;
   onTurnPage: (dir: 'next' | 'prev') => void;
+  tutorialDate?: string | null;
+  tutorialDemand?: boolean;
 }
 
 /** Deterministic subtle per-line variation so blue Bic text feels organically handwritten */
@@ -59,6 +62,8 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
   onOpenTag,
   onOpenNoteModal,
   onTurnPage,
+  tutorialDate,
+  tutorialDemand,
 }) => {
   const lineRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -164,6 +169,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
               }}
               className={[
                 'note-line',
+                tutorialDate === dayInfo.dateKey ? 'note-line--tutorial' : '',
                 dayInfo.isWeekend ? 'note-line--weekend' : '',
                 isToday ? 'note-line--today' : '',
                 isPulsed ? 'note-line--pulsed' : '',
@@ -175,6 +181,9 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                 .join(' ')}
             >
               {/* Tiny pencil dot in left gutter indicating today */}
+              {tutorialDate === dayInfo.dateKey && <TutorialPointer message={tutorialDemand ? <>
+                Agora abra novamente a linha para criar sua primeira <span className="choice-tag tutorial-example-tag" style={{ '--choice-ink': '#5b3c9c', '--choice-bg': '#ece6fa' } as React.CSSProperties}>tag de tarefa</span>.
+              </> : 'Abra a linha de hoje para começar.'} />}
               {isToday && <span className="today-dot" aria-hidden="true" title="Hoje" />}
 
               {/* Date column: blank until written or tagged! Ghost preview on hover */}

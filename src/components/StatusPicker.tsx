@@ -8,15 +8,16 @@ interface StatusPickerProps {
   error?: boolean;
   attempts?: number;
   highlight?: boolean;
+  onConfirmSelection?: () => void;
 }
 
-export function StatusPicker({ value, onChange, error = false, attempts = 0, highlight = false }: StatusPickerProps) {
+export function StatusPicker({ value, onChange, error = false, attempts = 0, highlight = false, onConfirmSelection }: StatusPickerProps) {
   const id = useId();
   return <fieldset key={attempts} className={`status-picker ${error ? 'status-picker--error' : ''} ${highlight ? 'status-picker--highlight' : ''}`} aria-describedby={error ? `${id}-error` : undefined}>
     <legend>Status <span>· escolha uma opção</span></legend>
     <div className="status-picker__options">
       {(Object.keys(TAG_STATUS_LABELS) as TagStatus[]).map((status) => <label key={status} className="status-picker__option">
-        <input type="radio" name={id} value={status} checked={value === status} aria-invalid={error || undefined} onChange={() => onChange(status)} />
+        <input type="radio" name={id} value={status} checked={value === status} aria-invalid={error || undefined} onChange={() => onChange(status)} onClick={() => { if (value === status) onConfirmSelection?.(); }} />
         <span className="status-picker__mark" aria-hidden="true" />
         <span>{TAG_STATUS_LABELS[status]}</span>
       </label>)}

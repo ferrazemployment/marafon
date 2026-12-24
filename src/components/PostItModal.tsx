@@ -74,6 +74,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   const [draftStatus, setDraftStatus] = useState<TagStatus | null>(null);
   const [statusAttempts, setStatusAttempts] = useState(0);
   const [confirmUnchangedStatus, setConfirmUnchangedStatus] = useState(false);
+  const [statusConfirmed, setStatusConfirmed] = useState(false);
   const [draftNotes, setDraftNotes] = useState(tag.notes);
   const [draftClient, setDraftClient] = useState(tag.clientId);
   const [draftNewClient, setDraftNewClient] = useState('');
@@ -91,6 +92,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     setDraftStatus(null);
     setStatusAttempts(0);
     setConfirmUnchangedStatus(false);
+    setStatusConfirmed(false);
     setDraftNotes(tag.notes);
     setDraftClient(tag.clientId);
     setDraftNewClient('');
@@ -334,7 +336,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
         {!isClient && editing && (
           <div className="postit__controls">
-            <StatusPicker value={draftStatus} onChange={(value) => { setDraftStatus(value); setStatusAttempts(0); setConfirmUnchangedStatus(false); }} error={!draftStatus && statusAttempts > 0} attempts={statusAttempts} highlight={confirmUnchangedStatus} />
+            <StatusPicker value={draftStatus} onChange={(value) => { setDraftStatus(value); setStatusConfirmed(true); setStatusAttempts(0); setConfirmUnchangedStatus(false); }} onConfirmSelection={() => { setStatusConfirmed(true); setConfirmUnchangedStatus(false); }} error={!draftStatus && statusAttempts > 0} attempts={statusAttempts} highlight={confirmUnchangedStatus} />
           </div>
         )}
 
@@ -415,10 +417,10 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
         {/* Footer actions */}
         <div className="postit__footer">
-          {!editing ? <Button variant="primary" size="small" onClick={() => { setDraftStatus(tag.status); setConfirmUnchangedStatus(false); setEditing(true); }}>Editar</Button> : <>
+          {!editing ? <Button variant="primary" size="small" onClick={() => { setDraftStatus(tag.status); setStatusConfirmed(false); setConfirmUnchangedStatus(false); setEditing(true); }}>Editar</Button> : <>
           <Button variant="primary" size="small" className="postit__save-button" onClick={() => {
             if (!isClient && !draftStatus) { setStatusAttempts((count) => count + 1); return; }
-            if (!isClient && draftStatus === tag.status && !confirmUnchangedStatus) { setConfirmUnchangedStatus(true); return; }
+            if (!isClient && draftStatus === tag.status && !statusConfirmed && !confirmUnchangedStatus) { setConfirmUnchangedStatus(true); return; }
             const name = titleDraft.trim();
             if (!name) return;
             if (name !== tag.name) onRenameTag(tag.id, name);

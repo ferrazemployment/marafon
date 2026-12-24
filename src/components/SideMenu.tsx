@@ -44,6 +44,7 @@ interface SideMenuProps {
   onExportPdf: () => void;
   onImport: (file: File) => void;
   onResetAll: () => void;
+  onStartTutorial: () => void;
 }
 
 const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
@@ -69,6 +70,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   onExportPdf,
   onImport,
   onResetAll,
+  onStartTutorial,
 }) => {
   const [tab, setTab] = useState<SideTab>("tags");
   const [searchQuery, setSearchQuery] = useState("");
@@ -295,8 +297,8 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           <div className="welcome-card__head"><span>MARAFON · AJUDA</span><Button className="welcome-card__close" onClick={closeWelcome} aria-label="Fechar"><X size={18} /></Button></div>
           <h2 id="welcome-title">Conheça o caderno</h2>
           <p id="welcome-description">Bem-vindo ao Marafon! Aqui você pode organizar suas demandas, anotações e horas em um só caderno.</p>
-          <p>Estamos preparando um passeio guiado pelas funcionalidades. Por enquanto, você pode voltar a esta apresentação pelo menu Ajuda.</p>
-          <Button variant="primary" onClick={closeWelcome} autoFocus>Começar a usar</Button>
+          <p>Vamos começar pela anotação de um dia e pela criação de uma demanda. Você pode interromper o passeio e reiniciá-lo pelo menu Ajuda.</p>
+          <div className="welcome-card__actions"><Button variant="primary" onClick={() => { closeWelcome(); onStartTutorial(); }} autoFocus>Começar passeio</Button><Button variant="ghost" onClick={closeWelcome}>Agora não</Button></div>
         </section>
       </div>}
       {panel && <div className="menu-modal-backdrop" onMouseDown={() => setPanel(null)}>

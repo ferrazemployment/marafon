@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Building2, Plus, X } from 'lucide-react';
 import type { Tag, TagStatus } from '../types';
 import { StatusPicker } from './StatusPicker';
+import { TutorialPointer } from './TutorialPointer';
 import { getPaletteById } from '../lib/colors';
 import { formatDurationCompact, getSessionDurationMs } from '../lib/date';
 
@@ -16,6 +17,7 @@ interface DemandCreateModalProps {
   onCreateDemand: (name: string, clientId: string, status: TagStatus) => void;
   onSelectDemand: (id: string) => void;
   onClose: () => void;
+  tutorial?: boolean;
 }
 
 const ChoiceTag: React.FC<{ tag: Tag; client?: boolean }> = ({ tag, client }) => {
@@ -33,7 +35,7 @@ const ChoiceTag: React.FC<{ tag: Tag; client?: boolean }> = ({ tag, client }) =>
 };
 
 export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
-  clients, demands, colorId, initialName, onCreateClient, onCreateDemand, onSelectDemand, onClose,
+  clients, demands, colorId, initialName, onCreateClient, onCreateDemand, onSelectDemand, onClose, tutorial = false,
 }) => {
   const [step, setStep] = useState<'client' | 'newClient' | 'demand'>('client');
   const [selectedClient, setSelectedClient] = useState<{ id: string; name: string } | null>(null);
@@ -88,6 +90,7 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
               <div className="demand-create-modal__choices">
                 {clientMatches.map((client) => (
                   <Button type="button" key={client.id} onClick={() => selectClient(client.id, client.name)}>
+                    {tutorial && client.id === clientMatches[0]?.id && <TutorialPointer message="Escolha um cliente ou crie um novo." />}
                     <ChoiceTag tag={client} client />
                   </Button>
                 ))}
@@ -95,7 +98,7 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
               </div>
               <Button type="button" className="demand-create-modal__action"
                 onClick={() => { setClientName(clientQuery.trim()); setStep('newClient'); }}>
-                <Plus size={15} /> Criar cliente
+                {tutorial && clientMatches.length === 0 && <TutorialPointer message="Crie um cliente para continuar." />}<Plus size={15} /> Criar cliente
               </Button>
             </>
           )}
@@ -106,11 +109,12 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
               if (name) selectClient(onCreateClient(name), name);
             }}>
               <label>Nome do cliente
+                {tutorial && !clientName.trim() && <TutorialPointer message="Escreva o nome do cliente." />}
                 <input autoFocus required maxLength={28} value={clientName} onChange={(e) => setClientName(e.target.value)} />
               </label>
               <footer>
                 <Button type="button" className="demand-create-modal__action" onClick={() => setStep('client')}>Voltar</Button>
-                <Button type="submit" className="demand-create-modal__action" disabled={!clientName.trim()}>Criar e continuar</Button>
+                <Button type="submit" className="demand-create-modal__action" disabled={!clientName.trim()}>{tutorial && clientName.trim() && <TutorialPointer message="Crie o cliente para continuar." />}Criar e continuar</Button>
               </footer>
             </form>
           )}
@@ -129,6 +133,7 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                 else if (status) onCreateDemand(demandQuery.trim(), selectedClient.id, status);
                 else setStatusAttempts((count) => count + 1);
               }}>
+                {tutorial && !demandQuery.trim() && <span className="tutorial-note"><TutorialPointer message="Escreva o nome da demanda." /></span>}
                 <input autoFocus maxLength={32} value={demandQuery} onChange={(e) => setDemandQuery(e.target.value)}
                   placeholder="Buscar ou criar demanda…" aria-label="Buscar ou criar demanda" />
                 <div className="demand-create-modal__choices">
@@ -138,10 +143,10 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                   {demandMatches.length === 0 && <p>Nenhuma demanda encontrada.</p>}
                 </div>
                 {!exactDemand && demandQuery.trim() && (
-                  <><StatusPicker value={status} onChange={(value) => { setStatus(value); setStatusAttempts(0); }} error={!status && statusAttempts > 0} attempts={statusAttempts} />
+                  <>{tutorial && !status && <span className="tutorial-note"><TutorialPointer message="Escolha o status." /></span>}<StatusPicker value={status} onChange={(value) => { setStatus(value); setStatusAttempts(0); }} error={!status && statusAttempts > 0} attempts={statusAttempts} />
                   <Button type="submit" className="demand-create-modal__action"
                     style={{ color: palette.ink, borderColor: palette.pastelBorder, background: palette.pastel }}>
-                    <Plus size={15} /> Criar demanda · {demandQuery.trim()}
+                    {tutorial && status && <TutorialPointer message="Crie a demanda para concluir." />}<Plus size={15} /> Criar demanda · {demandQuery.trim()}
                   </Button></>
                 )}
               </form>

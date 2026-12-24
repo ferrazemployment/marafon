@@ -13,6 +13,7 @@ import { getTagMinutes } from './HoursStepper';
 import { DayOffTag } from './DayOffTag';
 import { DemandCreateModal } from './DemandCreateModal';
 import { hasDemandOnDay } from '../lib/dayEntries';
+import { TutorialPointer } from './TutorialPointer';
 
 interface DayNoteModalProps {
   dateKey: string;
@@ -29,6 +30,8 @@ interface DayNoteModalProps {
   onOpenTag: (tagId: string, dateKey: string) => void;
   onClearLine: (dateKey: string) => void;
   onNavigateDay: (deltaDays: number) => void;
+  tutorialStep?: 'write' | 'save' | 'createDemand' | null;
+  onFinishTutorial?: () => void;
 }
 
 export const DayNoteModal: React.FC<DayNoteModalProps> = ({
@@ -46,6 +49,8 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
   onOpenTag,
   onClearLine,
   onNavigateDay,
+  tutorialStep,
+  onFinishTutorial,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const blockRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
@@ -150,8 +155,9 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
           </div>
         </header>
 
+        {tutorialStep === 'createDemand' && !hasDayOff && <div className="tutorial-tool-hint"><TutorialPointer message="Comece criando uma demanda." /></div>}
         <div className="sheet-modal__tools">
-          <Button type="button" className="sheet-modal__tool"
+          <Button type="button" className={`sheet-modal__tool ${tutorialStep === 'createDemand' && !hasDayOff ? 'tutorial-highlight' : ''}`}
             disabled={hasDayOff}
             title={hasDayOff ? 'Remova a folga antes de adicionar uma demanda' : undefined}
             onClick={() => setCreateColor(pickRandomColorId(Object.values(tags).map((tag) => tag.colorId)))}>
@@ -164,6 +170,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
             <Coffee size={15} /> {hasDayOff ? 'Remover folga' : 'Adicionar folga'}
           </Button>
           {hasDemand && !hasDayOff && <span className="sheet-modal__rule-hint">Folga indisponível neste dia.</span>}
+          {tutorialStep === 'createDemand' && hasDayOff && <span className="tutorial-note" role="status">Este dia é de folga. Feche a linha e escolha outro dia.</span>}
         </div>
 
         {/* Daily descriptions grouped by demand */}
@@ -193,11 +200,12 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
             );
           })}
           <section className="daily-free-note">
+            {tutorialStep === 'write' && <div className="tutorial-note"><TutorialPointer message="Escreva aqui uma anotação para hoje." /></div>}
             <label htmlFor="daily-free-text">Anotação livre</label>
             <textarea
               id="daily-free-text"
               ref={textareaRef}
-              className="sheet-modal__textarea"
+              className={`sheet-modal__textarea ${tutorialStep === 'write' ? 'tutorial-highlight' : ''}`}
               value={text}
               spellCheck={false}
               placeholder="Outras anotações deste dia…"
@@ -280,6 +288,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
 
           </div>
 
+          {tutorialStep === 'save' && <div className="tutorial-save-hint"><TutorialPointer message="Anotação salva automaticamente. Feche a linha para continuar." /></div>}
           <div className="sheet-modal__footer-right">
             <span className="sheet-modal__hint">
               {dayDemands.length} {dayDemands.length === 1 ? 'demanda' : 'demandas'} · {dayMinutes ? formatDurationCompact(dayMinutes * 60000) : '0h'} · salvo automaticamente
@@ -303,12 +312,12 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
                 </Button>
               )
             )}
-            <Button variant="primary" size="small" onClick={onClose}>Salvar e fechar</Button>
+            <Button variant="primary" size="small" className={tutorialStep === 'save' ? 'tutorial-highlight' : ''} onClick={() => { onClose(); if (tutorialStep === 'save') onFinishTutorial?.(); }}>Salvar e fechar</Button>
           </div>
         </footer>
       </article>
       {createColor && (
-        <DemandCreateModal clients={clients} demands={demands} colorId={createColor} initialName=""
+        <DemandCreateModal clients={clients} demands={demands} colorId={createColor} initialName="" tutorial={tutorialStep === 'createDemand'}
           onCreateClient={onCreateClient} onClose={() => setCreateColor(null)}
           onSelectDemand={(id) => { onSelectDemand(id); setCreateColor(null); }}
           onCreateDemand={(name, clientId, status) => {
