@@ -1,3 +1,5 @@
+import { Button } from './Button';
+import { TutorialPointer } from './TutorialPointer';
 import {
   Building2,
   CalendarDays,
@@ -5,17 +7,14 @@ import {
   Download,
   FileDown,
   FileText,
-  Link2,
   NotebookTabs,
-  PanelRightClose,
-  PanelRightOpen,
   Search,
   Tag as TagIcon,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getPaletteById } from "../lib/colors";
 import { getDayEntryPreviewText } from "../lib/dayEntries";
 import {
@@ -25,7 +24,6 @@ import {
   formatTimeHHMM,
   getMonthKeyFromDateKey,
   getSessionDurationMs,
-  getTodayDateKey,
 } from "../lib/date";
 import { TAG_DRAG_TYPE } from "../lib/tagDrag";
 import type { DeskMood, NotebookState, Tag, TagStatus } from "../types";
@@ -41,14 +39,17 @@ interface SideMenuProps {
   onJumpToday: () => void;
   onOpenNote: (dateKey: string) => void;
   onOpenTag: (tagId: string) => void;
-  onDeleteTag: (tagId: string) => void;
-  onAssignTag: (dateKey: string, tagId: string) => void;
   onFilterTag: (tagId: string | null) => void;
   onChangeDeskMood: (mood: DeskMood) => void;
   onExportJson: () => void;
   onExportPdf: () => void;
   onImport: (file: File) => void;
   onResetAll: () => void;
+  onStartTutorial: () => void;
+  tutorialStep?: 'menu' | 'editOpen' | 'search' | 'filter' | 'json' | 'pdf' | 'import' | 'clean' | 'race' | 'raceWatching' | null;
+  tutorialTag?: string | null;
+  onTutorialNext?: () => void;
+  onTutorialSearch?: () => void;
 }
 
 const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
@@ -68,21 +69,49 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   onJumpToday,
   onOpenNote,
   onOpenTag,
-  onDeleteTag,
-  onAssignTag,
   onFilterTag,
   onChangeDeskMood,
   onExportJson,
   onExportPdf,
   onImport,
   onResetAll,
+  onStartTutorial,
+  tutorialStep,
+  tutorialTag,
+  onTutorialNext,
+  onTutorialSearch,
 }) => {
   const [tab, setTab] = useState<SideTab>("tags");
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [linkId, setLinkId] = useState<string | null>(null);
-  const [linkDate, setLinkDate] = useState("");
+  const [panel, setPanel] = useState<'meses' | 'tags' | 'notes' | 'arquivo' | null>(null);
+  useEffect(() => {
+    if (tutorialStep === 'editOpen' || tutorialStep === 'search') { setSearchQuery(''); setTab('tags'); setPanel('tags'); }
+    else if (tutorialStep === 'filter') { setTab('tags'); setPanel('tags'); }
+    else if (tutorialStep === 'json' || tutorialStep === 'pdf' || tutorialStep === 'import' || tutorialStep === 'clean') setPanel('arquivo');
+    else if (tutorialStep === 'race' || tutorialStep === 'raceWatching') setPanel(null);
+    else if (tutorialStep === 'menu') setPanel(null);
+  }, [tutorialStep]);
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try { return localStorage.getItem('marafon_welcome_seen_v1') !== '1'; }
+    catch { return false; }
+  });
+  const closeWelcome = () => {
+    setShowWelcome(false);
+    try { localStorage.setItem('marafon_welcome_seen_v1', '1'); } catch { /* Storage can be unavailable. */ }
+  };
+  useEffect(() => {
+    if (!showWelcome) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') closeWelcome(); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [showWelcome]);
+  useEffect(() => {
+    if (!panel) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setPanel(null); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [panel]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -190,7 +219,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
     return (
       <div
         key={tag.id}
-        draggable
+        draggable={!isClient}
         onDragStart={(e) => {
           e.dataTransfer.setData(TAG_DRAG_TYPE, tag.id);
           e.dataTransfer.effectAllowed = "copy";
@@ -203,11 +232,13 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           } as React.CSSProperties
         }
       >
-        <button
+        <Button
           type="button"
-          className="sidemenu__tag-main"
+          className={`sidemenu__tag-main ${tutorialStep === 'editOpen' && tag.id === tutorialTag ? 'tutorial-highlight' : ''}`}
+          disabled={tutorialStep === 'editOpen' && tag.id !== tutorialTag}
           onClick={() => {
             onOpenTag(tag.id);
+            setPanel(null);
             if (mobileOpen) onToggleMobile();
           }}
         >
@@ -250,10 +281,10 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               )}
             </span>
           </span>
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className={`sidemenu__tag-filter ${isFiltering ? "sidemenu__tag-filter--on" : ""}`}
+          className={`sidemenu__tag-filter ${isFiltering ? "sidemenu__tag-filter--on" : ""} ${tutorialStep === 'filter' && !isFiltering ? 'tutorial-highlight' : ''}`}
           onClick={() => onFilterTag(isFiltering ? null : tag.id)}
           title={
             isFiltering
@@ -263,95 +294,42 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           aria-label={isFiltering ? "Remover filtro" : "Destacar na folha"}
         >
           {isFiltering ? <X size={12} /> : <Search size={12} />}
-        </button>
-        <button
-          type="button"
-          className="sidemenu__tag-filter"
-          title="Vincular a um dia"
-          aria-label={`Vincular ${tag.name} a um dia`}
-          onClick={() => {
-            setLinkId(tag.id);
-            setLinkDate(getTodayDateKey());
-            setDeleteId(null);
-          }}
-        >
-          <Link2 size={12} />
-        </button>
-        <button
-          type="button"
-          className="sidemenu__tag-filter"
-          title={deleteId === tag.id ? "Confirmar exclusão" : "Excluir tag"}
-          aria-label={
-            deleteId === tag.id ? "Confirmar exclusão" : `Excluir ${tag.name}`
-          }
-          onClick={() => {
-            if (deleteId === tag.id) {
-              onDeleteTag(tag.id);
-              setDeleteId(null);
-            } else setDeleteId(tag.id);
-            setLinkId(null);
-          }}
-        >
-          {deleteId === tag.id ? "Confirmar" : <Trash2 size={12} />}
-        </button>
-        {linkId === tag.id && (
-          <form
-            className="sidemenu__link-date"
-            draggable={false}
-            onDragStart={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (linkDate) {
-                onAssignTag(linkDate, tag.id);
-                setLinkId(null);
-              }
-            }}
-          >
-            <input
-              type="date"
-              required
-              aria-label="Dia para vincular"
-              value={linkDate}
-              onChange={(e) => setLinkDate(e.target.value)}
-            />
-            <button type="submit">Vincular</button>
-            <button type="button" onClick={() => setLinkId(null)}>
-              Cancelar
-            </button>
-          </form>
-        )}
+        </Button>
       </div>
     );
   };
 
   return (
     <>
-      {/* Mobile-only toggle button when panel is collapsed */}
-      <button
-        type="button"
-        className="mobile-menu-toggle"
-        onClick={onToggleMobile}
-        aria-label={mobileOpen ? "Fechar menu lateral" : "Abrir menu lateral"}
-      >
-        {mobileOpen ? (
-          <PanelRightClose size={17} />
-        ) : (
-          <PanelRightOpen size={17} />
-        )}
-      </button>
-
-      {mobileOpen && (
-        <div
-          className="sidemenu-backdrop"
-          onClick={onToggleMobile}
-          aria-hidden="true"
-        />
-      )}
-
+      <nav className="topmenu" aria-label="Menu principal">
+        <div className="brand-mark topmenu__brand" aria-label="MARAFON"><span className="brand-mark__text">MARAFON</span><span className="brand-mark__bar" aria-hidden="true" /></div>
+        {([['meses', 'Caderno'], ['tags', 'Tags'], ['notes', 'Anotações'], ['arquivo', 'Arquivo']] as const).map(([id, label]) => (
+          <Button key={id} className="topmenu__item" aria-haspopup="dialog" onClick={() => { setPanel(id); if (id === 'tags' || id === 'notes') setTab(id); }}>{label}</Button>
+        ))}
+        <Button className="topmenu__item" aria-haspopup="dialog" onClick={() => setShowWelcome(true)}>Ajuda</Button>
+        <span className="topmenu__saved">Salvo {formatTimeHHMM(state.lastSavedAt)}</span>
+      </nav>
+      {tutorialStep === 'menu' && <div className="welcome-backdrop"><section className="welcome-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-menu-title">
+        <h2 id="tutorial-menu-title">O menu do caderno</h2>
+        <p>No topo, Caderno reúne os meses; Tags organiza clientes e demandas; Anotações encontra registros; e Arquivo reúne backups, relatório e aparência. Ajuda abre este passeio.</p>
+        <Button variant="primary" onClick={onTutorialNext}>Conhecer as tags</Button>
+      </section></div>}
+      {showWelcome && <div className="welcome-backdrop" onMouseDown={closeWelcome}>
+        <section className="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" onMouseDown={(event) => event.stopPropagation()}>
+          <div className="welcome-card__head"><span>MARAFON · AJUDA</span><Button className="welcome-card__close" onClick={closeWelcome} aria-label="Fechar"><X size={18} /></Button></div>
+          <h2 id="welcome-title">Conheça o caderno</h2>
+          <p id="welcome-description">Bem-vindo ao Marafon! Aqui você pode organizar suas demandas, anotações e horas em um só caderno.</p>
+          <p>Vamos começar pela anotação de um dia e pela criação de uma demanda. Você pode interromper o passeio e reiniciá-lo pelo menu Ajuda.</p>
+          <div className="welcome-card__actions"><Button variant="primary" onClick={() => { closeWelcome(); onStartTutorial(); }} autoFocus>Começar passeio</Button><Button variant="ghost" onClick={closeWelcome}>Agora não</Button></div>
+        </section>
+      </div>}
+      {panel && <div className="menu-modal-backdrop" onMouseDown={() => setPanel(null)}>
       <aside
-        className={`sidemenu sidemenu--${state.deskMood} ${mobileOpen ? "sidemenu--open" : ""}`}
-        aria-label="Painel lateral do caderno"
+        className={`sidemenu menu-modal menu-modal--${panel}`}
+        role="dialog" aria-modal="true" aria-label={panel === 'meses' ? 'Caderno' : panel === 'tags' ? 'Tags' : panel === 'notes' ? 'Anotações' : 'Arquivo'}
+        onMouseDown={(e) => e.stopPropagation()}
       >
+        <div className="menu-modal__title"><strong>{panel === 'meses' ? 'Caderno' : panel === 'tags' ? 'Tags' : panel === 'notes' ? 'Anotações' : 'Arquivo e aparência'}</strong><Button className="menu-modal__close" onClick={() => setPanel(null)} aria-label="Fechar"><X size={18}/></Button></div>
         {/* Top brand / today shortcut */}
         <div className="sidemenu__head">
           <div className="sidemenu__title-block">
@@ -360,16 +338,17 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               {`MARAFON · salvo ${formatTimeHHMM(state.lastSavedAt)}`}
             </span>
           </div>
-          <button
+          <Button
             type="button"
             className="sidemenu__today-btn"
             onClick={() => {
               onJumpToday();
+              setPanel(null);
               if (mobileOpen) onToggleMobile();
             }}
           >
             Hoje
-          </button>
+          </Button>
         </div>
 
         {/* Months quick jump */}
@@ -379,24 +358,25 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           </div>
           <div className="sidemenu__months">
             {monthsWithEntries.map((mk) => (
-              <button
+              <Button
                 key={mk}
                 type="button"
                 className={`sidemenu__month-chip ${mk === currentMonthKey ? "sidemenu__month-chip--active" : ""}`}
                 onClick={() => {
                   onJumpMonth(mk);
+                  setPanel(null);
                   if (mobileOpen) onToggleMobile();
                 }}
               >
                 {formatMonthShort(mk)}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* Tabs: Tags / Anotações */}
         <div className="sidemenu__tabs" role="tablist">
-          <button
+          <Button
             type="button"
             role="tab"
             aria-selected={tab === "tags"}
@@ -404,8 +384,8 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             onClick={() => setTab("tags")}
           >
             <TagIcon size={12} /> Tags ({totalTagsCount})
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             role="tab"
             aria-selected={tab === "notes"}
@@ -413,7 +393,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             onClick={() => setTab("notes")}
           >
             <FileText size={12} /> Anotações ({totalNotesCount})
-          </button>
+          </Button>
         </div>
 
         {/* Search box */}
@@ -421,37 +401,38 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           <Search size={13} className="sidemenu__search-icon" />
           <input
             type="text"
-            className="sidemenu__search-input"
+            className={`sidemenu__search-input ${tutorialStep === 'search' ? 'tutorial-highlight' : ''}`}
             placeholder={
               tab === "tags" ? "Filtrar demandas…" : "Buscar anotações…"
             }
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value.trim()) onTutorialSearch?.(); }}
           />
           {searchQuery && (
-            <button
+            <Button
               type="button"
               className="sidemenu__search-clear"
               onClick={() => setSearchQuery("")}
               aria-label="Limpar busca"
             >
               <X size={12} />
-            </button>
+            </Button>
           )}
         </div>
+        {(tutorialStep === 'editOpen' || tutorialStep === 'search' || tutorialStep === 'filter') && <div className="tutorial-note"><TutorialPointer message={tutorialStep === 'editOpen' ? 'Abra a demanda destacada para editá-la.' : tutorialStep === 'search' ? 'Digite parte do nome para buscar uma tag.' : 'Use a lupa de uma tag para destacar suas linhas no caderno.'} /></div>}
 
         {activeFilterTagId && state.tags[activeFilterTagId] && (
           <div className="sidemenu__active-filter">
             <span>
               Filtrando: <strong>{state.tags[activeFilterTagId].name}</strong>
             </span>
-            <button
+            <Button
               type="button"
               onClick={() => onFilterTag(null)}
               aria-label="Limpar filtro de tag"
             >
               <X size={12} />
-            </button>
+            </Button>
           </div>
         )}
 
@@ -500,12 +481,13 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               )}
 
               {allNotes.map((entry) => (
-                <button
+                <Button
                   key={entry.dateKey}
                   type="button"
                   className="sidemenu__note-card"
                   onClick={() => {
                     onOpenNote(entry.dateKey);
+                    setPanel(null);
                     if (mobileOpen) onToggleMobile();
                   }}
                 >
@@ -543,7 +525,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                       })}
                     </div>
                   )}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -551,9 +533,10 @@ export const SideMenu: React.FC<SideMenuProps> = ({
 
         {/* Footer: theme mood, backup local, clear */}
         <div className="sidemenu__footer">
+          {(tutorialStep === 'json' || tutorialStep === 'pdf' || tutorialStep === 'import') && <div className="tutorial-note"><TutorialPointer message={tutorialStep === 'json' ? 'JSON baixa um backup completo do caderno.' : tutorialStep === 'pdf' ? 'PDF gera um relatório das demandas e horas do mês aberto.' : 'Importar substitui o caderno atual pelo arquivo. Exporte um backup antes.'} /><Button className="tutorial-skip" onClick={onTutorialNext}>{tutorialStep === 'import' ? 'Continuar' : 'Pular etapa'}</Button></div>}
           <div className="sidemenu__moods">
             {MOOD_OPTIONS.map((opt) => (
-              <button
+              <Button
                 key={opt.id}
                 type="button"
                 className={`sidemenu__mood-btn ${state.deskMood === opt.id ? "sidemenu__mood-btn--active" : ""}`}
@@ -565,34 +548,34 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                   style={{ backgroundColor: opt.swatch }}
                 />
                 {opt.label}
-              </button>
+              </Button>
             ))}
           </div>
 
           <div className="sidemenu__backup">
-            <button
+            <Button
               type="button"
-              className="sidemenu__backup-btn"
-              onClick={onExportJson}
+              className={`sidemenu__backup-btn ${tutorialStep === 'json' ? 'tutorial-highlight' : ''}`}
+              onClick={() => { onExportJson(); if (tutorialStep === 'json') onTutorialNext?.(); }}
               title="Baixar backup completo em JSON"
             >
               <Download size={12} /> JSON
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="sidemenu__backup-btn sidemenu__backup-btn--pdf"
-              onClick={onExportPdf}
+              className={`sidemenu__backup-btn sidemenu__backup-btn--pdf ${tutorialStep === 'pdf' ? 'tutorial-highlight' : ''}`}
+              onClick={() => { onExportPdf(); if (tutorialStep === 'pdf') onTutorialNext?.(); }}
               title="Gerar relatório PDF com horas por demanda"
             >
               <FileDown size={12} /> PDF
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="sidemenu__backup-btn sidemenu__backup-btn--full"
+              className={`sidemenu__backup-btn sidemenu__backup-btn--full ${tutorialStep === 'import' ? 'tutorial-highlight' : ''}`}
               onClick={() => fileRef.current?.click()}
             >
               <Upload size={12} /> Importar backup JSON
-            </button>
+            </Button>
             <input
               ref={fileRef}
               type="file"
@@ -606,9 +589,10 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             />
           </div>
 
+          {tutorialStep === 'clean' && <div className="tutorial-note"><TutorialPointer message="Limpar caderno apaga todas as anotações, demandas e horas. Sem backup, a limpeza é irreversível." /><Button className="tutorial-skip" onClick={onTutorialNext}>Continuar sem limpar</Button></div>}
           <div className="sidemenu__reset-row">
             {confirmReset ? (
-              <button
+              <Button
                 type="button"
                 className="sidemenu__reset sidemenu__reset--confirm"
                 onClick={() => {
@@ -617,19 +601,20 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                 }}
               >
                 <Trash2 size={11} /> Confirmar limpeza
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
-                className="sidemenu__reset"
+                className={`sidemenu__reset ${tutorialStep === 'clean' ? 'tutorial-highlight' : ''}`}
                 onClick={() => setConfirmReset(true)}
               >
                 <Trash2 size={11} /> Limpar caderno
-              </button>
+              </Button>
             )}
           </div>
         </div>
       </aside>
+      </div>}
 
     </>
   );

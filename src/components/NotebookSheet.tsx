@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import type { DayEntry, Tag } from '../types';
@@ -13,10 +14,10 @@ import {
 } from '../lib/date';
 import { TAG_DRAG_TYPE } from '../lib/tagDrag';
 import { getTagMinutes } from './HoursStepper';
-import { getDayEntryPreviewText } from '../lib/dayEntries';
 import { DayOffTag } from './DayOffTag';
 import { DayOffScene } from './DayOffScene';
 import { useDayOffRace } from '../lib/dayOffRace';
+import { TutorialPointer } from './TutorialPointer';
 
 interface NotebookSheetProps {
   monthKey: string;
@@ -29,6 +30,14 @@ interface NotebookSheetProps {
   onOpenTag: (tagId: string, dateKey: string) => void;
   onOpenNoteModal: (dateKey: string) => void;
   onTurnPage: (dir: 'next' | 'prev') => void;
+  tutorialDate?: string | null;
+  tutorialDemand?: boolean;
+  tutorialDayoff?: boolean;
+  tutorialRaceDate?: string | null;
+  tutorialRaceWatching?: boolean;
+  onTutorialRaceStarted?: () => void;
+  onTutorialRaceFinished?: () => void;
+  onTutorialSkipRace?: () => void;
 }
 
 /** Deterministic subtle per-line variation so blue Bic text feels organically handwritten */
@@ -59,6 +68,14 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
   onOpenTag,
   onOpenNoteModal,
   onTurnPage,
+  tutorialDate,
+  tutorialDemand,
+  tutorialDayoff,
+  tutorialRaceDate,
+  tutorialRaceWatching,
+  onTutorialRaceStarted,
+  onTutorialRaceFinished,
+  onTutorialSkipRace,
 }) => {
   const lineRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -71,6 +88,15 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
     entries[dateKey]?.tagIds.some(id => tags[id] && getTagKind(tags[id]) === 'dayOff')
   ).map(day => day.dateKey);
   const { race, start } = useDayOffRace(raceDates);
+  const tutorialRaceSeen = useRef(false);
+  useEffect(() => {
+    if (!tutorialRaceWatching) { tutorialRaceSeen.current = false; return; }
+    if (race.phase === 'racing' || race.phase === 'podium') tutorialRaceSeen.current = true;
+    else if (tutorialRaceSeen.current && (race.phase === 'staging' || race.phase === 'ready')) {
+      tutorialRaceSeen.current = false;
+      onTutorialRaceFinished?.();
+    }
+  }, [tutorialRaceWatching, race.phase, onTutorialRaceFinished]);
   const prevMonthLabel = formatMonthPen(shiftMonthKey(monthKey, -1));
   const nextMonthLabel = formatMonthPen(shiftMonthKey(monthKey, 1));
 
@@ -103,35 +129,30 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
       {/* Top margin band: bold uppercase Tilibra-style MARAFON mark on the right,
           handwritten prev/next month links right above the first rule */}
       <div className="sheet__top">
-        <div className="sheet__brand-row">
-          <div className="brand-mark" aria-label="MARAFON">
-            <span className="brand-mark__text">MARAFON</span>
-            <span className="brand-mark__bar" aria-hidden="true" />
-          </div>
-        </div>
-
         <nav className="sheet__month-nav" aria-label="Navegar entre meses">
-          <button
+          <Button
             type="button"
             className="month-pen-link month-pen-link--left"
             onClick={() => onTurnPage('prev')}
             title={`Ir para ${prevMonthLabel}`}
           >
             {prevMonthLabel}
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
             className="month-pen-link month-pen-link--right"
             onClick={() => onTurnPage('next')}
             title={`Ir para ${nextMonthLabel}`}
           >
             {nextMonthLabel}
-          </button>
+          </Button>
         </nav>
       </div>
 
       {/* Ruled lines: strictly 1 line per calendar day */}
+      {tutorialDayoff && !tutorialDate && <div className="notebook-tutorial-hint"><span className="tutorial-note"><TutorialPointer message="Abra um dia sem demandas para marcar folga." /></span></div>}
+      {tutorialRaceDate && !raceDates.includes(tutorialRaceDate) && <div className="notebook-tutorial-hint"><div className="tutorial-note"><TutorialPointer message="A folga não está mais neste caderno. Você pode concluir o passeio sem a corrida." /><Button className="tutorial-skip" onClick={onTutorialSkipRace}>Continuar sem corrida</Button></div></div>}
       <div className="ruled-lines">
         {days.map((dayInfo) => {
           const entry = entries[dayInfo.dateKey];
@@ -149,8 +170,12 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
           const dimmedByHighlight = highlightTagId !== null && !matchesHighlightTag;
 
           return (
+            <React.Fragment key={dayInfo.dateKey}>
+            {tutorialDate === dayInfo.dateKey && <div className="notebook-tutorial-hint"><span className="tutorial-note"><TutorialPointer message={tutorialDayoff ? 'Abra este dia sem demandas para marcar folga.' : tutorialDemand ? <>
+              Agora abra novamente a linha para criar sua primeira <span className="choice-tag tutorial-example-tag" style={{ '--choice-ink': '#5b3c9c', '--choice-bg': '#ece6fa' } as React.CSSProperties}>tag de tarefa</span>.
+            </> : 'Abra a linha de hoje para começar.'} /></span></div>}
+            {tutorialRaceDate === dayInfo.dateKey && isDayOff && <div className="notebook-tutorial-hint"><div className="tutorial-note"><TutorialPointer message={tutorialRaceWatching ? 'Acompanhe a corrida até a comemoração!' : race.phase === 'ready' ? 'Clique no botão de largada e acompanhe a corrida da folga.' : 'Aguarde os corredores se prepararem para a largada.'} /><Button className="tutorial-skip" onClick={onTutorialSkipRace}>Pular corrida</Button></div></div>}
             <div
-              key={dayInfo.dateKey}
               onClick={() => onOpenNoteModal(dayInfo.dateKey)}
               onDragOver={(e) => {
                 if (!e.dataTransfer.types.includes(TAG_DRAG_TYPE)) return;
@@ -171,6 +196,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
               }}
               className={[
                 'note-line',
+                tutorialDate === dayInfo.dateKey ? 'note-line--tutorial' : '',
                 dayInfo.isWeekend ? 'note-line--weekend' : '',
                 isToday ? 'note-line--today' : '',
                 isPulsed ? 'note-line--pulsed' : '',
@@ -197,7 +223,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
 
               {/* Single-line writing zone in Blue Bic ballpoint pen */}
               <div className={isDayOff ? 'note-line__body note-line__body--off' : 'note-line__body'}>
-                <button
+                <Button
                   ref={(el) => { lineRefs.current[dayInfo.dateKey] = el; }}
                   type="button"
                   className="note-line__preview"
@@ -206,10 +232,10 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                     transform: `translateY(${jitter.shiftY.toFixed(2)}px) rotate(${jitter.rotate.toFixed(2)}deg)`,
                   }}
                 >
-                  {(entry ? getDayEntryPreviewText(entry, tags) : '').replace(/\s*\n+\s*/g, '  ·  ')}
-                </button>
+                  {text.replace(/\s*\n+\s*/g, '  ·  ')}
+                </Button>
 
-                {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} onStart={start} />}
+                {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} tutorial={tutorialRaceDate === dayInfo.dateKey && !tutorialRaceWatching} onStart={() => { start(); if (tutorialRaceDate === dayInfo.dateKey && !tutorialRaceWatching) onTutorialRaceStarted?.(); }} />}
 
                 {/* Right-side line controls: stacked tag deck + pinned actions (never pushed off) */}
                 <div className="note-line__right" onClick={(e) => e.stopPropagation()}>
@@ -227,8 +253,8 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                         const tag = tags[tagId];
                         if (!tag) return null;
                         if (getTagKind(tag) === 'dayOff') {
-                          return <button type="button" className="day-off-tag-button" key={tag.id}
-                            onClick={() => onOpenNoteModal(dayInfo.dateKey)}><DayOffTag /></button>;
+                          return <Button type="button" className="day-off-tag-button" key={tag.id}
+                            onClick={() => onOpenNoteModal(dayInfo.dateKey)}><DayOffTag /></Button>;
                         }
                         const palette = getPaletteById(tag.colorId);
                         const isClient = getTagKind(tag) === 'client';
@@ -297,7 +323,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                                 </span>
                               </span>
                             )}
-                            <button type="button" className="hand-tag__label">{tag.name}</button>
+                            <Button type="button" className="hand-tag__label">{tag.name}</Button>
                             {!isClient && <span className="hand-tag__elapsed">
                               {getTagMinutes(tag, dayInfo.dateKey) > 0
                                 ? formatDurationCompact(getTagMinutes(tag, dayInfo.dateKey) * 60000) : '0h'}
@@ -312,6 +338,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                 </div>
               </div>
             </div>
+            </React.Fragment>
           );
         })}
       </div>

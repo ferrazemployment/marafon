@@ -24,10 +24,12 @@ import { NotebookSheet } from './components/NotebookSheet';
 import { PostItModal } from './components/PostItModal';
 import { DayNoteModal } from './components/DayNoteModal';
 import { SideMenu } from './components/SideMenu';
+import { Button } from './components/Button';
 
 interface ActiveModal {
   tagId: string;
   originDateKey: string | null;
+  startEditing?: boolean;
 }
 
 
@@ -52,6 +54,10 @@ export const App: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pulsedDateKey, setPulsedDateKey] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [tutorialStep, setTutorialStep] = useState<'open' | 'write' | 'save' | 'openDemand' | 'createDemand' | 'description' | 'openDescription' | 'secondDemand' | 'hours' | 'openHours' | 'openLink' | 'link' | 'dayoffOpen' | 'dayoff' | 'dayoffSave' | 'menu' | 'editOpen' | 'editDemand' | 'search' | 'filter' | 'json' | 'pdf' | 'import' | 'clean' | 'race' | 'raceWatching' | 'finish' | null>(null);
+  const [tutorialDate, setTutorialDate] = useState<string | null>(null);
+  const [tutorialClient, setTutorialClient] = useState<string | null>(null);
+  const [tutorialTag, setTutorialTag] = useState<string | null>(null);
 
   const turnTimerRef = useRef<number | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
@@ -216,6 +222,10 @@ export const App: React.FC = () => {
 
   const handleAssignTag = useCallback(
     (dateKey: string, tagId: string) => {
+      if (state.tags[tagId] && getTagKind(state.tags[tagId]) === 'client') {
+        showToast('Vincule uma demanda do cliente à linha');
+        return;
+      }
       if (state.tags[tagId] && getTagKind(state.tags[tagId]) === 'demand' && hasDayOff(state, dateKey)) {
         showToast('Remova a folga antes de adicionar uma demanda');
         return;
@@ -223,6 +233,7 @@ export const App: React.FC = () => {
       updateState((prev) => {
         const tag = prev.tags[tagId];
         if (!tag) return prev;
+        if (getTagKind(tag) === 'client') return prev;
         if (getTagKind(tag) === 'demand' && hasDayOff(prev, dateKey)) return prev;
         const existing = prev.entries[dateKey] ?? {
           dateKey,
@@ -289,7 +300,8 @@ export const App: React.FC = () => {
       name: string,
       colorId: string,
       clientId?: string,
-      newClientName?: string
+      newClientName?: string,
+      status: TagStatus = 'todo'
     ) => {
       const cleanName = name.trim();
       if (!cleanName) return;
@@ -342,7 +354,7 @@ export const App: React.FC = () => {
           kind: 'demand',
           clientId: resolvedClientId,
           colorId,
-          status: 'todo',
+          status,
           notes: '',
           createdAt: nowIso,
           pendingDateKey: dateKey ? undefined : initialDate,
@@ -370,7 +382,8 @@ export const App: React.FC = () => {
           },
         };
       });
-      if (dateKey) setActiveModal({ tagId: newTagId, originDateKey: dateKey });
+      if (dateKey) setActiveModal({ tagId: newTagId, originDateKey: dateKey, startEditing: true });
+      return newTagId;
     },
     [state, updateState, showToast]
   );
@@ -656,8 +669,16 @@ export const App: React.FC = () => {
           activeFilterTagId={activeFilterTagId}
           onAssignTag={handleAssignTag}
           onOpenTag={(tagId, dateKey) => setActiveModal({ tagId, originDateKey: dateKey })}
-          onOpenNoteModal={handleOpenNoteModal}
+          onOpenNoteModal={(date) => { handleOpenNoteModal(date); if (tutorialStep === 'open' && date === tutorialDate) setTutorialStep('write'); else if (tutorialStep === 'openDemand') { setTutorialDate(date); setTutorialStep('createDemand'); } else if (tutorialStep === 'dayoffOpen') { setTutorialDate(date); setTutorialStep('dayoff'); } }}
           onTurnPage={handleTurnPage}
+          tutorialDate={tutorialStep === 'open' || tutorialStep === 'openDemand' || tutorialStep === 'dayoffOpen' ? tutorialDate : null}
+          tutorialDemand={tutorialStep === 'openDemand'}
+          tutorialDayoff={tutorialStep === 'dayoffOpen'}
+          tutorialRaceDate={(tutorialStep === 'race' || tutorialStep === 'raceWatching') ? tutorialDate : null}
+          tutorialRaceWatching={tutorialStep === 'raceWatching'}
+          onTutorialRaceStarted={() => setTutorialStep('raceWatching')}
+          onTutorialRaceFinished={() => setTutorialStep('finish')}
+          onTutorialSkipRace={() => setTutorialStep('finish')}
         />
       </main>
 
@@ -670,16 +691,33 @@ export const App: React.FC = () => {
         onJumpMonth={(mk) => setMonthKey(mk)}
         onJumpToday={handleJumpToday}
         onOpenNote={handleOpenNoteModal}
-        onOpenTag={(tagId) => setActiveModal({ tagId, originDateKey: null })}
-        onDeleteTag={handleDeleteTag}
-        onAssignTag={handleAssignTag}
-        onFilterTag={setActiveFilterTagId}
+        onOpenTag={(tagId) => { setActiveModal({ tagId, originDateKey: null }); if (tutorialStep === 'editOpen' && tagId === tutorialTag) setTutorialStep('editDemand'); }}
+        onFilterTag={(tagId) => { setActiveFilterTagId(tagId); if (tutorialStep === 'filter' && tagId) setTutorialStep('json'); }}
         onChangeDeskMood={handleChangeDeskMood}
         onExportJson={handleExport}
         onExportPdf={handleExportPdf}
         onImport={handleImport}
         onResetAll={handleResetAll}
+        onStartTutorial={() => { const today = getTodayDateKey(); setTutorialDate(today); setTutorialClient(null); setTutorialTag(null); setTutorialStep('open'); setActiveFilterTagId(null); handleJumpToDate(today); }}
+        tutorialStep={tutorialStep === 'menu' || tutorialStep === 'editOpen' || tutorialStep === 'search' || tutorialStep === 'filter' || tutorialStep === 'json' || tutorialStep === 'pdf' || tutorialStep === 'import' || tutorialStep === 'clean' || tutorialStep === 'race' || tutorialStep === 'raceWatching' ? tutorialStep : null}
+        tutorialTag={tutorialTag}
+        onTutorialNext={() => {
+          if (tutorialStep === 'clean') { setActiveFilterTagId(null); if (tutorialDate) handleJumpToDate(tutorialDate); setTutorialStep('race'); return; }
+          setTutorialStep((step) => step === 'menu' ? 'editOpen' : step === 'json' ? 'pdf' : step === 'pdf' ? 'import' : step === 'import' ? 'clean' : step);
+        }}
+        onTutorialSearch={() => setTutorialStep((step) => step === 'search' ? 'filter' : step)}
       />
+
+      {tutorialStep && tutorialStep !== 'finish' && <div className="tutorial-guide" role="status">
+        <button type="button" onClick={() => setTutorialStep(null)}>Sair do passeio</button>
+      </div>}
+
+      {tutorialStep === 'finish' && <div className="welcome-backdrop"><section className="welcome-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-finish-title">
+        <div className="brand-mark"><span className="brand-mark__text">MARAFON</span><span className="brand-mark__bar" aria-hidden="true" /></div>
+        <h2 id="tutorial-finish-title">Bem-vindo ao seu caderno!</h2>
+        <p>Agora você já conhece os primeiros passos para organizar suas anotações, demandas e horas.</p>
+        <Button variant="primary" onClick={() => setTutorialStep(null)} autoFocus>Começar a usar</Button>
+      </section></div>}
 
       {activeNoteDateKey && (
         <DayNoteModal
@@ -687,14 +725,39 @@ export const App: React.FC = () => {
           entry={state.entries[activeNoteDateKey]}
           tags={visibleState.tags}
           covered={Boolean(activeTag)}
-          onClose={() => setActiveNoteDateKey(null)}
-          onChangeText={handleChangeLineText}
+          onClose={() => {
+            setActiveNoteDateKey(null);
+            if (tutorialStep === 'write' || tutorialStep === 'save') {
+              if (state.entries[activeNoteDateKey]?.text.trim()) {
+                setTutorialStep('openDemand');
+                handleJumpToDate(activeNoteDateKey);
+              } else setTutorialStep('open');
+            } else if (tutorialStep === 'createDemand') setTutorialStep('openDemand');
+            else if (tutorialStep === 'dayoff') {
+              if (hasDemandOnDay(state, activeNoteDateKey) || hasDayOff(state, activeNoteDateKey)) {
+                let suggested: string | null = null;
+                for (let offset = 1; offset <= 3660; offset++) {
+                  const candidate = shiftDateKey(activeNoteDateKey, offset);
+                  if (!hasDemandOnDay(state, candidate) && !hasDayOff(state, candidate)) { suggested = candidate; break; }
+                }
+                setTutorialDate(suggested);
+                if (suggested) handleJumpToDate(suggested);
+              }
+              setTutorialStep('dayoffOpen');
+            }
+          }}
+          onChangeText={(date, text) => { handleChangeLineText(date, text); if (date === tutorialDate && tutorialStep === 'write' && text.trim()) setTutorialStep('save'); }}
+          tutorialStep={activeNoteDateKey === tutorialDate && (tutorialStep === 'write' || tutorialStep === 'save' || tutorialStep === 'createDemand' || tutorialStep === 'openDescription' || tutorialStep === 'secondDemand' || tutorialStep === 'openHours' || tutorialStep === 'openLink' || tutorialStep === 'dayoff' || tutorialStep === 'dayoffSave') ? tutorialStep : null}
+          tutorialClient={tutorialClient}
+          tutorialTag={tutorialTag}
+          onFinishTutorial={() => { setTutorialStep('openDemand'); showToast('Anotação concluída! Agora vamos criar uma demanda.'); }}
+          onTutorialDayoffSaved={() => setTutorialStep('menu')}
           onChangeDemandNote={handleChangeDemandNote}
           onCreateClient={handleCreateClient}
-          onCreateDemand={(name, colorId, clientId) => handleCreateAndAssignTag(activeNoteDateKey, name, colorId, clientId)}
+          onCreateDemand={(name, colorId, clientId, status) => { const id = handleCreateAndAssignTag(activeNoteDateKey, name, colorId, clientId, undefined, status); if (!id) return; if (tutorialStep === 'createDemand') { setTutorialClient(clientId); setTutorialTag(id); setTutorialStep('description'); } else if (tutorialStep === 'secondDemand') { setTutorialTag(id); setTutorialStep('hours'); } }}
           onSelectDemand={(id) => handleAssignTag(activeNoteDateKey, id)}
-          onToggleDayOff={() => handleToggleDayOff(activeNoteDateKey)}
-          onOpenTag={(tagId, dateKey) => setActiveModal({ tagId, originDateKey: dateKey })}
+          onToggleDayOff={() => { if (tutorialStep === 'dayoff' && !hasDayOff(state, activeNoteDateKey) && !hasDemandOnDay(state, activeNoteDateKey)) setTutorialStep('dayoffSave'); else if (tutorialStep === 'dayoffSave' && hasDayOff(state, activeNoteDateKey)) setTutorialStep('dayoff'); handleToggleDayOff(activeNoteDateKey); }}
+          onOpenTag={(tagId, dateKey) => { setActiveModal({ tagId, originDateKey: dateKey }); if (tagId === tutorialTag) { if (tutorialStep === 'openLink') setTutorialStep('link'); else if (tutorialStep === 'openHours') setTutorialStep('hours'); else if (tutorialStep === 'openDescription') setTutorialStep('description'); } }}
           onClearLine={(dateKey) => {
             handleClearLine(dateKey);
             setActiveNoteDateKey(null);
@@ -706,13 +769,30 @@ export const App: React.FC = () => {
       {activeTag && (
         <PostItModal
           tag={activeTag}
+          startEditing={activeModal?.startEditing ?? false}
+          tutorialStep={tutorialStep === 'secondDemand' ? 'secondDemand' : activeTag.id === tutorialTag && (tutorialStep === 'description' || tutorialStep === 'hours' || tutorialStep === 'link' || tutorialStep === 'editDemand') ? tutorialStep : null}
+          onTutorialEditSaved={() => { setActiveFilterTagId(null); setTutorialStep('search'); }}
+          onTutorialDescriptionSaved={() => setTutorialStep('secondDemand')}
+          onTutorialHoursSaved={() => setTutorialStep('openLink')}
+          onTutorialLinked={(date) => {
+            let suggested: string | null = null;
+            for (let offset = 1; offset <= 3660; offset++) {
+              const candidate = shiftDateKey(date, offset);
+              if (!hasDemandOnDay(state, candidate) && !hasDayOff(state, candidate)) { suggested = candidate; break; }
+            }
+            setTutorialDate(suggested);
+            setTutorialStep('dayoffOpen'); setActiveModal(null); setActiveNoteDateKey(null);
+            if (suggested) handleJumpToDate(suggested);
+          }}
+          entries={state.entries}
+          tags={visibleState.tags}
           allClients={allClients}
           clientDemands={activeClientDemands}
           linkedDates={Object.values(state.entries)
             .filter((entry) => entry.tagIds.includes(activeTag.id))
             .map((entry) => entry.dateKey)}
           originDateKey={activeModal?.originDateKey ?? null}
-          onClose={() => setActiveModal(null)}
+          onClose={() => { setActiveModal(null); if (tutorialStep === 'description') setTutorialStep('openDescription'); else if (tutorialStep === 'hours') setTutorialStep('openHours'); else if (tutorialStep === 'link') setTutorialStep('openLink'); else if (tutorialStep === 'editDemand') setTutorialStep('editOpen'); }}
           onSetStatus={handleSetStatus}
           onUpdateNotes={handleUpdateNotes}
           onRenameTag={handleRenameTag}
@@ -721,6 +801,8 @@ export const App: React.FC = () => {
           onOpenTag={(tagId) => setActiveModal({ tagId, originDateKey: null })}
           onSetMinutes={handleSetMinutes}
           onDetachFromLine={handleDetachFromLine}
+          onAssignTag={handleAssignTag}
+          onDeleteTag={(id) => { handleDeleteTag(id); setActiveModal(null); }}
           onJumpToDate={handleJumpToDate}
         />
       )}

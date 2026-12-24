@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Paperclip,
@@ -104,7 +105,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
 
   return (
     <div ref={panelRef} className="paperclip-wrap">
-      <button
+      <Button
         type="button"
         className={`paperclip-btn ${open ? 'paperclip-btn--active' : ''}`}
         onClick={() => setOpen((v) => !v)}
@@ -112,7 +113,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
         title="Folhas, demandas e backup"
       >
         <Paperclip size={18} strokeWidth={1.8} />
-      </button>
+      </Button>
 
       {open && (
         <div className="drawer" role="dialog" aria-label="Menu do caderno">
@@ -121,14 +122,14 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
               <div className="drawer__brand">marafon</div>
               <div className="drawer__subtitle">{formatMonthFull(currentMonthKey)}</div>
             </div>
-            <button
+            <Button
               type="button"
               className="drawer__close"
               onClick={() => setOpen(false)}
               aria-label="Fechar"
             >
               <X size={15} />
-            </button>
+            </Button>
           </div>
 
           {/* Months quick jump */}
@@ -137,7 +138,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
               <span className="drawer__label">
                 <CalendarDays size={12} /> Folhas (meses)
               </span>
-              <button
+              <Button
                 type="button"
                 className="drawer__text-action"
                 onClick={() => {
@@ -146,11 +147,11 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
                 }}
               >
                 Ir para hoje
-              </button>
+              </Button>
             </div>
             <div className="drawer__months">
               {monthsWithEntries.map((mk) => (
-                <button
+                <Button
                   key={mk}
                   type="button"
                   className={`drawer__month-chip ${mk === currentMonthKey ? 'drawer__month-chip--active' : ''}`}
@@ -160,7 +161,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
                   }}
                 >
                   {formatMonthShort(mk)}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -184,7 +185,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
                 );
                 const days = tagUsageCounts.get(tag.id) ?? 0;
                 return (
-                  <button
+                  <Button
                     key={tag.id}
                     type="button"
                     className="drawer__tag-row"
@@ -204,7 +205,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
                       <Clock size={10} /> {formatDurationCompact(totalMs)}
                       {days > 0 ? ` · ${days}d` : ''}
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -215,7 +216,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
             <span className="drawer__label">Mesa</span>
             <div className="drawer__moods">
               {MOOD_OPTIONS.map((opt) => (
-                <button
+                <Button
                   key={opt.id}
                   type="button"
                   className={`drawer__mood-btn ${state.deskMood === opt.id ? 'drawer__mood-btn--active' : ''}`}
@@ -226,7 +227,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
                     style={{ backgroundColor: opt.swatch }}
                   />
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -240,16 +241,16 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
               </span>
             </div>
             <div className="drawer__backup-actions">
-              <button type="button" className="drawer__action-btn" onClick={onExport}>
+              <Button type="button" className="drawer__action-btn" onClick={onExport}>
                 <Download size={13} /> Exportar
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 className="drawer__action-btn"
                 onClick={() => fileRef.current?.click()}
               >
                 <Upload size={13} /> Importar
-              </button>
+              </Button>
               <input
                 ref={fileRef}
                 type="file"
@@ -270,7 +271,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
           {/* Danger zone */}
           <div className="drawer__footer">
             {confirmReset ? (
-              <button
+              <Button
                 type="button"
                 className="drawer__reset drawer__reset--confirm"
                 onClick={() => {
@@ -280,15 +281,15 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
                 }}
               >
                 <Trash2 size={12} /> Confirmar limpeza do caderno
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
                 className="drawer__reset"
                 onClick={() => setConfirmReset(true)}
               >
                 <Trash2 size={12} /> Limpar caderno
-              </button>
+              </Button>
             )}
           </div>
         </div>
