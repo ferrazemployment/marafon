@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import type { DayEntry, Tag } from '../types';
@@ -111,23 +112,23 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
         </div>
 
         <nav className="sheet__month-nav" aria-label="Navegar entre meses">
-          <button
+          <Button
             type="button"
             className="month-pen-link month-pen-link--left"
             onClick={() => onTurnPage('prev')}
             title={`Ir para ${prevMonthLabel}`}
           >
             {prevMonthLabel}
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
             className="month-pen-link month-pen-link--right"
             onClick={() => onTurnPage('next')}
             title={`Ir para ${nextMonthLabel}`}
           >
             {nextMonthLabel}
-          </button>
+          </Button>
         </nav>
       </div>
 
@@ -197,7 +198,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
 
               {/* Single-line writing zone in Blue Bic ballpoint pen */}
               <div className={isDayOff ? 'note-line__body note-line__body--off' : 'note-line__body'}>
-                <button
+                <Button
                   ref={(el) => { lineRefs.current[dayInfo.dateKey] = el; }}
                   type="button"
                   className="note-line__preview"
@@ -207,7 +208,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                   }}
                 >
                   {(entry ? getDayEntryPreviewText(entry, tags) : '').replace(/\s*\n+\s*/g, '  ·  ')}
-                </button>
+                </Button>
 
                 {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} onStart={start} />}
 
@@ -227,8 +228,8 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                         const tag = tags[tagId];
                         if (!tag) return null;
                         if (getTagKind(tag) === 'dayOff') {
-                          return <button type="button" className="day-off-tag-button" key={tag.id}
-                            onClick={() => onOpenNoteModal(dayInfo.dateKey)}><DayOffTag /></button>;
+                          return <Button type="button" className="day-off-tag-button" key={tag.id}
+                            onClick={() => onOpenNoteModal(dayInfo.dateKey)}><DayOffTag /></Button>;
                         }
                         const palette = getPaletteById(tag.colorId);
                         const isClient = getTagKind(tag) === 'client';
@@ -297,7 +298,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                                 </span>
                               </span>
                             )}
-                            <button type="button" className="hand-tag__label">{tag.name}</button>
+                            <Button type="button" className="hand-tag__label">{tag.name}</Button>
                             {!isClient && <span className="hand-tag__elapsed">
                               {getTagMinutes(tag, dayInfo.dateKey) > 0
                                 ? formatDurationCompact(getTagMinutes(tag, dayInfo.dateKey) * 60000) : '0h'}

@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Building2, Plus, X } from 'lucide-react';
@@ -74,7 +75,7 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
               {step === 'client' ? 'Escolher cliente' : step === 'newClient' ? 'Novo cliente' : 'Escolher demanda'}
             </h2>
           </div>
-          <button type="button" className="demand-create-modal__close" onClick={onClose} aria-label="Fechar"><X size={18} /></button>
+          <Button type="button" className="demand-create-modal__close" onClick={onClose} aria-label="Fechar"><X size={18} /></Button>
         </header>
         <div className="demand-create-modal__paper">
           {step === 'client' && (
@@ -83,16 +84,16 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                 placeholder="Buscar cliente…" aria-label="Buscar cliente" />
               <div className="demand-create-modal__choices">
                 {clientMatches.map((client) => (
-                  <button type="button" key={client.id} onClick={() => selectClient(client.id, client.name)}>
+                  <Button type="button" key={client.id} onClick={() => selectClient(client.id, client.name)}>
                     <ChoiceTag tag={client} client />
-                  </button>
+                  </Button>
                 ))}
                 {clientMatches.length === 0 && <p>Nenhum cliente encontrado.</p>}
               </div>
-              <button type="button" className="demand-create-modal__action"
+              <Button type="button" className="demand-create-modal__action"
                 onClick={() => { setClientName(clientQuery.trim()); setStep('newClient'); }}>
                 <Plus size={15} /> Criar cliente
-              </button>
+              </Button>
             </>
           )}
           {step === 'newClient' && (
@@ -105,8 +106,8 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                 <input autoFocus required maxLength={28} value={clientName} onChange={(e) => setClientName(e.target.value)} />
               </label>
               <footer>
-                <button type="button" className="demand-create-modal__action" onClick={() => setStep('client')}>Voltar</button>
-                <button type="submit" className="demand-create-modal__action" disabled={!clientName.trim()}>Criar e continuar</button>
+                <Button type="button" className="demand-create-modal__action" onClick={() => setStep('client')}>Voltar</Button>
+                <Button type="submit" className="demand-create-modal__action" disabled={!clientName.trim()}>Criar e continuar</Button>
               </footer>
             </form>
           )}
@@ -116,7 +117,7 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                 {clients.find((client) => client.id === selectedClient.id)
                   ? <ChoiceTag tag={clients.find((client) => client.id === selectedClient.id)!} client />
                   : <span>Cliente · {selectedClient.name}</span>}
-                <button type="button" className="demand-create-modal__action" onClick={() => setStep('client')}>Trocar</button>
+                <Button type="button" className="demand-create-modal__action" onClick={() => setStep('client')}>Trocar</Button>
               </div>
               <form onSubmit={(e) => {
                 e.preventDefault();
@@ -128,15 +129,15 @@ export const DemandCreateModal: React.FC<DemandCreateModalProps> = ({
                   placeholder="Buscar ou criar demanda…" aria-label="Buscar ou criar demanda" />
                 <div className="demand-create-modal__choices">
                   {demandMatches.map((tag) => (
-                    <button type="button" key={tag.id} onClick={() => onSelectDemand(tag.id)}><ChoiceTag tag={tag} /></button>
+                    <Button type="button" key={tag.id} onClick={() => onSelectDemand(tag.id)}><ChoiceTag tag={tag} /></Button>
                   ))}
                   {demandMatches.length === 0 && <p>Nenhuma demanda encontrada.</p>}
                 </div>
                 {!exactDemand && demandQuery.trim() && (
-                  <button type="submit" className="demand-create-modal__action"
+                  <Button type="submit" className="demand-create-modal__action"
                     style={{ color: palette.ink, borderColor: palette.pastelBorder, background: palette.pastel }}>
                     <Plus size={15} /> Criar demanda · {demandQuery.trim()}
-                  </button>
+                  </Button>
                 )}
               </form>
             </>

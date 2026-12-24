@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useEffect, useRef, useState } from 'react';
 import { Building2, ChevronLeft, ChevronRight, Plus, Coffee, Trash2, X } from 'lucide-react';
 import type { DayEntry, Tag } from '../types';
@@ -112,7 +113,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
         {/* Modal top bar: date + brand stamp + close */}
         <header className="sheet-modal__head">
           <div className="sheet-modal__date-nav">
-            <button
+            <Button
               type="button"
               className="sheet-modal__nav-btn"
               onClick={() => onNavigateDay(-1)}
@@ -120,9 +121,9 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
               title="Dia anterior"
             >
               <ChevronLeft size={16} />
-            </button>
+            </Button>
             <h2 className="sheet-modal__date">{formatDateFull(dateKey)}</h2>
-            <button
+            <Button
               type="button"
               className="sheet-modal__nav-btn"
               onClick={() => onNavigateDay(1)}
@@ -130,14 +131,14 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
               title="Próximo dia"
             >
               <ChevronRight size={16} />
-            </button>
+            </Button>
           </div>
 
           <div className="sheet-modal__head-right">
             <span className="sheet-modal__brand" aria-hidden="true">
               MARAFON
             </span>
-            <button
+            <Button
               type="button"
               className="sheet-modal__close"
               onClick={onClose}
@@ -145,23 +146,23 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
               title="Fechar (Esc)"
             >
               <X size={18} />
-            </button>
+            </Button>
           </div>
         </header>
 
         <div className="sheet-modal__tools">
-          <button type="button" className="sheet-modal__tool"
+          <Button type="button" className="sheet-modal__tool"
             disabled={hasDayOff}
             title={hasDayOff ? 'Remova a folga antes de adicionar uma demanda' : undefined}
             onClick={() => setCreateColor(pickRandomColorId(Object.values(tags).map((tag) => tag.colorId)))}>
             <Plus size={15} /> Nova demanda
-          </button>
-          <button type="button" className="sheet-modal__tool sheet-modal__tool--day-off"
+          </Button>
+          <Button type="button" className="sheet-modal__tool sheet-modal__tool--day-off"
             disabled={hasDemand && !hasDayOff}
             title={hasDemand && !hasDayOff ? 'Este dia já possui demandas' : undefined}
             aria-pressed={hasDayOff} onClick={onToggleDayOff}>
             <Coffee size={15} /> {hasDayOff ? 'Remover folga' : 'Adicionar folga'}
-          </button>
+          </Button>
           {hasDemand && !hasDayOff && <span className="sheet-modal__rule-hint">Folga indisponível neste dia.</span>}
         </div>
 
@@ -175,14 +176,14 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
             return (
               <section className="daily-demand-block" key={tag.id}
                 style={{ '--block-ink': palette.ink, '--block-bg': palette.inkSoft } as React.CSSProperties}>
-                <button type="button" className="daily-demand-block__tag" onClick={() => onOpenTag(tag.id, dateKey)}>
+                <Button type="button" className="daily-demand-block__tag" onClick={() => onOpenTag(tag.id, dateKey)}>
                   {client && clientPalette && <span className="daily-demand-block__client"
                     style={{ color: clientPalette.ink, background: clientPalette.pastel }}>
                     <Building2 size={11} /> {client.name}
                   </span>}
                   <span className={tag.status === 'completed' ? 'daily-demand-block__done' : ''}>{tag.name}</span>
                   <small>{minutes ? formatDurationCompact(minutes * 60000) : '0h'}</small>
-                </button>
+                </Button>
                 <textarea ref={(el) => { blockRefs.current[tag.id] = el; }}
                   className="daily-demand-block__text" aria-label={`Descrição de ${tag.name} neste dia`}
                   value={entry?.demandNotes?.[tag.id] ?? ''} spellCheck={false}
@@ -267,7 +268,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
                       {nestedClient.name}
                     </span>
                   )}
-                  <button type="button" className="hand-tag__label">{tag.name}</button>
+                  <Button type="button" className="hand-tag__label">{tag.name}</Button>
                 {!isClient && <span className="hand-tag__elapsed">
                   {getTagMinutes(tag, dateKey) > 0
                     ? formatDurationCompact(getTagMinutes(tag, dateKey) * 60000) : '0h'}
@@ -285,21 +286,21 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
             </span>
             {hasContent && (
               confirmClear ? (
-                <button
+                <Button
                   type="button"
                   className="sheet-modal__clear sheet-modal__clear--confirm"
                   onClick={() => onClearLine(dateKey)}
                 >
                   <Trash2 size={12} /> Confirmar
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
                   className="sheet-modal__clear"
                   onClick={() => setConfirmClear(true)}
                 >
                   <Trash2 size={12} /> Limpar linha
-                </button>
+                </Button>
               )
             )}
           </div>

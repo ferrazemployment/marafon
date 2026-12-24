@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, X } from 'lucide-react';
 import type { Tag } from '../types';
@@ -130,21 +131,21 @@ export const TagPicker: React.FC<TagPickerProps> = ({
           onChange={(e) => setQuery(e.target.value)}
           maxLength={32}
         />
-        <button
+        <Button
           type="button"
           className="tag-picker__close"
           onClick={onClose}
           aria-label="Fechar"
         >
           <X size={13} />
-        </button>
+        </Button>
       </form>
 
       <div className="tag-picker__list">
-        <button type="button" className="tag-picker__item tag-picker__item--create"
+        <Button type="button" className="tag-picker__item tag-picker__item--create"
           onClick={() => setCreating(true)}>
           <span className="tag-picker__badge"><Plus size={11} /> Nova demanda</span>
-        </button>
+        </Button>
 
         {filteredDemands.map((tag) => {
           const palette = getPaletteById(tag.colorId);
@@ -153,7 +154,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({
           const clientPalette = nestedClient ? getPaletteById(nestedClient.colorId) : null;
 
           return (
-            <button
+            <Button
               key={tag.id}
               type="button"
               disabled={already}
@@ -188,7 +189,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({
                   <Check size={11} /> aqui
                 </span>
               )}
-            </button>
+            </Button>
           );
         })}
 

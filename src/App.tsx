@@ -671,8 +671,6 @@ export const App: React.FC = () => {
         onJumpToday={handleJumpToday}
         onOpenNote={handleOpenNoteModal}
         onOpenTag={(tagId) => setActiveModal({ tagId, originDateKey: null })}
-        onDeleteTag={handleDeleteTag}
-        onAssignTag={handleAssignTag}
         onFilterTag={setActiveFilterTagId}
         onChangeDeskMood={handleChangeDeskMood}
         onExportJson={handleExport}
@@ -721,6 +719,8 @@ export const App: React.FC = () => {
           onOpenTag={(tagId) => setActiveModal({ tagId, originDateKey: null })}
           onSetMinutes={handleSetMinutes}
           onDetachFromLine={handleDetachFromLine}
+          onAssignTag={handleAssignTag}
+          onDeleteTag={(id) => { handleDeleteTag(id); setActiveModal(null); }}
           onJumpToDate={handleJumpToDate}
         />
       )}

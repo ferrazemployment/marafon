@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { Tag } from '../types';
@@ -32,8 +33,8 @@ export const HoursStepper: React.FC<HoursStepperProps> = ({ minutes, onChange, e
 
   return (
     <span className="hours-stepper" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-      <button type="button" aria-label="Diminuir 30 minutos" disabled={minutes <= 0}
-        onClick={() => onChange(Math.max(0, minutes - 30))}><Minus size={12} /></button>
+      <Button type="button" aria-label="Diminuir 30 minutos" disabled={minutes <= 0}
+        onClick={() => onChange(Math.max(0, minutes - 30))}><Minus size={12} /></Button>
       {editable ? (
         <input type="number" min="0" step="0.5" aria-label="Horas" title="Horas em incrementos de 0,5"
           value={draft ?? String(minutes / 60)}
@@ -42,8 +43,8 @@ export const HoursStepper: React.FC<HoursStepperProps> = ({ minutes, onChange, e
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
         />
       ) : <span>{label}</span>}
-      <button type="button" aria-label="Adicionar 30 minutos"
-        onClick={() => onChange(minutes + 30)}><Plus size={12} /></button>
+      <Button type="button" aria-label="Adicionar 30 minutos"
+        onClick={() => onChange(minutes + 30)}><Plus size={12} /></Button>
     </span>
   );
 };

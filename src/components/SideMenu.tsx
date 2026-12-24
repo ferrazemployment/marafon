@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import {
   Building2,
   CalendarDays,
@@ -5,7 +6,6 @@ import {
   Download,
   FileDown,
   FileText,
-  Link2,
   NotebookTabs,
   PanelRightClose,
   PanelRightOpen,
@@ -25,7 +25,6 @@ import {
   formatTimeHHMM,
   getMonthKeyFromDateKey,
   getSessionDurationMs,
-  getTodayDateKey,
 } from "../lib/date";
 import { TAG_DRAG_TYPE } from "../lib/tagDrag";
 import type { DeskMood, NotebookState, Tag, TagStatus } from "../types";
@@ -41,8 +40,6 @@ interface SideMenuProps {
   onJumpToday: () => void;
   onOpenNote: (dateKey: string) => void;
   onOpenTag: (tagId: string) => void;
-  onDeleteTag: (tagId: string) => void;
-  onAssignTag: (dateKey: string, tagId: string) => void;
   onFilterTag: (tagId: string | null) => void;
   onChangeDeskMood: (mood: DeskMood) => void;
   onExportJson: () => void;
@@ -68,8 +65,6 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   onJumpToday,
   onOpenNote,
   onOpenTag,
-  onDeleteTag,
-  onAssignTag,
   onFilterTag,
   onChangeDeskMood,
   onExportJson,
@@ -80,9 +75,6 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   const [tab, setTab] = useState<SideTab>("tags");
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [linkId, setLinkId] = useState<string | null>(null);
-  const [linkDate, setLinkDate] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -203,7 +195,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           } as React.CSSProperties
         }
       >
-        <button
+        <Button
           type="button"
           className="sidemenu__tag-main"
           onClick={() => {
@@ -250,8 +242,8 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               )}
             </span>
           </span>
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           className={`sidemenu__tag-filter ${isFiltering ? "sidemenu__tag-filter--on" : ""}`}
           onClick={() => onFilterTag(isFiltering ? null : tag.id)}
@@ -263,63 +255,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           aria-label={isFiltering ? "Remover filtro" : "Destacar na folha"}
         >
           {isFiltering ? <X size={12} /> : <Search size={12} />}
-        </button>
-        <button
-          type="button"
-          className="sidemenu__tag-filter"
-          title="Vincular a um dia"
-          aria-label={`Vincular ${tag.name} a um dia`}
-          onClick={() => {
-            setLinkId(tag.id);
-            setLinkDate(getTodayDateKey());
-            setDeleteId(null);
-          }}
-        >
-          <Link2 size={12} />
-        </button>
-        <button
-          type="button"
-          className="sidemenu__tag-filter"
-          title={deleteId === tag.id ? "Confirmar exclusão" : "Excluir tag"}
-          aria-label={
-            deleteId === tag.id ? "Confirmar exclusão" : `Excluir ${tag.name}`
-          }
-          onClick={() => {
-            if (deleteId === tag.id) {
-              onDeleteTag(tag.id);
-              setDeleteId(null);
-            } else setDeleteId(tag.id);
-            setLinkId(null);
-          }}
-        >
-          {deleteId === tag.id ? "Confirmar" : <Trash2 size={12} />}
-        </button>
-        {linkId === tag.id && (
-          <form
-            className="sidemenu__link-date"
-            draggable={false}
-            onDragStart={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (linkDate) {
-                onAssignTag(linkDate, tag.id);
-                setLinkId(null);
-              }
-            }}
-          >
-            <input
-              type="date"
-              required
-              aria-label="Dia para vincular"
-              value={linkDate}
-              onChange={(e) => setLinkDate(e.target.value)}
-            />
-            <button type="submit">Vincular</button>
-            <button type="button" onClick={() => setLinkId(null)}>
-              Cancelar
-            </button>
-          </form>
-        )}
+        </Button>
       </div>
     );
   };
@@ -327,7 +263,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   return (
     <>
       {/* Mobile-only toggle button when panel is collapsed */}
-      <button
+      <Button
         type="button"
         className="mobile-menu-toggle"
         onClick={onToggleMobile}
@@ -338,7 +274,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         ) : (
           <PanelRightOpen size={17} />
         )}
-      </button>
+      </Button>
 
       {mobileOpen && (
         <div
@@ -360,7 +296,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               {`MARAFON · salvo ${formatTimeHHMM(state.lastSavedAt)}`}
             </span>
           </div>
-          <button
+          <Button
             type="button"
             className="sidemenu__today-btn"
             onClick={() => {
@@ -369,7 +305,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             }}
           >
             Hoje
-          </button>
+          </Button>
         </div>
 
         {/* Months quick jump */}
@@ -379,7 +315,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
           </div>
           <div className="sidemenu__months">
             {monthsWithEntries.map((mk) => (
-              <button
+              <Button
                 key={mk}
                 type="button"
                 className={`sidemenu__month-chip ${mk === currentMonthKey ? "sidemenu__month-chip--active" : ""}`}
@@ -389,14 +325,14 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                 }}
               >
                 {formatMonthShort(mk)}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* Tabs: Tags / Anotações */}
         <div className="sidemenu__tabs" role="tablist">
-          <button
+          <Button
             type="button"
             role="tab"
             aria-selected={tab === "tags"}
@@ -404,8 +340,8 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             onClick={() => setTab("tags")}
           >
             <TagIcon size={12} /> Tags ({totalTagsCount})
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             role="tab"
             aria-selected={tab === "notes"}
@@ -413,7 +349,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             onClick={() => setTab("notes")}
           >
             <FileText size={12} /> Anotações ({totalNotesCount})
-          </button>
+          </Button>
         </div>
 
         {/* Search box */}
@@ -429,14 +365,14 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <button
+            <Button
               type="button"
               className="sidemenu__search-clear"
               onClick={() => setSearchQuery("")}
               aria-label="Limpar busca"
             >
               <X size={12} />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -445,13 +381,13 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             <span>
               Filtrando: <strong>{state.tags[activeFilterTagId].name}</strong>
             </span>
-            <button
+            <Button
               type="button"
               onClick={() => onFilterTag(null)}
               aria-label="Limpar filtro de tag"
             >
               <X size={12} />
-            </button>
+            </Button>
           </div>
         )}
 
@@ -500,7 +436,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
               )}
 
               {allNotes.map((entry) => (
-                <button
+                <Button
                   key={entry.dateKey}
                   type="button"
                   className="sidemenu__note-card"
@@ -543,7 +479,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                       })}
                     </div>
                   )}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -553,7 +489,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         <div className="sidemenu__footer">
           <div className="sidemenu__moods">
             {MOOD_OPTIONS.map((opt) => (
-              <button
+              <Button
                 key={opt.id}
                 type="button"
                 className={`sidemenu__mood-btn ${state.deskMood === opt.id ? "sidemenu__mood-btn--active" : ""}`}
@@ -565,34 +501,34 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                   style={{ backgroundColor: opt.swatch }}
                 />
                 {opt.label}
-              </button>
+              </Button>
             ))}
           </div>
 
           <div className="sidemenu__backup">
-            <button
+            <Button
               type="button"
               className="sidemenu__backup-btn"
               onClick={onExportJson}
               title="Baixar backup completo em JSON"
             >
               <Download size={12} /> JSON
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="sidemenu__backup-btn sidemenu__backup-btn--pdf"
               onClick={onExportPdf}
               title="Gerar relatório PDF com horas por demanda"
             >
               <FileDown size={12} /> PDF
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="sidemenu__backup-btn sidemenu__backup-btn--full"
               onClick={() => fileRef.current?.click()}
             >
               <Upload size={12} /> Importar backup JSON
-            </button>
+            </Button>
             <input
               ref={fileRef}
               type="file"
@@ -608,7 +544,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
 
           <div className="sidemenu__reset-row">
             {confirmReset ? (
-              <button
+              <Button
                 type="button"
                 className="sidemenu__reset sidemenu__reset--confirm"
                 onClick={() => {
@@ -617,15 +553,15 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                 }}
               >
                 <Trash2 size={11} /> Confirmar limpeza
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
                 className="sidemenu__reset"
                 onClick={() => setConfirmReset(true)}
               >
                 <Trash2 size={11} /> Limpar caderno
-              </button>
+              </Button>
             )}
           </div>
         </div>

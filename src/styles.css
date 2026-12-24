@@ -3183,11 +3183,28 @@ body {
 
 .postit__footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
   padding: 9px 18px 13px;
   border-top: 1px dashed rgba(0, 0, 0, 0.08);
 }
+
+.postit__link-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; align-items: center; }
+.postit__link-form input { color: var(--pi-ink); background: rgba(255,255,255,.45); border: 1px solid var(--pi-border); border-radius: 6px; padding: 6px; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 12px var(--font-ui); cursor: pointer; border: 1px solid currentColor; border-radius: 6px; transition: filter .15s, background-color .15s; }
+.button--medium { padding: 8px 12px; }
+.button--small { padding: 6px 9px; font-size: 11px; }
+.button--icon { padding: 7px; }
+.button--primary { color: #fff; background: var(--pi-ink, #254797); border-color: transparent; }
+.button--secondary { color: var(--pi-ink, #254797); background: rgba(255,255,255,.5); }
+.button--danger { color: #9b2d2d; background: #fff0ee; }
+.button--ghost { color: var(--pi-ink, #254797); background: transparent; border-color: transparent; }
+.button:hover:not(:disabled) { filter: brightness(.92); }
+.button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.button:disabled { opacity: .5; cursor: not-allowed; }
 
 .postit__link-btn {
   display: inline-flex;

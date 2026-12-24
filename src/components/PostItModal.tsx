@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import React, { useEffect, useState } from 'react';
 import {
   Building2,
@@ -31,6 +32,8 @@ interface PostItModalProps {
   onSetMinutes: (tagId: string, dateKey: string, minutes: number) => void;
   onDetachFromLine: (tagId: string, dateKey: string) => void;
   onJumpToDate: (dateKey: string) => void;
+  onAssignTag: (dateKey: string, tagId: string) => void;
+  onDeleteTag: (tagId: string) => void;
 }
 
 export const PostItModal: React.FC<PostItModalProps> = ({
@@ -49,6 +52,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   onSetMinutes,
   onDetachFromLine,
   onJumpToDate,
+  onAssignTag,
+  onDeleteTag,
 }) => {
   const palette = getPaletteById(tag.colorId);
   const isClient = getTagKind(tag) === 'client';
@@ -57,6 +62,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   const [clientPickerOpen, setClientPickerOpen] = useState(false);
   const [newClientDraft, setNewClientDraft] = useState('');
   const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
 
   useEffect(() => {
     setTitleDraft(tag.name);
@@ -64,6 +71,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     setClientPickerOpen(false);
     setNewClientDraft('');
     setDescriptionOpen(false);
+    setConfirmDelete(false);
+    setLinkOpen(false);
   }, [tag.id, tag.name]);
 
   useEffect(() => {
@@ -156,14 +165,14 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             )}
             {statusLabel}
           </span>
-          <button
+          <Button
             type="button"
             className="postit__close"
             onClick={onClose}
             aria-label="Fechar post-it"
           >
             <X size={16} />
-          </button>
+          </Button>
         </div>
 
         {/* Title, nested client tag (for Demands), and timer */}
@@ -173,7 +182,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             <div className="postit__nested-row">
               {nestedClient && nestedClientPalette ? (
                 <div className="postit__nested-active">
-                  <button
+                  <Button
                     type="button"
                     className="postit__nested-pill"
                     style={{
@@ -185,16 +194,16 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                     title="Abrir post-it do cliente"
                   >
                     <Building2 size={10} /> {nestedClient.name}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     className="postit__nested-change"
                     onClick={() => setClientPickerOpen((v) => !v)}
                     title="Trocar cliente"
                   >
                     trocar
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     className="postit__nested-change"
                     onClick={() => onSetDemandClient(tag.id, undefined)}
@@ -202,16 +211,16 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                     aria-label="Remover cliente"
                   >
                     <X size={11} />
-                  </button>
+                  </Button>
                 </div>
               ) : (
-                <button
+                <Button
                   type="button"
                   className="postit__add-client"
                   onClick={() => setClientPickerOpen((v) => !v)}
                 >
                   <Building2 size={11} /> <Plus size={10} /> cliente
-                </button>
+                </Button>
               )}
 
               {clientPickerOpen && (
@@ -226,9 +235,9 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                       maxLength={28}
                       onChange={(e) => setNewClientDraft(e.target.value)}
                     />
-                    <button type="submit" className="postit__client-submit" disabled={!newClientDraft.trim()}>
+                    <Button type="submit" className="postit__client-submit" disabled={!newClientDraft.trim()}>
                       <Plus size={12} />
-                    </button>
+                    </Button>
                   </form>
                   {allClients.length > 0 && (
                     <div className="postit__client-list">
@@ -236,7 +245,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                         const cp = getPaletteById(c.colorId);
                         const selected = tag.clientId === c.id;
                         return (
-                          <button
+                          <Button
                             key={c.id}
                             type="button"
                             className={`postit__client-opt ${selected ? 'postit__client-opt--sel' : ''}`}
@@ -250,7 +259,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                               style={{ backgroundColor: cp.ink }}
                             />
                             <span style={{ color: cp.ink }}>{c.name}</span>
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
@@ -315,7 +324,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
 
         {/* Description preview */}
         <div className="postit__section">
-          <button
+          <Button
             type="button"
             className="postit__description-preview"
             onClick={() => setDescriptionOpen(true)}
@@ -324,7 +333,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             <span className="postit__description-text">
               {tag.notes.trim() || 'Adicionar descrição…'}
             </span>
-          </button>
+          </Button>
         </div>
 
         {/* Demands belonging to this Client OR Sessions history for this Demand */}
@@ -343,7 +352,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                   const dp = getPaletteById(d.colorId);
                   const dMs = getTagMinutes(d) * 60000;
                   return (
-                    <button
+                    <Button
                       key={d.id}
                       type="button"
                       className="postit__day-chip"
@@ -358,7 +367,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
                       <span style={{ opacity: 0.72, fontWeight: 500 }}>
                         {formatDurationCompact(dMs)}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })
               )}
@@ -376,10 +385,10 @@ export const PostItModal: React.FC<PostItModalProps> = ({
             <div className="postit__sessions">
               {timeDates.map((date) => (
                 <div className="postit__session" key={date}>
-                  <button type="button" className="postit__session-date"
+                  <Button type="button" className="postit__session-date"
                     onClick={() => { onJumpToDate(date); onClose(); }}>
                     {formatDateShort(date)}
-                  </button>
+                  </Button>
                   <HoursStepper minutes={getTagMinutes(tag, date)} editable
                     onChange={(minutes) => onSetMinutes(tag.id, date, minutes)} />
                 </div>
@@ -391,20 +400,28 @@ export const PostItModal: React.FC<PostItModalProps> = ({
         {/* Footer actions */}
         <div className="postit__footer">
           {originDateKey ? (
-            <button
+            <Button
               type="button"
-              className="postit__link-btn"
+              variant="secondary" size="small"
               onClick={() => {
                 onDetachFromLine(tag.id, originDateKey);
                 onClose();
               }}
             >
               <Unlink size={12} /> Tirar desta linha
-            </button>
+            </Button>
           ) : (
             <span />
           )}
-
+          <Button variant="secondary" size="small" onClick={() => setLinkOpen(!linkOpen)}>Vincular a um dia</Button>
+          <Button variant="danger" size="small" onClick={() => confirmDelete ? onDeleteTag(tag.id) : setConfirmDelete(true)}>
+            {confirmDelete ? 'Confirmar exclusão' : 'Excluir tag'}
+          </Button>
+          {confirmDelete && <Button variant="ghost" size="small" onClick={() => setConfirmDelete(false)}>Cancelar</Button>}
+          {linkOpen && <form className="postit__link-form" onSubmit={(e) => { e.preventDefault(); if (selectedDate) { onAssignTag(selectedDate, tag.id); setLinkOpen(false); } }}>
+            <input type="date" required aria-label="Dia para vincular" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
+            <Button type="submit" variant="primary" size="small">Vincular</Button>
+          </form>}
 
         </div>
       </aside>
@@ -424,9 +441,9 @@ export const PostItModal: React.FC<PostItModalProps> = ({
               <span className="description-modal__label">Descrição</span>
               <h2 id="description-title">{tag.name}</h2>
             </div>
-            <button type="button" onClick={() => setDescriptionOpen(false)} aria-label="Fechar descrição">
+            <Button type="button" onClick={() => setDescriptionOpen(false)} aria-label="Fechar descrição">
               <X size={20} />
-            </button>
+            </Button>
           </header>
           <textarea
             className="description-modal__textarea"
@@ -438,7 +455,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           />
           <footer className="description-modal__footer">
             <span>Salvo automaticamente</span>
-            <button type="button" onClick={() => setDescriptionOpen(false)}>Fechar</button>
+            <Button type="button" onClick={() => setDescriptionOpen(false)}>Fechar</Button>
           </footer>
         </section>
       </div>
