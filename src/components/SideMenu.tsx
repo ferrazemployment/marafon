@@ -187,7 +187,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
     return (
       <div
         key={tag.id}
-        draggable
+        draggable={!isClient}
         onDragStart={(e) => {
           e.dataTransfer.setData(TAG_DRAG_TYPE, tag.id);
           e.dataTransfer.effectAllowed = "copy";

@@ -14,7 +14,6 @@ import {
 } from '../lib/date';
 import { TAG_DRAG_TYPE } from '../lib/tagDrag';
 import { getTagMinutes } from './HoursStepper';
-import { getDayEntryPreviewText } from '../lib/dayEntries';
 import { DayOffTag } from './DayOffTag';
 import { DayOffScene } from './DayOffScene';
 import { useDayOffRace } from '../lib/dayOffRace';
@@ -200,7 +199,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                     transform: `translateY(${jitter.shiftY.toFixed(2)}px) rotate(${jitter.rotate.toFixed(2)}deg)`,
                   }}
                 >
-                  {(entry ? getDayEntryPreviewText(entry, tags) : '').replace(/\s*\n+\s*/g, '  ·  ')}
+                  {text.replace(/\s*\n+\s*/g, '  ·  ')}
                 </Button>
 
                 {isDayOff && <DayOffScene dateKey={dayInfo.dateKey} race={race} onStart={start} />}

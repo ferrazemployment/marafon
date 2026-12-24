@@ -303,6 +303,7 @@ export const DayNoteModal: React.FC<DayNoteModalProps> = ({
                 </Button>
               )
             )}
+            <Button variant="primary" size="small" onClick={onClose}>Salvar e fechar</Button>
           </div>
         </footer>
       </article>

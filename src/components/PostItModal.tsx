@@ -7,11 +7,12 @@ import {
   Unlink,
   X,
 } from 'lucide-react';
-import type { Tag, TagStatus } from '../types';
+import type { DayEntry, Tag, TagStatus } from '../types';
 import { getTagKind, TAG_STATUS_LABELS } from '../types';
 import { getPaletteById } from '../lib/colors';
 import { HoursStepper, getTagMinutes } from './HoursStepper';
 import { StatusPicker } from './StatusPicker';
+import { TagLinkNotebook } from './TagLinkNotebook';
 import { getTodayDateKey, formatDateShort } from '../lib/date';
 import {
   formatDurationCompact,
@@ -22,6 +23,8 @@ interface PostItModalProps {
   allClients: Tag[];
   clientDemands: Tag[];
   linkedDates: string[];
+  entries: Record<string, DayEntry>;
+  tags: Record<string, Tag>;
   originDateKey: string | null;
   onClose: () => void;
   onSetStatus: (tagId: string, status: TagStatus) => void;
@@ -42,6 +45,8 @@ export const PostItModal: React.FC<PostItModalProps> = ({
   allClients,
   clientDemands,
   linkedDates,
+  entries,
+  tags,
   originDateKey,
   onClose,
   onSetStatus,
@@ -151,7 +156,7 @@ export const PostItModal: React.FC<PostItModalProps> = ({
     <>
     <div
       className="postit-backdrop"
-      inert={descriptionOpen}
+      inert={descriptionOpen || linkOpen}
       onMouseDown={onClose}
       role="presentation"
     >
@@ -440,20 +445,18 @@ export const PostItModal: React.FC<PostItModalProps> = ({
           ) : (
             <span />
           )}
-          <Button variant="secondary" size="small" onClick={() => setLinkOpen(!linkOpen)}>Vincular a um dia</Button>
+          {!isClient && <Button variant="secondary" size="small" onClick={() => setLinkOpen(!linkOpen)}>Vincular a um dia</Button>}
           <Button variant="danger" size="small" onClick={() => confirmDelete ? onDeleteTag(tag.id) : setConfirmDelete(true)}>
             {confirmDelete ? 'Confirmar exclusão' : 'Excluir tag'}
           </Button>
           {confirmDelete && <Button variant="ghost" size="small" onClick={() => setConfirmDelete(false)}>Cancelar</Button>}
-          {linkOpen && <form className="postit__link-form" onSubmit={(e) => { e.preventDefault(); if (selectedDate) { onAssignTag(selectedDate, tag.id); setLinkOpen(false); } }}>
-            <input type="date" required aria-label="Dia para vincular" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
-            <Button type="submit" variant="primary" size="small">Vincular</Button>
-          </form>}
           </>}
 
         </div>
       </aside>
     </div>
+    {linkOpen && <TagLinkNotebook tag={tag} entries={entries} tags={tags} initialDate={originDateKey ?? getTodayDateKey()}
+      onClose={() => setLinkOpen(false)} onAssign={(date) => { onAssignTag(date, tag.id); setLinkOpen(false); }} />}
     {descriptionOpen && (
       <div className="description-backdrop" onMouseDown={() => setDescriptionOpen(false)}>
         <section

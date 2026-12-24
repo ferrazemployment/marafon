@@ -216,6 +216,10 @@ export const App: React.FC = () => {
 
   const handleAssignTag = useCallback(
     (dateKey: string, tagId: string) => {
+      if (state.tags[tagId] && getTagKind(state.tags[tagId]) === 'client') {
+        showToast('Vincule uma demanda do cliente à linha');
+        return;
+      }
       if (state.tags[tagId] && getTagKind(state.tags[tagId]) === 'demand' && hasDayOff(state, dateKey)) {
         showToast('Remova a folga antes de adicionar uma demanda');
         return;
@@ -223,6 +227,7 @@ export const App: React.FC = () => {
       updateState((prev) => {
         const tag = prev.tags[tagId];
         if (!tag) return prev;
+        if (getTagKind(tag) === 'client') return prev;
         if (getTagKind(tag) === 'demand' && hasDayOff(prev, dateKey)) return prev;
         const existing = prev.entries[dateKey] ?? {
           dateKey,
@@ -705,6 +710,8 @@ export const App: React.FC = () => {
       {activeTag && (
         <PostItModal
           tag={activeTag}
+          entries={state.entries}
+          tags={visibleState.tags}
           allClients={allClients}
           clientDemands={activeClientDemands}
           linkedDates={Object.values(state.entries)
