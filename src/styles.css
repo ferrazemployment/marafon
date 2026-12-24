@@ -3204,6 +3204,12 @@ body {
 .topmenu__item:hover, .topmenu__item:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .topmenu__item:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .topmenu__saved { margin-left: 10px; color: var(--bic-blue-soft); white-space: nowrap; font-size: 12px; }
+.welcome-backdrop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(25,28,32,.4); }
+.welcome-card { width: min(460px,100%); padding: 24px 26px; border: 1px solid #ddd2c2; border-radius: 9px; color: var(--bic-blue); background: var(--paper-base); box-shadow: 0 18px 50px #0004; }
+.welcome-card__head { display: flex; justify-content: space-between; align-items: center; font: 700 10px var(--font-ui); letter-spacing: .1em; opacity: .75; }
+.welcome-card__close { border: 0; background: transparent; color: inherit; cursor: pointer; }
+.welcome-card h2 { margin: 10px 0; font: 700 27px var(--font-hand); }
+.welcome-card p { margin: 0 0 14px; font: 400 18px/34px var(--font-hand); background: repeating-linear-gradient(to bottom, transparent 0 32px, var(--rule-blue) 33px 34px); }
 .app-shell { padding-top: 42px; }
 .sheet__margin-line { top: -42px; }
 .menu-modal-backdrop { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(25,28,32,.38); }
@@ -3218,7 +3224,7 @@ body {
 .menu-modal--tags .sidemenu__section, .menu-modal--tags .sidemenu__footer,
 .menu-modal--notes .sidemenu__section, .menu-modal--notes .sidemenu__footer { display: none; }
 .menu-modal .sidemenu__scroll { min-height: 0; max-height: 55vh; overflow-y: auto; }
-@media (max-width: 600px) { .topmenu { padding: 0 6px; gap: 0; } .topmenu__brand { margin-right: auto; } .topmenu__brand .brand-mark__text { font-size: 11px; } .topmenu__item { padding: 6px; font-size: 11px; } .topmenu__saved { display: none; } }
+@media (max-width: 600px) { .topmenu { padding: 0 6px; gap: 0; } .topmenu__brand { margin-right: auto; } .topmenu__brand .brand-mark__text { font-size: 11px; } .topmenu__item { padding: 6px 4px; font-size: 11px; } .topmenu__saved { display: none; } }
 
 .postit__footer {
   display: flex;

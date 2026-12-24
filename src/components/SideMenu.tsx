@@ -74,6 +74,20 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const [panel, setPanel] = useState<'meses' | 'tags' | 'notes' | 'arquivo' | null>(null);
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try { return localStorage.getItem('marafon_welcome_seen_v1') !== '1'; }
+    catch { return false; }
+  });
+  const closeWelcome = () => {
+    setShowWelcome(false);
+    try { localStorage.setItem('marafon_welcome_seen_v1', '1'); } catch { /* Storage can be unavailable. */ }
+  };
+  useEffect(() => {
+    if (!showWelcome) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') closeWelcome(); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [showWelcome]);
   useEffect(() => {
     if (!panel) return;
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setPanel(null); };
@@ -273,8 +287,18 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         {([['meses', 'Caderno'], ['tags', 'Tags'], ['notes', 'Anotações'], ['arquivo', 'Arquivo']] as const).map(([id, label]) => (
           <Button key={id} className="topmenu__item" aria-haspopup="dialog" onClick={() => { setPanel(id); if (id === 'tags' || id === 'notes') setTab(id); }}>{label}</Button>
         ))}
+        <Button className="topmenu__item" aria-haspopup="dialog" onClick={() => setShowWelcome(true)}>Ajuda</Button>
         <span className="topmenu__saved">Salvo {formatTimeHHMM(state.lastSavedAt)}</span>
       </nav>
+      {showWelcome && <div className="welcome-backdrop" onMouseDown={closeWelcome}>
+        <section className="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" onMouseDown={(event) => event.stopPropagation()}>
+          <div className="welcome-card__head"><span>MARAFON · AJUDA</span><Button className="welcome-card__close" onClick={closeWelcome} aria-label="Fechar"><X size={18} /></Button></div>
+          <h2 id="welcome-title">Conheça o caderno</h2>
+          <p id="welcome-description">Bem-vindo ao Marafon! Aqui você pode organizar suas demandas, anotações e horas em um só caderno.</p>
+          <p>Estamos preparando um passeio guiado pelas funcionalidades. Por enquanto, você pode voltar a esta apresentação pelo menu Ajuda.</p>
+          <Button variant="primary" onClick={closeWelcome} autoFocus>Começar a usar</Button>
+        </section>
+      </div>}
       {panel && <div className="menu-modal-backdrop" onMouseDown={() => setPanel(null)}>
       <aside
         className={`sidemenu menu-modal menu-modal--${panel}`}
