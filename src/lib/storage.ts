@@ -132,9 +132,9 @@ export function loadState(): NotebookState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const seed = createInitialSeedState();
-      saveState(seed);
-      return seed;
+      const empty = createEmptyState();
+      saveState(empty);
+      return empty;
     }
     const parsed = JSON.parse(raw) as unknown;
     const validated = validateNotebookState(parsed);
@@ -143,7 +143,7 @@ export function loadState(): NotebookState {
     saveState(fallback);
     return fallback;
   } catch {
-    return createInitialSeedState();
+    return createEmptyState();
   }
 }
 
