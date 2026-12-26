@@ -3569,3 +3569,39 @@ body {
     padding-right: 14px;
   }
 }
+
+.pdf-modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(31, 27, 21, .55); }
+.pdf-modal { width: min(100%, 460px); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 24px; background: #fffdf6; color: #29334a; border: 1px solid #ded3bc; border-radius: 8px; box-shadow: 0 12px 36px #0003; }
+.pdf-modal__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pdf-modal__header h2 { margin: 0; font-family: Kalam, cursive; color: #153b8f; font-size: 24px; }
+.pdf-modal__close { border: 0; background: transparent; color: #596275; font-size: 26px; cursor: pointer; }
+.pdf-modal p { line-height: 1.5; font-size: 14px; }
+.pdf-modal label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.pdf-modal__add { display: flex; flex-wrap: wrap; gap: 8px; }
+.pdf-modal__add input { flex: 1 1 160px; min-width: 0; padding: 8px; border: 1px solid #c8c2b5; border-radius: 5px; font: inherit; }
+.pdf-modal__months { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pdf-modal__months button { border: 1px solid #a5b8dc; border-radius: 20px; padding: 5px 10px; background: #edf2fb; color: #153b8f; cursor: pointer; }
+.pdf-modal__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+.pdf-modal__add button, .pdf-modal__actions button { border: 1px solid #b7c4dc; border-radius: 5px; padding: 8px 14px; background: #f4f7fc; color: #153b8f; font: 600 13px Inter, sans-serif; cursor: pointer; }
+.pdf-modal__actions button:last-child { background: #153b8f; border-color: #153b8f; color: #fff; }
+.pdf-modal__add button:disabled { opacity: .5; cursor: not-allowed; }
+.pdf-modal__choices { display: grid; gap: 10px; margin-top: 20px; }
+.pdf-modal__choices button, .pdf-modal__year button, .pdf-modal__grid button { border: 1px solid #b7c4dc; border-radius: 5px; padding: 9px 12px; background: #f4f7fc; color: #153b8f; font: 600 13px Inter, sans-serif; cursor: pointer; }
+.pdf-modal__choices button:first-child { background: #153b8f; border-color: #153b8f; color: white; }
+.pdf-modal__year { display: flex; justify-content: center; align-items: center; gap: 24px; margin: 16px 0 12px; color: #153b8f; }
+.pdf-modal__year button { padding: 3px 12px; font-size: 20px; }
+.pdf-modal__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.pdf-modal__grid button { padding: 8px 3px; text-transform: capitalize; }
+.pdf-modal__grid button:disabled { opacity: .5; cursor: default; }
+.pdf-modal__drop { margin-top: 16px; padding: 12px; border: 1px dashed #a5b8dc; border-radius: 6px; min-height: 80px; font-size: 13px; }
+.pdf-modal__drop--active { background: #edf2fb; border-color: #153b8f; }
+.pdf-modal__drop p { margin: 8px 0 0; color: #667085; font-size: 13px; }
+.pdf-modal__months { margin-top: 8px; }
+.pdf-modal__actions button:disabled { opacity: .5; cursor: not-allowed; }
+.pdf-modal__review-months { overflow-wrap: anywhere; }
+.pdf-modal__clients { display: grid; gap: 8px; max-height: 240px; overflow-y: auto; padding: 10px; border: 1px solid #ded8cb; border-radius: 6px; }
+.pdf-modal__clients label { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.pdf-modal__clients input { flex: none; accent-color: #153b8f; }
+.pdf-modal__clients p { margin: 0; }
+.pdf-modal .pdf-modal__review-note { font-size: 12px; color: #5b6476; }

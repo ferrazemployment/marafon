@@ -13,7 +13,9 @@ import {
   validateNotebookState,
 } from './lib/storage';
 import { exportReportAsPdf } from './lib/pdf';
+import { excludeReportClients, getReportClientIds } from './lib/pdfClients';
 import {
+  formatMonthFull,
   getCurrentMonthKey,
   getMonthKeyFromDateKey,
   getTodayDateKey,
@@ -46,6 +48,13 @@ export const App: React.FC = () => {
       } : tag,
     ])),
   }), [state]);
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
+  const [pdfMonths, setPdfMonths] = useState<string[]>([]);
+  const [pdfCustom, setPdfCustom] = useState(false);
+  const [pdfReview, setPdfReview] = useState(false);
+  const [excludedPdfClients, setExcludedPdfClients] = useState<string[]>([]);
+  const [pdfYear, setPdfYear] = useState(() => Number(getCurrentMonthKey().slice(0, 4)));
+  const [draggedPdfMonth, setDraggedPdfMonth] = useState<string | null>(null);
   const [monthKey, setMonthKey] = useState<string>(() => getCurrentMonthKey());
   const [pageTurnDir, setPageTurnDir] = useState<'next' | 'prev' | null>(null);
   const [activeModal, setActiveModal] = useState<ActiveModal | null>(null);
@@ -110,7 +119,7 @@ export const App: React.FC = () => {
   // Keyboard shortcuts for switching months (Alt+ArrowLeft/Right or PageUp/PageDown)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (activeModal || activeNoteDateKey) return;
+      if (activeModal || activeNoteDateKey || pdfModalOpen) return;
       if (e.altKey && e.key === 'ArrowLeft') {
         e.preventDefault();
         handleTurnPage('prev');
@@ -127,7 +136,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeModal, activeNoteDateKey, handleTurnPage]);
+  }, [activeModal, activeNoteDateKey, pdfModalOpen, handleTurnPage]);
 
   const handleJumpToDate = useCallback((dateKey: string) => {
     const targetMonth = getMonthKeyFromDateKey(dateKey);
@@ -601,14 +610,15 @@ export const App: React.FC = () => {
     showToast('Backup JSON baixado');
   }, [state, showToast]);
 
-  const handleExportPdf = useCallback(() => {
-    const opened = exportReportAsPdf(visibleState, monthKey);
+  const handleExportPdf = useCallback((months: string[], includeSummary = false) => {
+    const opened = exportReportAsPdf(excludeReportClients(visibleState, excludedPdfClients), months, includeSummary);
     if (!opened) {
       showToast('Permita pop-ups para gerar o PDF');
       return;
     }
+    setPdfModalOpen(false);
     showToast('Relatório PDF pronto para salvar');
-  }, [visibleState, monthKey, showToast]);
+  }, [visibleState, excludedPdfClients, showToast]);
 
   const handleImport = useCallback(
     (file: File) => {
@@ -695,7 +705,7 @@ export const App: React.FC = () => {
         onFilterTag={(tagId) => { setActiveFilterTagId(tagId); if (tutorialStep === 'filter' && tagId) setTutorialStep('json'); }}
         onChangeDeskMood={handleChangeDeskMood}
         onExportJson={handleExport}
-        onExportPdf={handleExportPdf}
+        onExportPdf={() => { setPdfMonths([]); setExcludedPdfClients([]); setPdfReview(false); setPdfCustom(false); setPdfYear(Number(monthKey.slice(0, 4))); setPdfModalOpen(true); }}
         onImport={handleImport}
         onResetAll={handleResetAll}
         onStartTutorial={() => { const today = getTodayDateKey(); setTutorialDate(today); setTutorialClient(null); setTutorialTag(null); setTutorialStep('open'); setActiveFilterTagId(null); handleJumpToDate(today); }}
@@ -805,6 +815,57 @@ export const App: React.FC = () => {
           onDeleteTag={(id) => { handleDeleteTag(id); setActiveModal(null); }}
           onJumpToDate={handleJumpToDate}
         />
+      )}
+
+      {pdfModalOpen && (
+        <div className="pdf-modal-backdrop" onClick={() => setPdfModalOpen(false)}>
+          <div className="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === 'Escape') setPdfModalOpen(false); }}>
+            <div className="pdf-modal__header">
+              <h2 id="pdf-modal-title">Relatório em PDF</h2>
+              <button type="button" className="pdf-modal__close" aria-label="Fechar" onClick={() => setPdfModalOpen(false)}>×</button>
+            </div>
+            {pdfReview ? (
+              <>
+                <p>Confira os clientes dos meses escolhidos. Desmarque os que não devem aparecer no relatório.</p>
+                <p className="pdf-modal__review-months"><strong>Meses:</strong> {pdfMonths.map(formatMonthFull).join(', ')}</p>
+                <div className="pdf-modal__clients">
+                  {getReportClientIds(visibleState, pdfMonths).length ? getReportClientIds(visibleState, pdfMonths).map((id) => <label key={id}><input type="checkbox" checked={!excludedPdfClients.includes(id)} onChange={(event) => setExcludedPdfClients((ids) => event.target.checked ? ids.filter((item) => item !== id) : [...ids, id])} /> {visibleState.tags[id].name}</label>) : <p>Nenhum cliente encontrado nesses meses.</p>}
+                </div>
+                {excludedPdfClients.length > 0 && <p className="pdf-modal__review-note">As demandas vinculadas aos clientes removidos também serão excluídas. Anotações livres em dias com essas tags serão omitidas, pois podem conter informações desses clientes.</p>}
+                <div className="pdf-modal__actions"><Button onClick={() => setPdfReview(false)}>Voltar</Button><Button onClick={() => handleExportPdf(pdfMonths, true)}>Gerar relatório</Button></div>
+              </>
+            ) : !pdfCustom ? (
+              <>
+                <p>Gere o relatório da página aberta ou escolha outros meses.</p>
+                <div className="pdf-modal__choices">
+                  <Button onClick={() => handleExportPdf([monthKey])}>Gerar relatório de {formatMonthFull(monthKey)}</Button>
+                  <Button onClick={() => setPdfCustom(true)}>Gerar relatório personalizado</Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>Arraste os meses para a seleção ou toque neles. Escolha meses de outros anos pelas setas.</p>
+                <div className="pdf-modal__year">
+                  <button type="button" aria-label="Ano anterior" onClick={() => setPdfYear((year) => year - 1)}>‹</button>
+                  <strong>{pdfYear}</strong>
+                  <button type="button" aria-label="Próximo ano" onClick={() => setPdfYear((year) => year + 1)}>›</button>
+                </div>
+                <div className="pdf-modal__grid" aria-label={`Meses de ${pdfYear}`}>
+                  {Array.from({ length: 12 }, (_, index) => {
+                    const month = `${pdfYear}-${String(index + 1).padStart(2, '0')}`;
+                    const selected = pdfMonths.includes(month);
+                    return <button type="button" key={month} draggable={!selected} disabled={selected} onDragStart={(event) => { event.dataTransfer.setData('text/plain', month); setDraggedPdfMonth(month); }} onDragEnd={() => setDraggedPdfMonth(null)} onClick={() => setPdfMonths((months) => [...new Set([...months, month])].sort())}>{formatMonthFull(month).split(' ')[0]}{selected ? ' ✓' : ''}</button>;
+                  })}
+                </div>
+                <div className={`pdf-modal__drop ${draggedPdfMonth ? 'pdf-modal__drop--active' : ''}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const month = event.dataTransfer.getData('text/plain'); if (/^\d{4}-\d{2}$/.test(month)) setPdfMonths((months) => [...new Set([...months, month])].sort()); setDraggedPdfMonth(null); }}>
+                  <strong>Meses selecionados</strong>
+                  {pdfMonths.length ? <div className="pdf-modal__months">{pdfMonths.map((month) => <button type="button" key={month} onClick={() => setPdfMonths((months) => months.filter((item) => item !== month))} aria-label={`Remover ${formatMonthFull(month)}`}>{formatMonthFull(month)} ×</button>)}</div> : <p>Arraste ou toque nos meses para selecioná-los.</p>}
+                </div>
+                <div className="pdf-modal__actions"><Button onClick={() => setPdfCustom(false)}>Voltar</Button><Button disabled={!pdfMonths.length} onClick={() => { setExcludedPdfClients([]); setPdfReview(true); }}>Conferir clientes</Button></div>
+              </>
+            )}
+          </div>
+        </div>
       )}
 
       {toast && (

@@ -533,7 +533,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
 
         {/* Footer: theme mood, backup local, clear */}
         <div className="sidemenu__footer">
-          {(tutorialStep === 'json' || tutorialStep === 'pdf' || tutorialStep === 'import') && <div className="tutorial-note"><TutorialPointer message={tutorialStep === 'json' ? 'JSON baixa um backup completo do caderno.' : tutorialStep === 'pdf' ? 'PDF gera um relatório das demandas e horas do mês aberto.' : 'Importar substitui o caderno atual pelo arquivo. Exporte um backup antes.'} /><Button className="tutorial-skip" onClick={onTutorialNext}>{tutorialStep === 'import' ? 'Continuar' : 'Pular etapa'}</Button></div>}
+          {(tutorialStep === 'json' || tutorialStep === 'pdf' || tutorialStep === 'import') && <div className="tutorial-note"><TutorialPointer message={tutorialStep === 'json' ? 'JSON baixa um backup completo do caderno.' : tutorialStep === 'pdf' ? 'PDF permite escolher os meses do relatório de demandas e horas.' : 'Importar substitui o caderno atual pelo arquivo. Exporte um backup antes.'} /><Button className="tutorial-skip" onClick={onTutorialNext}>{tutorialStep === 'import' ? 'Continuar' : 'Pular etapa'}</Button></div>}
           <div className="sidemenu__moods">
             {MOOD_OPTIONS.map((opt) => (
               <Button

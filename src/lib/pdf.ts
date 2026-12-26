@@ -37,7 +37,8 @@ function getStatusLabel(tag: Tag): string {
  */
 export function exportReportAsPdf(
   state: NotebookState,
-  monthKey: string,
+  monthKeys: string[],
+  includeSummary = false,
 ): boolean {
   const win = window.open("", "_blank");
   if (!win) return false;
@@ -47,7 +48,9 @@ export function exportReportAsPdf(
     timeStyle: "short",
   });
 
-  // Scope: entries inside the selected month AND demands linked to those entries or having sessions
+  const monthTotals: Array<{ monthKey: string; totalMs: number }> = [];
+  const sectionsHtml = [...new Set(monthKeys)].sort().map((monthKey) => {
+  // Restrict every part of the report to this month.
   const allEntries = Object.values(state.entries)
     .filter((e) => e.text.trim().length > 0 || e.tagIds.some((id) => state.tags[id] && getTagKind(state.tags[id]) !== "dayOff"))
     .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
@@ -55,12 +58,12 @@ export function exportReportAsPdf(
   const monthEntries = allEntries.filter(
     (e) => getMonthKeyFromDateKey(e.dateKey) === monthKey,
   );
-  const activeEntries = monthEntries.length > 0 ? monthEntries : allEntries;
-  const scopeLabel =
-    monthEntries.length > 0 ? formatMonthFull(monthKey) : "Caderno completo";
+  const activeEntries = monthEntries;
+  const scopeLabel = formatMonthFull(monthKey);
 
   const demands = Object.values(state.tags)
-    .filter((t) => getTagKind(t) === "demand")
+    .filter((t) => getTagKind(t) === "demand" && (t.sessions.some((session) => getMonthKeyFromDateKey(session.dateKey) === monthKey) || activeEntries.some((entry) => entry.tagIds.includes(t.id))))
+    .map((t) => ({ ...t, sessions: t.sessions.filter((session) => getMonthKeyFromDateKey(session.dateKey) === monthKey) }))
     .sort((a, b) => {
       const aMs = a.sessions.reduce(
         (acc, s) => acc + getSessionDurationMs(s),
@@ -77,7 +80,7 @@ export function exportReportAsPdf(
   const demandClients = new Map<string, Set<string>>();
   const demandDays = new Map<string, Set<string>>();
 
-  for (const entry of allEntries) {
+  for (const entry of activeEntries) {
     const clientsOnLine = entry.tagIds
       .map((id) => state.tags[id])
       .filter((t): t is Tag => Boolean(t) && getTagKind(t) === "client");
@@ -107,11 +110,13 @@ export function exportReportAsPdf(
       );
       grandTotalMs += totalMs;
       const relatedClients = Array.from(demandClients.get(tag.id) ?? []);
-      const days = Array.from(demandDays.get(tag.id) ?? []).sort();
+      const days = Array.from(new Set([...(demandDays.get(tag.id) ?? []), ...tag.sessions.map((session) => session.dateKey)])).sort();
       const daysLinksHtml = days
         .map(
           (dk) =>
-            `<a class="day-link" href="#detalhe-${escapeHtml(dk)}">${escapeHtml(formatDateShort(dk))}</a>`,
+            activeEntries.some((entry) => entry.dateKey === dk)
+              ? `<a class="day-link" href="#detalhe-${escapeHtml(dk)}">${escapeHtml(formatDateShort(dk))}</a>`
+              : `<span class="day-link">${escapeHtml(formatDateShort(dk))}</span>`,
         )
         .join(" ");
 
@@ -253,7 +258,7 @@ export function exportReportAsPdf(
         <article class="detail-card" id="detalhe-${escapeHtml(entry.dateKey)}">
           <div class="detail-card__head">
             <h3>${escapeHtml(formatDateFull(entry.dateKey))}</h3>
-            <a class="back-link" href="#indice">↑ voltar ao índice</a>
+            <a class="back-link" href="#indice-${escapeHtml(monthKey)}">↑ voltar ao índice</a>
           </div>
           ${pillsHtml ? `<div class="detail-card__tags">${pillsHtml}</div>` : ""}
           <div class="detail-card__body">${fullText}</div>
@@ -262,6 +267,66 @@ export function exportReportAsPdf(
       `;
     })
     .join("");
+
+  monthTotals.push({ monthKey, totalMs: grandTotalMs });
+  return `    <section>
+      <h2>Horas por Demanda — ${escapeHtml(scopeLabel)}</h2>
+      ${
+        demands.length > 0
+          ? `<table>
+              <thead>
+                <tr>
+                  <th>Demanda</th>
+                  <th>Cliente</th>
+                  <th>Status</th>
+                  <th class="num">Sessões</th>
+                  <th>Dias</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${demandRowsHtml}
+                <tr class="total-row">
+                  <td colspan="5">Total de Horas do Mês</td>
+                  <td class="num">${escapeHtml(formatDurationCompact(grandTotalMs))}</td>
+                </tr>
+              </tbody>
+            </table>`
+          : `<p class="muted" style="font-size:12.5px;">Nenhuma demanda neste mês.</p>`
+      }
+    </section>
+
+    <section id="indice-${escapeHtml(monthKey)}">
+      <h2>Índice de Linhas (${escapeHtml(scopeLabel)}) — clique na linha para abrir o conteúdo completo</h2>
+      ${
+        activeEntries.length > 0
+          ? `<table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Resumo &amp; Tags</th>
+                  <th class="num">Horas</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${indexRowsHtml}
+              </tbody>
+            </table>`
+          : `<p class="muted" style="font-size:12.5px;">Nenhuma linha preenchida neste período.</p>`
+      }
+    </section>
+
+    ${
+      activeEntries.length > 0
+        ? `<section class="detail-section">
+            <h2>Conteúdo Completo por Linha</h2>
+            ${detailCardsHtml}
+          </section>`
+        : ""
+    }
+`;
+  }).join("\n");
+  const scopeLabel = [...new Set(monthKeys)].sort().map(formatMonthFull).join(", ");
 
   const html = `<!doctype html>
 <html lang="pt-BR">
@@ -513,61 +578,17 @@ export function exportReportAsPdf(
       </div>
     </header>
 
-    <section>
-      <h2>Horas por Demanda</h2>
-      ${
-        demands.length > 0
-          ? `<table>
-              <thead>
-                <tr>
-                  <th>Demanda</th>
-                  <th>Cliente</th>
-                  <th>Status</th>
-                  <th class="num">Sessões</th>
-                  <th>Dias</th>
-                  <th class="num">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${demandRowsHtml}
-                <tr class="total-row">
-                  <td colspan="5">Total Geral de Horas</td>
-                  <td class="num">${escapeHtml(formatDurationCompact(grandTotalMs))}</td>
-                </tr>
-              </tbody>
-            </table>`
-          : `<p class="muted" style="font-size:12.5px;">Nenhuma tag de demanda cadastrada.</p>`
-      }
-    </section>
-
-    <section id="indice">
-      <h2>Índice de Linhas (${escapeHtml(scopeLabel)}) — clique na linha para abrir o conteúdo completo</h2>
-      ${
-        activeEntries.length > 0
-          ? `<table>
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Resumo &amp; Tags</th>
-                  <th class="num">Horas</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${indexRowsHtml}
-              </tbody>
-            </table>`
-          : `<p class="muted" style="font-size:12.5px;">Nenhuma linha preenchida neste período.</p>`
-      }
-    </section>
-
-    ${
-      activeEntries.length > 0
-        ? `<section class="detail-section">
-            <h2>Conteúdo Completo por Linha</h2>
-            ${detailCardsHtml}
-          </section>`
-        : ""
-    }
+    ${sectionsHtml}
+    ${includeSummary ? `<section class="report-summary">
+      <h2>Resumo total de horas</h2>
+      <table>
+        <thead><tr><th>Mês</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          ${monthTotals.map(({ monthKey, totalMs }) => `<tr><td>${escapeHtml(formatMonthFull(monthKey))}</td><td class="num">${escapeHtml(formatDurationCompact(totalMs))}</td></tr>`).join("")}
+          <tr class="total-row"><td>Total geral</td><td class="num">${escapeHtml(formatDurationCompact(monthTotals.reduce((sum, month) => sum + month.totalMs, 0)))}</td></tr>
+        </tbody>
+      </table>
+    </section>` : ""}
   </main>
 
   <script>
