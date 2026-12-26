@@ -1,6 +1,7 @@
 import type { NotebookState, Tag } from "../types";
 import { getTagKind, TAG_STATUS_LABELS } from "../types";
 import { getPaletteById } from "./colors";
+import { PDF_THEME } from "../styles/tokens";
 import { getDayEntryPreviewText } from "./dayEntries";
 import {
   formatDateFull,
@@ -338,8 +339,8 @@ export function exportReportAsPdf(
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
-      color: #1f2430;
-      background: #f3f0e8;
+      color: ${PDF_THEME.ink};
+      background: ${PDF_THEME.bodyBg};
       line-height: 1.45;
     }
     .toolbar {
@@ -351,15 +352,15 @@ export function exportReportAsPdf(
       justify-content: space-between;
       gap: 12px;
       padding: 12px 24px;
-      background: #23201d;
-      color: #fffaf0;
+      background: ${PDF_THEME.toolbarBg};
+      color: ${PDF_THEME.toolbarInk};
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
     }
     .toolbar__tip { font-size: 13px; opacity: 0.88; }
     .toolbar__btn {
       border: none;
-      background: #fbf8f1;
-      color: #153b8f;
+      background: ${PDF_THEME.paperBase};
+      color: ${PDF_THEME.heading};
       font-weight: 700;
       font-size: 13px;
       padding: 8px 16px;
@@ -370,8 +371,8 @@ export function exportReportAsPdf(
       max-width: 900px;
       margin: 24px auto;
       padding: 36px 42px;
-      background: #fffdf9;
-      border: 1px solid #e2dac9;
+      background: ${PDF_THEME.paper};
+      border: 1px solid ${PDF_THEME.border};
       border-radius: 8px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
     }
@@ -380,25 +381,25 @@ export function exportReportAsPdf(
       align-items: flex-end;
       justify-content: space-between;
       padding-bottom: 14px;
-      border-bottom: 2px solid #153b8f;
+      border-bottom: 2px solid ${PDF_THEME.heading};
       margin-bottom: 24px;
     }
     .brand {
       font-size: 22px;
       font-weight: 800;
       letter-spacing: 0.16em;
-      color: #18223a;
+      color: ${PDF_THEME.inkStrong};
     }
     .meta {
       text-align: right;
       font-size: 12px;
-      color: #5f6573;
+      color: ${PDF_THEME.inkSoft};
     }
     h2 {
       font-size: 14px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #153b8f;
+      color: ${PDF_THEME.heading};
       margin: 26px 0 10px;
     }
     table {
@@ -408,7 +409,7 @@ export function exportReportAsPdf(
     }
     th, td {
       padding: 8px 10px;
-      border-bottom: 1px solid #e4e8f0;
+      border-bottom: 1px solid ${PDF_THEME.borderSoft};
       text-align: left;
       vertical-align: top;
     }
@@ -416,17 +417,17 @@ export function exportReportAsPdf(
       font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #5a6478;
-      background: #f5f7fb;
-      border-bottom: 1.5px solid #cbd5e6;
+      color: ${PDF_THEME.inkMid};
+      background: ${PDF_THEME.tableHeadBg};
+      border-bottom: 1.5px solid ${PDF_THEME.borderStrong};
     }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .strong { font-weight: 700; }
-    .muted { color: #8c92a0; }
+    .muted { color: ${PDF_THEME.inkFaint}; }
     .total-row td {
       font-weight: 700;
-      background: #f5f7fb;
-      border-top: 1.5px solid #153b8f;
+      background: ${PDF_THEME.tableHeadBg};
+      border-top: 1.5px solid ${PDF_THEME.heading};
       border-bottom: none;
     }
     .tag-pill, .mini-pill {
@@ -459,19 +460,19 @@ export function exportReportAsPdf(
     }
     .day-link {
       display: inline-block;
-      color: #153b8f;
+      color: ${PDF_THEME.heading};
       text-decoration: underline;
       font-size: 11px;
       margin-right: 6px;
       margin-bottom: 2px;
     }
     .row-anchor {
-      color: #153b8f;
+      color: ${PDF_THEME.heading};
       text-decoration: none;
       font-weight: 600;
     }
     .row-anchor--text {
-      color: #1f2430;
+      color: ${PDF_THEME.ink};
       font-weight: 500;
       display: inline;
     }
@@ -479,15 +480,15 @@ export function exportReportAsPdf(
     .open-cue {
       margin-left: 6px;
       font-size: 10.5px;
-      color: #153b8f;
+      color: ${PDF_THEME.heading};
       font-weight: 600;
     }
     .date-cell { white-space: nowrap; width: 92px; }
     .detail-section { margin-top: 32px; page-break-before: always; }
     .detail-card {
-      border: 1px solid #dfd8c8;
-      border-left: 4px solid #153b8f;
-      background: #fdfaf4;
+      border: 1px solid ${PDF_THEME.borderCard};
+      border-left: 4px solid ${PDF_THEME.heading};
+      background: ${PDF_THEME.paperTop};
       border-radius: 6px;
       padding: 14px 18px;
       margin-bottom: 14px;
@@ -503,11 +504,11 @@ export function exportReportAsPdf(
     .detail-card__head h3 {
       margin: 0;
       font-size: 14px;
-      color: #153b8f;
+      color: ${PDF_THEME.heading};
     }
     .back-link {
       font-size: 11px;
-      color: #5b6884;
+      color: ${PDF_THEME.inkBack};
       text-decoration: none;
     }
     .detail-card__tags {
@@ -518,15 +519,15 @@ export function exportReportAsPdf(
     }
     .detail-card__body {
       font-size: 13px;
-      color: #1e2a4a;
+      color: ${PDF_THEME.inkDeep};
       line-height: 1.55;
       padding: 8px 0 4px;
-      border-top: 1px dashed #d6cfc0;
+      border-top: 1px dashed ${PDF_THEME.borderDashed};
     }
     .detail-sessions {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid #e6dfd1;
+      border-top: 1px solid ${PDF_THEME.borderSession};
       font-size: 11.5px;
     }
     .detail-sessions__title {
@@ -534,7 +535,7 @@ export function exportReportAsPdf(
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #6b7280;
+      color: ${PDF_THEME.inkMuted};
       margin-bottom: 4px;
     }
     .detail-session-row {
@@ -544,10 +545,10 @@ export function exportReportAsPdf(
       padding: 2px 0;
     }
     .sess-tag { font-weight: 600; flex: 1; }
-    .sess-range { color: #525967; font-variant-numeric: tabular-nums; }
+    .sess-range { color: ${PDF_THEME.inkRange}; font-variant-numeric: tabular-nums; }
     .sess-dur { font-weight: 700; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
     @media print {
-      body { background: #fff; }
+      body { background: ${PDF_THEME.white}; }
       .toolbar { display: none !important; }
       .page {
         margin: 0;
@@ -556,7 +557,7 @@ export function exportReportAsPdf(
         box-shadow: none;
         max-width: none;
       }
-      a { color: #153b8f; }
+      a { color: ${PDF_THEME.heading}; }
     }
   </style>
 </head>
@@ -570,7 +571,7 @@ export function exportReportAsPdf(
     <header class="report-head">
       <div>
         <div class="brand">MARAFON</div>
-        <div style="font-size:12.5px;color:#555d6e;margin-top:4px;">Relatório de Horas por Demanda &amp; Diário</div>
+        <div style="font-size:12.5px;color:${PDF_THEME.inkSubtitle};margin-top:4px;">Relatório de Horas por Demanda &amp; Diário</div>
       </div>
       <div class="meta">
         <div><strong>Período:</strong> ${escapeHtml(scopeLabel)}</div>

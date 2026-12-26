@@ -4,6 +4,7 @@ import { Building2 } from 'lucide-react';
 import type { DayEntry, Tag } from '../types';
 import { getTagKind } from '../types';
 import { getPaletteById } from '../lib/colors';
+import { EXCALIDRAW_COLORS } from '../styles/tokens';
 import {
   formatDurationCompact,
   formatMonthPen,
@@ -172,7 +173,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
           return (
             <React.Fragment key={dayInfo.dateKey}>
             {tutorialDate === dayInfo.dateKey && <div className="notebook-tutorial-hint"><span className="tutorial-note"><TutorialPointer message={tutorialDayoff ? 'Abra este dia sem demandas para marcar folga.' : tutorialDemand ? <>
-              Agora abra novamente a linha para criar sua primeira <span className="choice-tag tutorial-example-tag" style={{ '--choice-ink': '#5b3c9c', '--choice-bg': '#ece6fa' } as React.CSSProperties}>tag de tarefa</span>.
+              Agora abra novamente a linha para criar sua primeira <span className="choice-tag tutorial-example-tag" style={{ '--choice-ink': EXCALIDRAW_COLORS.violet[4], '--choice-bg': EXCALIDRAW_COLORS.violet[0] } as React.CSSProperties}>tag de tarefa</span>.
             </> : 'Abra a linha de hoje para começar.'} /></span></div>}
             {tutorialRaceDate === dayInfo.dateKey && isDayOff && <div className="notebook-tutorial-hint"><div className="tutorial-note"><TutorialPointer message={tutorialRaceWatching ? 'Acompanhe a corrida até a comemoração!' : race.phase === 'ready' ? 'Clique no botão de largada e acompanhe a corrida da folga.' : 'Aguarde os corredores se prepararem para a largada.'} /><Button className="tutorial-skip" onClick={onTutorialSkipRace}>Pular corrida</Button></div></div>}
             <div
@@ -309,7 +310,7 @@ export const NotebookSheet: React.FC<NotebookSheetProps> = ({
                                 style={{
                                   color: nestedClientPalette.ink,
                                   borderColor: `${nestedClientPalette.ink}66`,
-                                  backgroundColor: 'rgba(255, 255, 255, 0.72)',
+                                  backgroundColor: 'var(--surface-frost-strong)',
                                 }}
                                 onClick={(e) => {
                                   e.stopPropagation();

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getPaletteById } from "../lib/colors";
+import { DESK_MOODS } from "../styles/tokens";
 import { getDayEntryPreviewText } from "../lib/dayEntries";
 import {
   formatDateShort,
@@ -51,11 +52,6 @@ interface SideMenuProps {
   onTutorialNext?: () => void;
   onTutorialSearch?: () => void;
 }
-
-const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
-  { id: "light", label: "Light", swatch: "#f8f3e8" },
-  { id: "dark", label: "Dark", swatch: "#202733" },
-];
 
 type SideTab = "tags" | "notes";
 
@@ -254,7 +250,6 @@ export const SideMenu: React.FC<SideMenuProps> = ({
                   style={{
                     color: nestedClientPalette.ink,
                     borderColor: `${nestedClientPalette.ink}66`,
-                    backgroundColor: "rgba(255,255,255,0.65)",
                   }}
                 >
                   {nestedClient.name}
@@ -535,7 +530,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         <div className="sidemenu__footer">
           {(tutorialStep === 'json' || tutorialStep === 'pdf' || tutorialStep === 'import') && <div className="tutorial-note"><TutorialPointer message={tutorialStep === 'json' ? 'JSON baixa um backup completo do caderno.' : tutorialStep === 'pdf' ? 'PDF permite escolher os meses do relatório de demandas e horas.' : 'Importar substitui o caderno atual pelo arquivo. Exporte um backup antes.'} /><Button className="tutorial-skip" onClick={onTutorialNext}>{tutorialStep === 'import' ? 'Continuar' : 'Pular etapa'}</Button></div>}
           <div className="sidemenu__moods">
-            {MOOD_OPTIONS.map((opt) => (
+            {DESK_MOODS.map((opt) => (
               <Button
                 key={opt.id}
                 type="button"

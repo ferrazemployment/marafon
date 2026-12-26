@@ -1,0 +1,920 @@
+/* ============================================================================
+   EXCALIDRAW HAND-DRAWN LAYER
+   Applied on top of the notebook identity:
+   - marker-style titles with purple hand-drawn underline
+   - sketchy rounded surfaces with rough SVG border (#rough-ink, defined in App)
+   - pastel tags/choices with offset ink shadows
+   - hand-drawn buttons, pills and inputs
+   Layout, sizing and tutorial positioning are intentionally untouched.
+   ============================================================================ */
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ── Marker headings + purple accent underline ── */
+
+:is(
+  .sheet-modal__date,
+  .description-modal__header h2,
+  .demand-create-modal h2,
+  .pdf-modal__header h2,
+  .welcome-card h2,
+  .tag-link-notebook__header h2,
+  .alert-card__title,
+  .postit__title,
+  .menu-modal__title strong
+) {
+  font-family: var(--font-marker);
+  letter-spacing: 0.005em;
+}
+
+:is(
+  .sheet-modal__date,
+  .description-modal__header h2,
+  .demand-create-modal h2,
+  .pdf-modal__header h2,
+  .welcome-card h2,
+  .tag-link-notebook__header h2,
+  .alert-card__title,
+  .postit__title,
+  .menu-modal__title strong
+)::after {
+  content: "";
+  display: block;
+  width: min(100%, 220px);
+  height: var(--rough-underline-height);
+  margin-top: 3px;
+  border-radius: 60% 40% 55% 45% / 100% 100% 100% 100%;
+  background: linear-gradient(
+    90deg,
+    var(--rough-underline-tint),
+    color-mix(in srgb, var(--rough-underline-tint) 35%, transparent)
+  );
+  transform: rotate(var(--rough-tilt));
+  transform-origin: left center;
+}
+
+.brand-mark__bar {
+  background: var(--rough-underline-color);
+  box-shadow: 1px 1px 0 rgba(var(--ink-rgb), 0.18);
+}
+
+/* ── Sketchy modal/card surfaces + rough hand-drawn outline ── */
+
+:is(
+  .sheet-modal,
+  .description-modal,
+  .demand-create-modal,
+  .welcome-card,
+  .alert-card,
+  .tag-link-notebook,
+  .pdf-modal,
+  .menu-modal.sidemenu
+) {
+  --rough-outline: color-mix(in srgb, var(--ink-strong) 55%, transparent);
+  border-radius: var(--radius-sketch-lg);
+}
+
+.tag-picker {
+  --rough-outline: color-mix(in srgb, var(--ink-strong) 45%, transparent);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-rough), var(--shadow-popover);
+}
+
+.postit {
+  --rough-outline: color-mix(in srgb, var(--pi-ink) 65%, transparent);
+}
+
+.description-modal {
+  --rough-outline: color-mix(in srgb, var(--pi-ink) 65%, transparent);
+}
+
+:is(
+  .postit,
+  .sheet-modal,
+  .description-modal,
+  .demand-create-modal,
+  .tag-picker,
+  .welcome-card,
+  .alert-card,
+  .tag-link-notebook,
+  .pdf-modal,
+  .menu-modal.sidemenu
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--rough-ink-width) solid var(--rough-outline);
+  border-radius: inherit;
+  pointer-events: none;
+  filter: var(--rough-filter);
+  z-index: 6;
+}
+
+.sheet-modal {
+  box-shadow: var(--shadow-rough-lg), var(--shadow-sheet-modal);
+}
+
+.postit {
+  box-shadow: var(--shadow-rough-lg), var(--shadow-postit), inset 0 1px 0 rgba(var(--white-rgb), 0.6);
+}
+
+.description-modal {
+  box-shadow: var(--shadow-rough-lg), var(--shadow-float);
+}
+
+.demand-create-modal,
+.welcome-card,
+.alert-card,
+.pdf-modal,
+.tag-link-notebook,
+.menu-modal.sidemenu {
+  box-shadow: var(--shadow-rough-lg), var(--shadow-modal);
+}
+
+.tag-link-notebook {
+  box-shadow: var(--shadow-rough-lg), var(--shadow-float-lg);
+}
+
+/* ── Pastel hand-drawn tags & choice chips ── */
+
+.hand-tag {
+  border-width: var(--rough-ink-width);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-rough-color);
+}
+
+.hand-tag--client {
+  border-radius: var(--radius-sketch-sm);
+}
+
+.hand-tag:hover {
+  box-shadow: 3px 4px 0 color-mix(in srgb, currentColor 38%, transparent), var(--shadow-md);
+}
+
+.hand-tag--live {
+  box-shadow: 0 0 0 2px rgba(var(--white-rgb), 0.65), var(--shadow-rough-color);
+}
+
+.choice-tag {
+  border-width: var(--rough-ink-width);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-rough-color);
+}
+
+.day-off-tag {
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-rough-color);
+}
+
+/* ── Hand-drawn buttons, pills and inputs ── */
+
+.button {
+  border-width: var(--rough-ink-width);
+  border-radius: var(--radius-sketch-sm);
+  box-shadow: var(--shadow-rough);
+  transition: transform var(--dur-fast) var(--ease-standard), filter var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(0.96);
+  transform: translateY(-1px) rotate(var(--rough-tilt));
+}
+
+.button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.button--primary {
+  background: var(--pi-ink, var(--bic-blue));
+  border-color: var(--pi-ink, var(--bic-blue));
+  color: var(--ex-white);
+}
+
+.button--secondary {
+  border-color: currentColor;
+  background: rgba(var(--white-rgb), 0.55);
+}
+
+.button--danger {
+  border-color: color-mix(in srgb, var(--accent-danger) 55%, transparent);
+}
+
+.postit__btn,
+.alert-card__btn,
+.pdf-modal__add button,
+.pdf-modal__actions button,
+.pdf-modal__choices button,
+.pdf-modal__year button,
+.pdf-modal__grid button,
+.pdf-modal__months button,
+.sheet-modal__tool,
+.sheet-modal__add-tag,
+.sheet-modal__clear,
+.demand-create-modal__action,
+.tag-picker__kind-btn,
+.tag-picker__new-client-btn,
+.sidemenu__month-chip,
+.sidemenu__today-btn,
+.sidemenu__mood-btn,
+.sidemenu__backup-btn {
+  border-radius: var(--radius-sketch-sm);
+  border-width: var(--rough-ink-width);
+}
+
+.sheet-modal__tool,
+.demand-create-modal__action,
+.tag-picker__kind-btn,
+.tag-picker__new-client-btn,
+.sidemenu__month-chip,
+.sidemenu__today-btn,
+.sidemenu__mood-btn,
+.sidemenu__backup-btn,
+.pdf-modal__months button,
+.pdf-modal__add button,
+.pdf-modal__actions button,
+.pdf-modal__choices button,
+.pdf-modal__year button,
+.pdf-modal__grid button {
+  box-shadow: var(--shadow-rough);
+}
+
+.pdf-modal__actions button:last-child,
+.pdf-modal__choices button:first-child,
+.alert-card__btn--primary,
+.postit__btn--primary {
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--ex-violet-400) 60%, transparent);
+}
+
+:is(
+  .pdf-modal__add input,
+  .tag-picker__client-select,
+  .tag-picker__new-client-input,
+  .postit__client-input,
+  .postit__time-input,
+  .postit__date-select input,
+  .postit__status-select select,
+  .sidemenu__search-input,
+  .sidemenu__link-date input,
+  .description-modal button
+) {
+  border-radius: var(--radius-sketch-sm);
+  border-width: var(--rough-ink-width);
+}
+
+.status-picker__option {
+  border-width: var(--rough-ink-width);
+  border-radius: var(--radius-sketch-sm);
+}
+
+.status-picker__option:has(input:checked) {
+  box-shadow: var(--shadow-rough);
+}
+
+/* ── Unified icon controls (close, prev/next) ──
+   Every modal's X / chevron button shares one hit area, sketchy chip and
+   hand-drawn hover so they never look like bare browser buttons. */
+
+:is(
+  .sheet-modal__nav-btn,
+  .sheet-modal__close,
+  .postit__close,
+  .description-modal__header button,
+  .demand-create-modal__close,
+  .welcome-card__close,
+  .menu-modal__close,
+  .tag-link-notebook__close,
+  .tag-link-notebook__month button,
+  .pdf-modal__close,
+  .tag-picker__close
+) {
+  width: var(--control-icon-size);
+  height: var(--control-icon-size);
+  min-width: var(--control-icon-size);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: var(--radius-sketch-sm);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  opacity: 0.78;
+  box-shadow: 1.5px 1.5px 0 color-mix(in srgb, currentColor 18%, transparent);
+  font-family: var(--font-hand);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), filter var(--dur-fast) var(--ease-standard);
+}
+
+:is(
+  .sheet-modal__nav-btn,
+  .sheet-modal__close,
+  .postit__close,
+  .description-modal__header button,
+  .demand-create-modal__close,
+  .welcome-card__close,
+  .menu-modal__close,
+  .tag-link-notebook__close,
+  .tag-link-notebook__month button,
+  .pdf-modal__close,
+  .tag-picker__close
+):hover,
+:is(
+  .sheet-modal__nav-btn,
+  .sheet-modal__close,
+  .postit__close,
+  .description-modal__header button,
+  .demand-create-modal__close,
+  .welcome-card__close,
+  .menu-modal__close,
+  .tag-link-notebook__close,
+  .tag-link-notebook__month button,
+  .pdf-modal__close,
+  .tag-picker__close
+):focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  color: inherit;
+  box-shadow: 2px 2px 0 color-mix(in srgb, currentColor 32%, transparent);
+  transform: translateY(-1px) rotate(var(--rough-tilt));
+  filter: none;
+}
+
+:is(
+  .sheet-modal__nav-btn,
+  .sheet-modal__close,
+  .postit__close,
+  .description-modal__header button,
+  .demand-create-modal__close,
+  .welcome-card__close,
+  .menu-modal__close,
+  .tag-link-notebook__close,
+  .tag-link-notebook__month button,
+  .pdf-modal__close,
+  .tag-picker__close
+):active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+:is(
+  .sheet-modal__nav-btn,
+  .sheet-modal__close,
+  .postit__close,
+  .description-modal__header button,
+  .demand-create-modal__close,
+  .welcome-card__close,
+  .menu-modal__close,
+  .tag-link-notebook__close,
+  .tag-link-notebook__month button,
+  .pdf-modal__close,
+  .tag-picker__close
+):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.pdf-modal__close {
+  color: var(--bic-blue);
+}
+
+.tag-picker__close {
+  color: var(--ink-warm-muted);
+}
+
+/* ── Quiet text actions with the same hand-drawn risca as headings ── */
+
+:is(
+  .button--ghost,
+  .description-modal__footer button,
+  .tutorial-guide button,
+  .tutorial-skip
+) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sketch-sm);
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-family: var(--font-hand);
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+}
+
+:is(
+  .button--ghost,
+  .description-modal__footer button,
+  .tutorial-guide button,
+  .tutorial-skip
+)::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 2.5px;
+  border-radius: 60% 40% 55% 45% / 100% 100% 100% 100%;
+  background: linear-gradient(
+    90deg,
+    var(--rough-underline-tint),
+    color-mix(in srgb, var(--rough-underline-tint) 35%, transparent)
+  );
+  transform: rotate(var(--rough-tilt));
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+:is(
+  .button--ghost,
+  .description-modal__footer button,
+  .tutorial-guide button,
+  .tutorial-skip
+):hover:not(:disabled),
+:is(
+  .button--ghost,
+  .description-modal__footer button,
+  .tutorial-guide button,
+  .tutorial-skip
+):focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  filter: none;
+  transform: translateY(-1px) rotate(var(--rough-tilt));
+}
+
+:is(
+  .button--ghost,
+  .description-modal__footer button,
+  .tutorial-guide button,
+  .tutorial-skip
+):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+:is(
+  .button--ghost,
+  .description-modal__footer button,
+  .tutorial-guide button,
+  .tutorial-skip
+):active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
+
+/* Small inline text actions in the post-it inherit the handwritten voice. */
+
+.postit__description-label span {
+  position: relative;
+  display: inline-block;
+  padding: 0 2px;
+  font-family: var(--font-hand);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.postit__description-label span::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 60% 40% 55% 45% / 100% 100% 100% 100%;
+  background: var(--rough-underline-tint);
+  transform: rotate(var(--rough-tilt));
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.postit__nested-change,
+.postit__add-client,
+.postit__description-preview {
+  font-family: var(--font-hand);
+}
+
+.postit__nested-change,
+.postit__add-client {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.postit__description-preview {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* "trocar" behaves like the quiet hand-drawn text actions; the X beside it
+   uses the same chip language as the modal close buttons, one size smaller. */
+.postit__nested-change {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sketch-sm);
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.postit__nested-change::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 60% 40% 55% 45% / 100% 100% 100% 100%;
+  background: var(--rough-underline-tint);
+  transform: rotate(var(--rough-tilt));
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.postit__nested-change:hover,
+.postit__nested-change:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.postit__nested-change:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.postit__nested-change:has(svg) {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: var(--radius-sketch-sm);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: 1px 1px 0 color-mix(in srgb, currentColor 16%, transparent);
+  opacity: 0.75;
+}
+
+.postit__nested-change:has(svg)::after {
+  content: none;
+}
+
+.postit__nested-change:has(svg):hover,
+.postit__nested-change:has(svg):focus-visible {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  opacity: 1;
+}
+
+.postit__nested-change:has(svg):active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.postit__add-client {
+  padding: 3px 8px;
+  border: 1px dashed color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: var(--radius-sketch-sm);
+  background: color-mix(in srgb, var(--ex-white) 45%, transparent);
+  line-height: 1.2;
+}
+
+.postit__add-client:hover,
+.postit__add-client:focus-visible {
+  background: color-mix(in srgb, var(--ex-white) 78%, transparent);
+  opacity: 1;
+}
+
+/* Hours stepper: compact sketch chips with hand-drawn feedback. */
+.hours-stepper button {
+  width: 24px;
+  height: 24px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--radius-sketch-sm);
+  box-shadow: 1px 1px 0 color-mix(in srgb, currentColor 16%, transparent);
+  font-family: var(--font-hand);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.hours-stepper button:hover:not(:disabled),
+.hours-stepper button:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  transform: translateY(-1px);
+}
+
+.hours-stepper button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.hours-stepper button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* Session date jump and day chips keep the same written language. */
+.postit__session-date {
+  position: relative;
+  padding: 2px 5px;
+  border-radius: var(--radius-sketch-sm);
+  font-family: var(--font-hand);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.postit__session-date::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 60% 40% 55% 45% / 100% 100% 100% 100%;
+  background: var(--rough-underline-tint);
+  transform: rotate(var(--rough-tilt));
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.postit__session-date:hover,
+.postit__session-date:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.postit__session-date:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.postit__day-chip {
+  padding: 4px 9px;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: var(--radius-sketch-sm);
+  font-family: var(--font-hand);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* ── Action buttons share the hand font and size rhythm ── */
+
+:is(
+  .sheet-modal__tool,
+  .demand-create-modal__action,
+  .postit__btn,
+  .alert-card__btn,
+  .pdf-modal__add button,
+  .pdf-modal__actions button,
+  .pdf-modal__choices button
+) {
+  font-family: var(--font-hand);
+  font-size: var(--button-font-size);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+:is(
+  .sheet-modal__add-tag,
+  .sheet-modal__clear,
+  .tag-picker__kind-btn,
+  .tag-picker__new-client-btn,
+  .pdf-modal__months button,
+  .pdf-modal__grid button
+) {
+  font-family: var(--font-hand);
+  font-size: var(--button-font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sidemenu__new-demand,
+:is(
+  .sidemenu__today-btn,
+  .sidemenu__tab,
+  .sidemenu__mood-btn,
+  .sidemenu__backup-btn,
+  .sidemenu__link-date button
+) {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sidemenu__new-demand {
+  font-size: var(--button-font-size);
+}
+
+:is(
+  .sidemenu__today-btn,
+  .sidemenu__tab,
+  .sidemenu__mood-btn,
+  .sidemenu__backup-btn,
+  .sidemenu__link-date button
+) {
+  font-size: var(--button-font-size-sm);
+}
+
+.sidemenu__reset {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sketch-sm);
+  background: transparent;
+  color: var(--menu-muted);
+  box-shadow: none;
+  font-family: var(--font-hand);
+  font-size: var(--button-font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  padding: 4px 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.sidemenu__reset::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 60% 40% 55% 45% / 100% 100% 100% 100%;
+  background: linear-gradient(
+    90deg,
+    var(--rough-underline-tint),
+    color-mix(in srgb, var(--rough-underline-tint) 35%, transparent)
+  );
+  transform: rotate(var(--rough-tilt));
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.sidemenu__reset:hover,
+.sidemenu__reset:focus-visible,
+.sidemenu__reset--confirm {
+  color: var(--menu-reset-danger);
+  background: rgba(239, 68, 68, 0.14);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.sidemenu__reset:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Menu list rows inherit the handwritten voice instead of browser Arial. */
+.sidemenu__tag-main,
+.sidemenu__note-card {
+  font-family: var(--font-hand);
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: var(--radius-sketch-sm);
+}
+
+.sidemenu__tag-main:focus-visible,
+.sidemenu__note-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sidemenu__tag-filter {
+  width: 28px;
+  height: 28px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: var(--radius-sketch-sm);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: 1px 1px 0 color-mix(in srgb, currentColor 16%, transparent);
+  font-family: var(--font-hand);
+  font-size: var(--button-font-size-sm);
+  font-weight: 700;
+  opacity: 0.78;
+  transition: opacity var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.sidemenu__tag-filter:hover,
+.sidemenu__tag-filter:focus-visible,
+.sidemenu__tag-filter--on {
+  opacity: 1;
+  background: var(--menu-filter-on-bg);
+  color: var(--menu-filter-on-text);
+  border-color: color-mix(in srgb, currentColor 48%, transparent);
+  box-shadow: 1.5px 1.5px 0 color-mix(in srgb, currentColor 28%, transparent);
+  transform: translateY(-1px) rotate(var(--rough-tilt));
+}
+
+.sidemenu__tag-filter:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sidemenu__search-clear,
+.sidemenu__active-filter button {
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sketch-sm);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+
+.sidemenu__search-clear:hover,
+.sidemenu__search-clear:focus-visible,
+.sidemenu__active-filter button:hover,
+.sidemenu__active-filter button:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.sidemenu__search-clear:focus-visible,
+.sidemenu__active-filter button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.postit__client-submit {
+  border-radius: var(--radius-sketch-sm);
+  font-family: var(--font-hand);
+  box-shadow: 1.5px 1.5px 0 color-mix(in srgb, var(--bic-blue) 25%, transparent);
+}
+
+.pdf-modal__year button {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── Excalidraw accent details ── */
+
+.topmenu__item {
+  border-radius: var(--radius-sketch-sm);
+  transition: background var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.topmenu__item:hover,
+.topmenu__item:focus-visible {
+  text-decoration: none;
+  background: var(--ex-violet-50);
+  box-shadow: var(--shadow-rough);
+  transform: rotate(var(--rough-tilt));
+}
+
+.toast {
+  font-family: var(--font-hand);
+  font-size: var(--text-base);
+  border: 1px solid rgba(var(--white-rgb), 0.18);
+}
+
+.tutorial-guide {
+  text-shadow: 0 1px 0 var(--paper-base);
+}
+
+.tutorial-pointer__message {
+  text-shadow: 0 1px 0 var(--paper-base);
+}
+
+/* Tutorial highlight keeps its own outline shape: never inherit sketchy
+   border radii from the modal container (would round fields/buttons oddly). */

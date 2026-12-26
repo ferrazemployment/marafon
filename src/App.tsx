@@ -27,6 +27,7 @@ import { PostItModal } from './components/PostItModal';
 import { DayNoteModal } from './components/DayNoteModal';
 import { SideMenu } from './components/SideMenu';
 import { Button } from './components/Button';
+import { ROUGH } from './styles/tokens';
 
 interface ActiveModal {
   tagId: string;
@@ -669,6 +670,14 @@ export const App: React.FC = () => {
 
   return (
     <div className={`app-shell theme--${state.deskMood}`}>
+      <svg className="svg-defs" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id={ROUGH.svgFilterId} x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018 0.035" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale={ROUGH.svgFilterScale} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
       <main className="page-area">
         <NotebookSheet
           monthKey={monthKey}

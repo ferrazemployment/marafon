@@ -1,13 +1,27 @@
+import { CANVAS_COLORS, ROUGH } from '../styles/tokens';
+
 type Pen = CanvasRenderingContext2D;
 type Point = [number, number];
 const { sin, cos, PI } = Math;
-const ink = '#173e85';
-const gold = '#d89010';
+const ink = CANVAS_COLORS.ink;
+const gold = CANVAS_COLORS.goldDeep;
 
 export function stroke(c: Pen, color: string, width: number, ...points: Point[]) {
-  c.beginPath();
-  c.moveTo(...points[0]);
-  for (const p of points.slice(1)) c.lineTo(...p);
+  const trace = () => {
+    c.beginPath();
+    c.moveTo(...points[0]);
+    for (const p of points.slice(1)) c.lineTo(...p);
+  };
+  // Excalidraw-style double pass: a lighter offset sketch line under the ink line.
+  c.save();
+  c.globalAlpha *= ROUGH.doubleStrokeAlpha;
+  c.lineWidth = Math.max(0.6, width * 0.75);
+  c.strokeStyle = color;
+  c.translate(ROUGH.doubleStrokeOffset, -ROUGH.doubleStrokeOffset * 0.55);
+  trace();
+  c.stroke();
+  c.restore();
+  trace();
   c.strokeStyle = color;
   c.lineWidth = width;
   c.stroke();
@@ -29,19 +43,19 @@ function trophy(c: Pen, [x,y]: Point, tilt: number) {
   c.save();
   c.translate(x,y);
   c.rotate(tilt);
-  stroke(c, '#9b5d09', 1.3, [-2,1],[2,1],[0,1],[0,-2]);
+  stroke(c, CANVAS_COLORS.trophyOutline, 1.3, [-2,1],[2,1],[0,1],[0,-2]);
   for (const s of [-1,1]) stroke(c, gold, 1, [s*2,-6],[s*4,-6],[s*3.7,-4],[s,-3]);
   c.beginPath();
   c.moveTo(-2.7,-7);
   c.lineTo(2.7,-7);
   c.quadraticCurveTo(2,2,-2.7,-5);
   c.closePath();
-  c.fillStyle = '#ffc43e';
+  c.fillStyle = CANVAS_COLORS.trophyFill;
   c.fill();
-  c.strokeStyle = '#ad6a05';
+  c.strokeStyle = CANVAS_COLORS.trophyStroke;
   c.lineWidth = .85;
   c.stroke();
-  stroke(c, '#fff6bd', 1, [-1.4,-6],[-1,-4.7]);
+  stroke(c, CANVAS_COLORS.trophyHighlight, 1, [-1.4,-6],[-1,-4.7]);
   c.restore();
 }
 
@@ -70,7 +84,7 @@ export function drawRunner(c: Pen, id: number, pose: Pose) {
 
   for (const side of [-1,1]) {
     const far = side === -1;
-    const color = far ? '#486ba3' : ink;
+    const color = far ? CANVAS_COLORS.inkFar : ink;
     const drive = side * sin(cycle) * stride;
     const fold = Math.max(0, side * cos(cycle)) * stride;
     const kneeAngle = drive * (.57 + sprint * .43) + fold * .55;
@@ -105,13 +119,13 @@ export function drawRunner(c: Pen, id: number, pose: Pose) {
 function drawHead(c: Pen, id: number, head: Point, tilt: number, cycle: number) {
   c.beginPath();
   c.ellipse(...head,3.05,3.23,tilt*.3,0,2*PI);
-  c.fillStyle = '#fcf9f2';
+  c.fillStyle = CANVAS_COLORS.figurePaper;
   c.fill();
   c.strokeStyle = ink;
   c.lineWidth = 1.45;
   c.stroke();
   // A small ink headband identifies each runner through changes of position.
-  const band = ['#20396b','#287b99','#4663bb','#345677','#0e607a'][id];
+  const band = CANVAS_COLORS.bands[id];
   const [x,y] = head;
   stroke(c, band, 1.35, [x-3,y-.55], [x+3,y-1.05]);
   if (id % 2 === 0) stroke(c, band, 1, [x-3,y-.5],[x-5.3,y+.25+sin(cycle)*.7]);
@@ -136,13 +150,13 @@ export function drawChampion(c: Pen, id: number, seconds: number) {
   const shoulder: Point = [-10.2 - .85*sin(phase-.7), 10.5 + dip*.84];
   const cup: Point = [-20.8 - 1.1*cos(phase), 10 + dip*.85 + sin(phase*2)*.9];
   const grip: Point = [0, 7.2 + dip*.82];
-  c.fillStyle = 'rgba(49,67,93,.13)';
+  c.fillStyle = CANVAS_COLORS.shadowSoft;
   c.beginPath();
   c.ellipse(-13,30,9,1,0,0,2*PI);
   c.fill();
   const back: Point = [-17.5,29.2];
   const front: Point = [-10,29.2];
-  limb(c,'#486ba3',hip,bentKnee(hip,back),back,true);
+  limb(c, CANVAS_COLORS.inkFar, hip, bentKnee(hip,back), back, true);
   limb(c,ink,hip,bentKnee(hip,front),front,true);
   c.beginPath();
   c.moveTo(...shoulder);

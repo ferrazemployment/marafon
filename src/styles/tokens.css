@@ -1,0 +1,387 @@
+/* ============================================================================
+   MARAFON DESIGN TOKENS
+   Single source of truth for CSS. Mirrored in src/styles/tokens.ts for
+   TypeScript, canvas, PDF and inline palette usage.
+
+   Visual language: notebook identity (cotton paper, blue Bic rulings and ink)
+   migrated to Excalidraw's hand-drawn system:
+   - open-color / Excalidraw palette (50 / 200 / 400 / 600 / 800 shades)
+   - Virgil hand-drawn font
+   - sketchy rounded radii, ink offset shadows and rough borders
+   ============================================================================ */
+
+:root {
+  /* ── Excalidraw palette (same values as packages/common/src/colors.ts) ── */
+  --ex-black: #1e1e1e;
+  --ex-white: #ffffff;
+
+  --ex-gray-50: #f8f9fa;
+  --ex-gray-200: #e9ecef;
+  --ex-gray-400: #ced4da;
+  --ex-gray-600: #868e96;
+  --ex-gray-800: #343a40;
+
+  --ex-red-50: #fff5f5;
+  --ex-red-200: #ffc9c9;
+  --ex-red-400: #ff8787;
+  --ex-red-600: #fa5252;
+  --ex-red-800: #e03131;
+
+  --ex-pink-50: #fff0f6;
+  --ex-pink-200: #fcc2d7;
+  --ex-pink-400: #f783ac;
+  --ex-pink-600: #e64980;
+  --ex-pink-800: #c2255c;
+
+  --ex-grape-50: #f8f0fc;
+  --ex-grape-200: #eebefa;
+  --ex-grape-400: #da77f2;
+  --ex-grape-600: #be4bdb;
+  --ex-grape-800: #9c36b5;
+
+  --ex-violet-50: #f3f0ff;
+  --ex-violet-200: #d0bfff;
+  --ex-violet-400: #9775fa;
+  --ex-violet-600: #7950f2;
+  --ex-violet-800: #6741d9;
+
+  --ex-blue-50: #e7f5ff;
+  --ex-blue-200: #a5d8ff;
+  --ex-blue-400: #4dabf7;
+  --ex-blue-600: #228be6;
+  --ex-blue-800: #1971c2;
+
+  --ex-cyan-50: #e3fafc;
+  --ex-cyan-200: #99e9f2;
+  --ex-cyan-400: #3bc9db;
+  --ex-cyan-600: #15aabf;
+  --ex-cyan-800: #0c8599;
+
+  --ex-teal-50: #e6fcf5;
+  --ex-teal-200: #96f2d7;
+  --ex-teal-400: #38d9a9;
+  --ex-teal-600: #12b886;
+  --ex-teal-800: #099268;
+
+  --ex-green-50: #ebfbee;
+  --ex-green-200: #b2f2bb;
+  --ex-green-400: #69db7c;
+  --ex-green-600: #40c057;
+  --ex-green-800: #2f9e44;
+
+  --ex-yellow-50: #fff9db;
+  --ex-yellow-200: #ffec99;
+  --ex-yellow-400: #ffd43b;
+  --ex-yellow-600: #fab005;
+  --ex-yellow-800: #f08c00;
+
+  --ex-orange-50: #fff4e6;
+  --ex-orange-200: #ffd8a8;
+  --ex-orange-400: #ffa94d;
+  --ex-orange-600: #fd7e14;
+  --ex-orange-800: #e8590c;
+
+  --ex-bronze-50: #f8f1ee;
+  --ex-bronze-200: #eaddd7;
+  --ex-bronze-400: #d2bab0;
+  --ex-bronze-600: #a18072;
+  --ex-bronze-800: #846358;
+
+  /* ── Notebook identity: cotton paper, rulings and Bic blue ink ── */
+  --paper-base: #fbf8f1;
+  --paper-top: #fdfaf4;
+  --paper-deep: #f6f1e6;
+  --paper-white: #fffdf9;
+  --paper-cream: #fffaf0;
+  --paper-rgb: 251, 248, 241;
+  --black-rgb: 0, 0, 0;
+  --white-rgb: 255, 255, 255;
+
+  --ink: #26221e;
+  --ink-strong: var(--ex-black);
+  --ink-soft: #3e3730;
+  --ink-muted: #7c7265;
+  --ink-rgb: 30, 30, 30;
+  --ink-warm-strong: #1f1b18;
+  --ink-warm: #2c2620;
+  --ink-warm-soft: #3a342e;
+  --ink-warm-muted: #5c5349;
+  --ink-warm-faint: #6b6359;
+  --ink-warm-faintest: #8f8679;
+  --ink-warm-empty: #8c8274;
+  --ink-success: #4f7b58;
+  --brand-ink-soft: rgba(24, 34, 58, 0.62);
+  --brand-ink-faint: rgba(24, 34, 58, 0.44);
+
+  --rule-blue: rgba(74, 128, 184, 0.3);
+  --rule-margin: rgba(212, 86, 106, 0.44);
+  --rule-margin-soft: rgba(212, 86, 106, 0.22);
+  --rule-margin-faint: rgba(212, 86, 106, 0.18);
+  --rule-top: rgba(74, 128, 184, 0.48);
+  --rule-top-soft: rgba(74, 128, 184, 0.25);
+
+  --bic-blue: #153b8f;
+  --bic-blue-rgb: 21, 59, 143;
+  --bic-blue-soft: rgba(21, 59, 143, 0.65);
+
+  --accent-violet: var(--ex-violet-600);
+  --accent-violet-strong: var(--ex-violet-800);
+  --accent-violet-soft: var(--ex-violet-200);
+  --accent-purple: #9b30d9;
+  --accent-danger: #a83630;
+  --accent-danger-deep: #8f2924;
+  --accent-danger-soft: rgba(168, 54, 48, 0.08);
+  --accent-danger-bg: rgba(168, 54, 48, 0.14);
+  --accent-danger-border: rgba(168, 54, 48, 0.25);
+  --accent-warning-ink: #705315;
+  --accent-warning-ring: rgba(178, 138, 57, 0.18);
+  --accent-success: #176b54;
+  --accent-live: #0f9f6e;
+  --accent-live-bright: #10b981;
+  --accent-warning: #8a5d10;
+  --accent-warning-bg: #fbf3d5;
+  --accent-warning-border: #e6d69d;
+  --accent-highlight: rgba(251, 219, 114, 0.34);
+
+  /* ── Semantic surfaces ── */
+  --surface-paper: var(--paper-base);
+  --surface-paper-top: var(--paper-top);
+  --surface-paper-deep: var(--paper-deep);
+  --surface-card: var(--paper-white);
+  --surface-cream: var(--paper-cream);
+  --surface-sheet: linear-gradient(180deg, var(--paper-top) 0%, var(--paper-base) 30%, var(--paper-deep) 100%);
+  --surface-paper-72: rgba(var(--paper-rgb), 0.72);
+  --surface-paper-92: rgba(var(--paper-rgb), 0.92);
+  --surface-frost: rgba(255, 255, 255, 0.65);
+  --surface-frost-strong: rgba(255, 255, 255, 0.72);
+  --surface-frost-soft: rgba(255, 255, 255, 0.45);
+  --surface-frost-muted: rgba(255, 255, 255, 0.25);
+  --surface-scrim: rgba(16, 14, 12, 0.52);
+  --surface-scrim-soft: rgba(14, 12, 10, 0.44);
+  --surface-scrim-strong: rgba(23, 23, 23, 0.5);
+  --surface-scrim-warm: rgba(31, 27, 21, 0.55);
+  --surface-scrim-cool: rgba(25, 28, 32, 0.4);
+  --surface-toast: rgba(24, 21, 18, 0.9);
+  --surface-hover: rgba(var(--ink-rgb), 0.06);
+  --surface-hover-strong: rgba(var(--ink-rgb), 0.12);
+  --surface-weekend: rgba(196, 184, 162, 0.08);
+  --surface-paper-warm: #f7f2e8;
+
+  /* ── Semantic strokes ── */
+  --stroke-ink: var(--ex-black);
+  --stroke-ink-soft: rgba(var(--ink-rgb), 0.18);
+  --stroke-ink-faint: rgba(var(--ink-rgb), 0.08);
+  --stroke-blue: rgba(var(--bic-blue-rgb), 0.24);
+  --stroke-blue-soft: rgba(var(--bic-blue-rgb), 0.14);
+  --stroke-warm: #d9cdbd;
+  --stroke-warm-soft: #e2dac9;
+  --stroke-warm-strong: rgba(155, 140, 118, 0.42);
+  --stroke-warm-mid: rgba(145, 130, 108, 0.34);
+  --stroke-warm-light: rgba(145, 130, 108, 0.2);
+  --stroke-warm-faint: rgba(145, 130, 108, 0.28);
+  --stroke-rough: 1.5px;
+
+  /* ── Typography ── */
+  --font-hand: 'Virgil', 'Kalam', 'Segoe Print', cursive;
+  --font-hand-alt: 'Kalam', 'Virgil', 'Segoe Print', cursive;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-marker: var(--font-hand);
+
+  --text-2xs: 9.5px;
+  --text-xs: 10px;
+  --text-sm: 11px;
+  --text-md: 12px;
+  --text-base: 13px;
+  --text-lg: 15px;
+  --text-xl: 17px;
+  --text-hand-body: 17px;
+  --text-hand-note: 19px;
+  --text-title-sm: 20px;
+  --text-title: 24px;
+  --text-title-lg: 27px;
+  --leading-body: 1.45;
+  --leading-row: 34px;
+  --tracking-wide: 0.08em;
+  --tracking-brand: 0.16em;
+
+  /* ── Layout metrics ── */
+  --line-height-row: 33px;
+  --margin-left-x: 108px;
+  --sidemenu-w: 0px;
+  --topbar-h: 42px;
+  --sheet-pad-x: 22px;
+  --modal-pad-x: 18px;
+  --modal-margin-x: 58px;
+  /* Shared action-button / icon-control sizing so close, save and quiet
+     actions keep one visual rhythm across modals. */
+  --control-icon-size: 30px;
+  --touch-target: 44px;
+  --button-font-size: 14px;
+  --button-font-size-sm: 13px;
+
+  /* ── Radii (sketchy variants mirror Excalidraw rounded rectangles) ── */
+  --radius-2xs: 5px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-sketch: 10px 7px 11px 6px / 7px 10px 6px 11px;
+  --radius-sketch-sm: 7px 5px 8px 4px / 5px 8px 4px 7px;
+  --radius-sketch-lg: 16px 12px 18px 11px / 12px 16px 11px 18px;
+
+  /* ── Shadows ── */
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 2px 5px rgba(93, 77, 54, 0.12);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.16);
+  --shadow-popover: 0 14px 32px rgba(20, 16, 12, 0.24), 0 3px 8px rgba(20, 16, 12, 0.1);
+  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.14);
+  --shadow-sheet-modal: 0 28px 64px rgba(0, 0, 0, 0.38), 0 6px 18px rgba(0, 0, 0, 0.18);
+  --shadow-postit: 0 24px 54px rgba(0, 0, 0, 0.34), 0 6px 16px rgba(0, 0, 0, 0.14);
+  --shadow-toast: 0 10px 26px rgba(0, 0, 0, 0.34);
+  --shadow-sidebar: -12px 0 36px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.27);
+  --shadow-float-md: 0 12px 36px rgba(0, 0, 0, 0.2);
+  --shadow-float-lg: 0 18px 60px rgba(0, 0, 0, 0.3);
+  --shadow-tag-stack: -2px 0 6px rgba(24, 20, 16, 0.14);
+  --shadow-tag-hover: 0 4px 12px rgba(24, 20, 16, 0.18);
+  --shadow-rough: 2px 2px 0 rgba(var(--ink-rgb), 0.16);
+  --shadow-rough-lg: 3px 4px 0 rgba(var(--ink-rgb), 0.18);
+  --shadow-rough-color: 2px 2px 0 color-mix(in srgb, currentColor 32%, transparent);
+
+  /* ── Rough hand-drawn configuration (mirrors tokens.ts ROUGH) ── */
+  --rough-filter: url(#rough-ink);
+  --rough-ink-width: 1.5px;
+  --rough-underline-height: 3px;
+  --rough-underline-color: var(--ex-violet-400);
+  /* Titles get a lighter tint of their own ink so the underline harmonises
+     with each heading colour instead of repeating one fixed purple. */
+  --rough-underline-tint: color-mix(in srgb, currentColor 72%, var(--ex-violet-50));
+  --rough-tilt: -0.6deg;
+  --rough-rotate-a: -1deg;
+  --rough-rotate-b: 0.7deg;
+
+  /* ── Tutorial ── */
+  --tutorial-ink: #a05b10;
+  --tutorial-accent: #ae6b16;
+  --tutorial-glow-soft: 0 0 10px 3px color-mix(in srgb, var(--tutorial-glow) 42%, transparent);
+  --tutorial-glow-strong: 0 0 16px 4px color-mix(in srgb, var(--tutorial-glow) 50%, transparent);
+
+  /* ── Layering ── */
+  --z-grain: 1;
+  --z-sheet-content: 4;
+  --z-picker: 40;
+  --z-deck: 45;
+  --z-mobile-toggle: 85;
+  --z-topmenu: 90;
+  --z-sheet-modal: 110;
+  --z-menu-modal: 110;
+  --z-postit: 140;
+  --z-description: 150;
+  --z-alert: 180;
+  --z-welcome: 200;
+  --z-tag-link: 210;
+  --z-tutorial: 220;
+  --z-pdf: 1000;
+
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: ease;
+  --dur-fast: 0.14s;
+  --dur-base: 0.2s;
+  --dur-slow: 0.35s;
+}
+
+/* ============================================================================
+   SIDE MENU THEME TOKENS (notebook paper by default, graphite in dark mode)
+   ============================================================================ */
+
+.sidemenu {
+  --menu-bg: #f8f3e8;
+  --menu-bg-image:
+    linear-gradient(to right, transparent 12px, rgba(211, 123, 125, 0.35) 12px 13px, transparent 13px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(128, 165, 196, 0.18) 31px 32px);
+  --menu-text: #344766;
+  --menu-ink: #20478a;
+  --menu-strong: #153b8f;
+  --menu-muted: #5d6b7d;
+  --menu-faint: #718094;
+  --menu-line: rgba(118, 150, 179, 0.28);
+  --menu-line-soft: rgba(118, 150, 179, 0.32);
+  --menu-border-left: 1px solid #d0c4ac;
+  --menu-shadow: inset 3px 0 8px rgba(94, 75, 49, 0.06);
+  --menu-control-bg: rgba(255, 253, 247, 0.85);
+  --menu-control-border: #cbd5df;
+  --menu-control-text: #435a7b;
+  --menu-control-hover-bg: #fffdf8;
+  --menu-active-bg: var(--ex-violet-50);
+  --menu-active-border: var(--ex-violet-400);
+  --menu-active-text: var(--ex-violet-800);
+  --menu-tabs-bg: #e8e8e3;
+  --menu-tabs-border: #d9dfdf;
+  --menu-tab-text: #617088;
+  --menu-tab-active-bg: #fffdf7;
+  --menu-input-bg: #fffdf8;
+  --menu-input-border: #c4d3e2;
+  --menu-input-text: #20478a;
+  --menu-input-placeholder: #748296;
+  --menu-filter-bg: rgba(255, 255, 255, 0.5);
+  --menu-filter-on-bg: rgba(255, 255, 255, 0.85);
+  --menu-filter-text: #56677c;
+  --menu-filter-on-text: #20478a;
+  --menu-note-bg: #fffdf7;
+  --menu-note-border: #d5dfe7;
+  --menu-note-accent: #a7bfd9;
+  --menu-note-ink: #20478a;
+  --menu-note-open: #718094;
+  --menu-note-empty: #718094;
+  --menu-reset-danger: #a12e35;
+  --menu-swatch-border: rgba(30, 30, 30, 0.18);
+  --menu-tag-active-ring: rgba(32, 71, 138, 0.16);
+  --menu-tag-shadow: 0 2px 5px rgba(93, 77, 54, 0.12);
+}
+
+.theme--dark .sidemenu {
+  --menu-bg: #292929;
+  --menu-bg-image:
+    linear-gradient(to right, transparent 12px, rgba(210, 210, 210, 0.18) 12px 13px, transparent 13px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(220, 220, 220, 0.07) 31px 32px);
+  --menu-text: #ededed;
+  --menu-ink: #dedede;
+  --menu-strong: #f4f4f4;
+  --menu-muted: #cccccc;
+  --menu-faint: #aaaaaa;
+  --menu-line: #555;
+  --menu-line-soft: rgba(220, 220, 220, 0.16);
+  --menu-border-left: 1px solid #555;
+  --menu-shadow: inset 3px 0 8px rgba(0, 0, 0, 0.25);
+  --menu-control-bg: #424242;
+  --menu-control-border: #777;
+  --menu-control-text: #eeeeee;
+  --menu-control-hover-bg: #525252;
+  --menu-active-bg: #dedede;
+  --menu-active-border: #dedede;
+  --menu-active-text: #292929;
+  --menu-tabs-bg: #222;
+  --menu-tabs-border: #555;
+  --menu-tab-text: #d0d0d0;
+  --menu-tab-active-bg: #e5e5e5;
+  --menu-input-bg: #222;
+  --menu-input-border: #777;
+  --menu-input-text: #f4f4f4;
+  --menu-input-placeholder: #cccccc;
+  --menu-filter-bg: rgba(255, 255, 255, 0.08);
+  --menu-filter-on-bg: rgba(255, 255, 255, 0.16);
+  --menu-filter-text: #cccccc;
+  --menu-filter-on-text: #ffffff;
+  --menu-note-bg: #424242;
+  --menu-note-border: #777;
+  --menu-note-accent: #888888;
+  --menu-note-ink: #eeeeee;
+  --menu-note-open: #eeeeee;
+  --menu-note-empty: #cccccc;
+  --menu-reset-danger: #ffe0d5;
+  --menu-swatch-border: rgba(255, 255, 255, 0.25);
+  --menu-tag-active-ring: rgba(255, 255, 255, 0.22);
+  --menu-tag-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}

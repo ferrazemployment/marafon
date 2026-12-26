@@ -1,0 +1,602 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Keep scrollable areas usable without displaying scrollbar tracks. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+}
+
+body {
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  background: var(--paper-base);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ============================================================================
+   APP SHELL: FULL-PAGE SHEET + EXTERNAL RIGHT-SIDE MENU
+   ============================================================================ */
+
+.app-shell {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.page-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  background: var(--paper-base);
+}
+
+/* ============================================================================
+   FULL-PAGE NOTEBOOK SHEET (FLAT, NO 3D, NO HOLES)
+   ============================================================================ */
+
+.sheet {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--paper-top) 0%, var(--paper-base) 30%, var(--paper-deep) 100%);
+  padding-bottom: 40px;
+}
+
+.sheet--slide-next {
+  animation: sheetSlideNext 0.28s ease-out;
+}
+
+.sheet--slide-prev {
+  animation: sheetSlidePrev 0.28s ease-out;
+}
+
+@keyframes sheetSlideNext {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  38% {
+    opacity: 0.45;
+    transform: translateX(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetSlidePrev {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  38% {
+    opacity: 0.45;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Subtle cotton paper fiber grain overlay */
+.paper-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  right: var(--sidemenu-w);
+  opacity: 0.038;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+/* Vertical pink/crimson double margin rule */
+.sheet__margin-line {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin-left-x);
+  width: 3px;
+  border-left: 1px solid var(--rule-margin);
+  border-right: 1px solid var(--rule-margin-soft);
+  z-index: 2;
+}
+
+/* Top header margin area: bold uppercase Tilibra-style MARAFON + handwritten month links */
+.sheet__top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 26px 8px 0;
+}
+
+.sheet__brand-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+}
+
+/* Iconic bold uppercase Tilibra-inspired notebook mark */
+.brand-mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  user-select: none;
+}
+
+.brand-mark__text {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand-ink-soft);
+}
+
+.brand-mark__bar {
+  margin-top: 3px;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(var(--bic-blue-rgb), 0.42);
+}
+
+/* Handwritten prev / next month links on the top edge */
+.sheet__month-nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-left: 22px;
+}
+
+.month-pen-link {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-hand);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--bic-blue);
+  opacity: 0.78;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 0.4px rgba(var(--bic-blue-rgb), 0.35);
+  transition: opacity 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.month-pen-link:hover {
+  opacity: 1;
+  background: rgba(var(--bic-blue-rgb), 0.06);
+  transform: translateY(-1px);
+}
+
+.month-pen-link--left {
+  transform-origin: left center;
+}
+
+.month-pen-link--right {
+  transform-origin: right center;
+}
+
+/* ============================================================================
+   RULED LINES & BLUE BIC HANDWRITING
+   ============================================================================ */
+
+.ruled-lines {
+  position: relative;
+  z-index: 4;
+  border-top: 1.5px solid var(--rule-top);
+}
+
+.note-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--line-height-row);
+  padding-right: 22px;
+  border-bottom: 1px solid var(--rule-blue);
+  transition:
+    background-color 0.16s ease,
+    opacity 0.2s ease;
+}
+
+.note-line--weekend {
+  background: var(--surface-weekend);
+}
+
+.note-line:hover {
+  background: rgba(var(--bic-blue-rgb), 0.028);
+}
+
+.note-line--focused {
+  background: rgba(var(--bic-blue-rgb), 0.036);
+}
+
+.note-line--tag-match {
+  background: rgba(var(--bic-blue-rgb), 0.06);
+}
+
+.note-line--dimmed {
+  opacity: 0.38;
+}
+
+.note-line--picker-open {
+  z-index: 40;
+}
+
+.note-line--pulsed {
+  animation: linePulse 1.8s ease;
+}
+
+@keyframes linePulse {
+  0%, 100% {
+    background: transparent;
+  }
+  20%, 60% {
+    background: var(--accent-highlight);
+  }
+}
+
+/* Tiny pencil dot in the left edge indicating today */
+.today-dot {
+  position: absolute;
+  left: 11px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(var(--bic-blue-rgb), 0.5);
+  box-shadow: 0 0 0 2.5px rgba(var(--bic-blue-rgb), 0.1);
+  pointer-events: none;
+}
+
+/* Left date column: blank until written or tagged! Ghost preview on hover */
+.note-line__date {
+  flex: 0 0 var(--margin-left-x);
+  padding-left: 22px;
+  padding-right: 11px;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.note-line__date--visible {
+  opacity: 1;
+}
+
+.note-line:hover .note-line__date:not(.note-line__date--visible),
+.note-line--focused .note-line__date:not(.note-line__date--visible) {
+  opacity: 0.28;
+}
+
+.note-line__date-ink {
+  font-family: var(--font-hand);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bic-blue);
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 0.4px rgba(var(--bic-blue-rgb), 0.35);
+  display: inline-block;
+}
+
+.note-line__weekday {
+  font-family: var(--font-hand);
+  font-size: 11.5px;
+  color: var(--bic-blue-soft);
+  text-transform: lowercase;
+}
+
+/* Single-line writing body */
+.note-line__body--off {
+  cursor: pointer;
+}
+
+.note-line__body--off .note-line__preview {
+  min-width: 0;
+  flex: 0 1 28%;
+  padding-left: 8px;
+}
+
+.note-line__body--off .note-line__preview:empty {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.day-off-scene {
+  position: relative;
+  flex: 1 0 min(155px, 55%);
+  height: 100%;
+  pointer-events: none;
+}
+
+.day-off-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.day-off-start {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bic-blue);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.day-off-start:hover,
+.day-off-start:focus-visible {
+  border-color: var(--rule-blue);
+  background: rgba(var(--bic-blue-rgb), 0.08);
+}
+
+.note-line__body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+}
+
+.note-line__body.note-line__body--off {
+  gap: 0;
+  padding-left: 3px;
+}
+
+.note-line__preview {
+  flex: 1 1 auto;
+  min-width: 80px;
+  height: 100%;
+  margin: 0;
+  padding: 2px 0 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-hand);
+  font-size: 17px;
+  line-height: 1;
+  color: var(--bic-blue);
+  letter-spacing: 0.008em;
+  text-shadow: 0 0 0.42px rgba(var(--bic-blue-rgb), 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   HANDWRITTEN COLORED TAGS + LINE ACTION ICONS (ZOOM & ADD TAG)
+   ============================================================================ */
+
+/* Right-side container: stacked tag deck + always-visible pinned actions */
+.note-line__right {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 62%;
+  justify-content: flex-end;
+}
+
+/* Horizontal stacked tag deck that smoothly fans out on hover */
+.tags-deck {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2px 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  z-index: 10;
+}
+
+.tags-deck--stack .hand-tag--deck-item + .hand-tag--deck-item {
+  margin-left: -34px;
+}
+
+.tags-deck--dense .hand-tag--deck-item + .hand-tag--deck-item {
+  margin-left: -68px;
+}
+
+.tags-deck--stack .hand-tag--deck-item {
+  box-shadow: -2px 0 6px var(--shadow-tag-stack);
+}
+
+.tags-deck:hover,
+.tags-deck:focus-within {
+  z-index: 45;
+}
+
+.tags-deck--stack:hover .hand-tag--deck-item + .hand-tag--deck-item,
+.tags-deck--stack:focus-within .hand-tag--deck-item + .hand-tag--deck-item {
+  margin-left: 6px;
+}
+
+.tags-deck--stack:hover .hand-tag--deck-item,
+.tags-deck--stack:focus-within .hand-tag--deck-item {
+  transform: rotate(0deg) translateY(-1px) !important;
+  box-shadow: 0 4px 12px var(--shadow-tag-hover);
+}
+
+.note-line__tags {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 58%;
+  flex-wrap: nowrap;
+}
+
+/* Uniform standard tag pill size */
+.hand-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px 1px;
+  border-radius: 10px 7px 11px 6px / 7px 10px 6px 11px;
+  border: 1.25px solid;
+  font-family: var(--font-hand);
+  font-size: 12.8px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    margin-left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.16s ease;
+  text-shadow: 0 0 0.25px currentColor;
+}
+
+.hand-tag--deck-item {
+  width: 128px;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.hand-tag--deck-item .hand-tag__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-tag:hover {
+  transform: scale(1.04) translateY(-1px) rotate(0deg) !important;
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+}
+
+.hand-tag--client {
+  border-radius: var(--radius-2xs);
+  border-style: dashed;
+  font-weight: 700;
+}
+
+.hand-tag--has-client {
+  padding-left: 3px;
+}
+
+.hand-tag__nested-client {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+  max-width: 58px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  border: 1px dashed;
+  font-family: var(--font-hand);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.hand-tag__nested-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hand-tag__nested-client:hover {
+  transform: scale(1.06);
+  filter: brightness(0.96);
+}
+
+.hand-tag--done .hand-tag__label {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.2px;
+  opacity: 0.72;
+}
+
+.hand-tag--live {
+  box-shadow: 0 0 0 2px rgba(var(--white-rgb), 0.65), 0 1px 4px rgba(var(--black-rgb), 0.12);
+}
+
+.hand-tag__live-dot {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+
+.hand-tag__elapsed {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-left: 1px;
+  letter-spacing: -0.02em;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.72);
+  }
+}
+

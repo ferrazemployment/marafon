@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { DeskMood, NotebookState } from '../types';
 import { getPaletteById } from '../lib/colors';
+import { DESK_MOODS } from '../styles/tokens';
 import {
   formatDurationCompact,
   formatMonthFull,
@@ -32,11 +33,6 @@ interface PaperclipDrawerProps {
   onImport: (file: File) => void;
   onResetAll: () => void;
 }
-
-const MOOD_OPTIONS: Array<{ id: DeskMood; label: string; swatch: string }> = [
-  { id: 'light', label: 'Light', swatch: '#f8f3e8' },
-  { id: 'dark', label: 'Dark', swatch: '#202733' },
-];
 
 export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
   state,
@@ -215,7 +211,7 @@ export const PaperclipDrawer: React.FC<PaperclipDrawerProps> = ({
           <div className="drawer__section">
             <span className="drawer__label">Mesa</span>
             <div className="drawer__moods">
-              {MOOD_OPTIONS.map((opt) => (
+              {DESK_MOODS.map((opt) => (
                 <Button
                   key={opt.id}
                   type="button"

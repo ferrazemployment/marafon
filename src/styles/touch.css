@@ -1,0 +1,419 @@
+/* ============================================================================
+   TOUCH TARGETS (mobile / coarse pointers)
+   Compact controls keep their visual size, but every small action gets at
+   least a 44×44px hit area. Pseudo-elements extend the clickable box without
+   changing layout; controls seated in wrapping rows get extra row-gap so
+   expanded hit areas never overlap a neighbouring action.
+   ============================================================================ */
+
+@media (max-width: 600px), (pointer: coarse) {
+  /* ── Containing blocks for extended hit areas ── */
+
+  :is(
+    .sheet-modal__nav-btn,
+    .sheet-modal__close,
+    .postit__close,
+    .description-modal__header button,
+    .demand-create-modal__close,
+    .welcome-card__close,
+    .menu-modal__close,
+    .tag-link-notebook__close,
+    .tag-link-notebook__month button,
+    .pdf-modal__close,
+    .tag-picker__close,
+    .postit__nested-pill,
+    .postit__add-client,
+    .postit__day-chip,
+    .postit__footer .button,
+    .sheet-modal__footer-right .button,
+    .sheet-modal__clear,
+    .sheet-modal__add-tag,
+    .daily-demand-block__tag,
+    .hours-stepper button,
+    .sidemenu__today-btn,
+    .sidemenu__tab,
+    .sidemenu__tag-filter,
+    .sidemenu__active-filter button,
+    .sidemenu__month-chip,
+    .sidemenu__mood-btn,
+    .sidemenu__backup-btn,
+    .status-picker__option,
+    .pdf-modal__year button,
+    .welcome-card .button
+  ) {
+    position: relative;
+  }
+
+  /* ── Shared 44px hit area (visuals stay untouched) ── */
+
+  :is(
+    .sheet-modal__nav-btn,
+    .sheet-modal__close,
+    .postit__close,
+    .description-modal__header button,
+    .demand-create-modal__close,
+    .welcome-card__close,
+    .menu-modal__close,
+    .tag-link-notebook__close,
+    .tag-link-notebook__month button,
+    .pdf-modal__close,
+    .tag-picker__close,
+    .postit__nested-pill,
+    .postit__nested-change,
+    .postit__add-client,
+    .postit__day-chip,
+    .postit__session-date,
+    .postit__footer .button,
+    .button--ghost,
+    .description-modal__footer button,
+    .tutorial-guide button,
+    .tutorial-skip,
+    .sheet-modal__footer-right .button,
+    .sheet-modal__clear,
+    .sheet-modal__add-tag,
+    .daily-demand-block__tag,
+    .hours-stepper button,
+    .sidemenu__today-btn,
+    .sidemenu__tab,
+    .sidemenu__tag-filter,
+    .sidemenu__search-clear,
+    .sidemenu__active-filter button,
+    .sidemenu__month-chip,
+    .sidemenu__mood-btn,
+    .sidemenu__backup-btn,
+    .sidemenu__reset,
+    .status-picker__option,
+    .pdf-modal__year button,
+    .welcome-card .button
+  )::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-target));
+    height: max(100%, var(--touch-target));
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+  }
+
+  /* ── Top menu ── */
+
+  .topmenu {
+    height: var(--touch-target);
+  }
+
+  .app-shell {
+    padding-top: var(--touch-target);
+  }
+
+  .sheet__margin-line {
+    top: calc(0px - var(--touch-target));
+  }
+
+  .topmenu__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0 4px;
+  }
+
+  .mobile-menu-toggle {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+
+  .mobile-menu-toggle__dot {
+    top: 8px;
+    right: 8px;
+  }
+
+  /* ── Notebook month links ── */
+
+  .month-pen-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 10px 8px;
+  }
+
+  /* ── Day sheet modal ── */
+
+  .sheet-modal__tool {
+    min-height: var(--touch-target);
+    padding: 9px 12px;
+  }
+
+  .sheet-modal__tags {
+    gap: 10px 8px;
+  }
+
+  .sheet-modal__add-tag {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .sheet-modal__footer {
+    row-gap: 18px;
+  }
+
+  .sheet-modal__footer-right {
+    row-gap: 20px;
+  }
+
+  .daily-demand-block__tag {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 38px;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+  }
+
+  .notebook-tutorial-hint {
+    padding-bottom: 10px;
+  }
+
+  /* ── Inline tag picker (kept usable if rendered on touch devices) ── */
+
+  .tag-picker__header {
+    gap: 10px;
+  }
+
+  .tag-picker__input,
+  .tag-picker__kind-btn,
+  .tag-picker__new-client-btn,
+  .tag-picker__client-select,
+  .tag-picker__new-client-input,
+  .tag-picker__item {
+    min-height: var(--touch-target);
+  }
+
+  /* ── Post-it ── */
+
+  .postit__nested-row:has(> .postit__nested-active),
+  .postit__nested-row:has(> .postit__add-client) {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+
+  .postit__nested-active {
+    gap: 12px;
+  }
+
+  .postit__client-pop {
+    top: var(--touch-target);
+  }
+
+  .postit__client-input,
+  .postit__client-submit {
+    min-height: var(--touch-target);
+  }
+
+  .postit__client-submit {
+    width: var(--touch-target);
+    min-width: var(--touch-target);
+  }
+
+  .postit__client-list {
+    max-height: 180px;
+  }
+
+  .postit__client-opt {
+    min-height: var(--touch-target);
+  }
+
+  .postit__client-days {
+    gap: 12px 10px;
+  }
+
+  .postit__day-chip {
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+
+  .postit__date-select input {
+    min-height: var(--touch-target);
+  }
+
+  .postit__sessions {
+    gap: 8px;
+  }
+
+  .postit__session {
+    min-height: 48px;
+    padding: 2px 6px;
+  }
+
+  .hours-stepper {
+    gap: 12px;
+  }
+
+  .hours-stepper input {
+    min-height: var(--touch-target);
+  }
+
+  .status-picker__options {
+    gap: 16px 8px;
+  }
+
+  .postit__footer {
+    row-gap: 16px;
+  }
+
+  /* ── Tag link notebook ── */
+
+  .tag-link-notebook__loose {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 8px 12px;
+  }
+
+  .tag-link-notebook__line {
+    min-height: var(--touch-target);
+  }
+
+  /* ── Demand create modal ── */
+
+  .demand-create-modal input {
+    min-height: var(--touch-target);
+  }
+
+  .demand-create-modal__choices {
+    gap: 8px;
+  }
+
+  .demand-create-modal__choices button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+
+  .demand-create-modal__action {
+    min-height: var(--touch-target);
+    padding: 9px 12px;
+  }
+
+  /* ── PDF modal ── */
+
+  .pdf-modal__add input {
+    min-height: var(--touch-target);
+  }
+
+  .pdf-modal__grid button,
+  .pdf-modal__choices button,
+  .pdf-modal__actions button,
+  .pdf-modal__add button,
+  .pdf-modal__months button {
+    min-height: var(--touch-target);
+  }
+
+  .pdf-modal__grid button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pdf-modal__clients label {
+    min-height: var(--touch-target);
+  }
+
+  /* ── Side menu modal ── */
+
+  .sidemenu__tabs {
+    padding: 3px;
+  }
+
+  .sidemenu__footer {
+    gap: 12px;
+  }
+
+  .sidemenu__search-input {
+    min-height: var(--touch-target);
+    padding-right: 44px;
+  }
+
+  .sidemenu__search-icon,
+  .sidemenu__search-clear {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .sidemenu__active-filter {
+    min-height: var(--touch-target);
+    gap: 12px;
+  }
+
+  .sidemenu__tag-card {
+    gap: 10px;
+  }
+
+  .sidemenu__tag-main {
+    min-height: var(--touch-target);
+  }
+
+  .sidemenu__months,
+  .sidemenu__moods {
+    gap: 10px 8px;
+  }
+
+  .sidemenu__month-chip {
+    min-height: 36px;
+    padding: 7px 11px;
+  }
+
+  .sidemenu__backup {
+    gap: 10px 8px;
+  }
+
+  .sidemenu__mood-btn,
+  .sidemenu__backup-btn {
+    min-height: 36px;
+    padding: 7px 8px;
+  }
+
+  .sidemenu__new-demand,
+  .sidemenu__link-date button {
+    min-height: var(--touch-target);
+  }
+
+  .sidemenu__link-date input {
+    min-height: var(--touch-target);
+  }
+
+  .sidemenu__link-date {
+    gap: 8px;
+  }
+
+  .sidemenu__reset-row {
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+
+  /* ── Welcome card actions ── */
+
+  .welcome-card__actions {
+    row-gap: 16px;
+  }
+
+  /* ── Tutorial/quiet actions ── */
+
+  .sidemenu__footer > .tutorial-note {
+    padding-bottom: 2px;
+  }
+}
+
+@media (max-width: 340px) {
+  .topmenu {
+    justify-content: flex-end;
+  }
+
+  .topmenu__brand {
+    display: none;
+  }
+}

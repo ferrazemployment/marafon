@@ -1,12 +1,13 @@
 import { drawRunner, drawChampion, stroke, type Pose } from './stickFigure';
 import { DANCE_START, FINISH, PREPARE, type DayOffRace } from './dayOffRace';
+import { CANVAS_COLORS } from '../styles/tokens';
 
 const { sin, cos, PI } = Math;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 const pulse = (v: number, center: number, radius: number) => ease(1 - Math.abs(v-center)/radius);
-const gold = '#d59218';
-const navy = '#254b86';
+const gold = CANVAS_COLORS.gold;
+const navy = CANVAS_COLORS.navy;
 
 export function lineup(date: string, round: number, winningLane: boolean) {
   let seed = 2166136261;
@@ -58,17 +59,17 @@ function spark(c: Pen, x: number, y: number, radius: number) {
 function finishLine(c: Pen, x: number, t: number, laneFinish: number) {
   stroke(c,navy,1,[x,4],[x,30]);
   for (let i=0;i<5;i++) for (let j=0;j<3;j++) {
-    c.fillStyle = (i+j)%2 ? '#fffdf7' : navy;
+    c.fillStyle = (i+j)%2 ? CANVAS_COLORS.lanePaper : navy;
     c.fillRect(x+i*2.3,3+j*2.3+sin(i*.75+t*5),2.4,2.5);
   }
   if (t<laneFinish) {
-    stroke(c,'#d54b45',1.5,[x-3,16],[x+3,15]);
+    stroke(c,CANVAS_COLORS.laneRed,1.5,[x-3,16],[x+3,15]);
   } else if (laneFinish === FINISH) {
     const age = t-FINISH;
     if (age < 1.6) for (let i=0;i<22;i++) {
       const vx = (i%6-3)*11;
       const px = x + vx*age, py = 16 - (20 + i%5*10)*age + 64*age*age;
-      stroke(c,[gold,navy,'#e15242'][i%3],1.5,[px,py],[px+cos(i+age*9)*3,py+sin(i+age*9)*3]);
+      stroke(c,CANVAS_COLORS.confetti[i%3],1.5,[px,py],[px+cos(i+age*9)*3,py+sin(i+age*9)*3]);
     }
   }
 }
@@ -94,7 +95,7 @@ export function paintRace(c: Pen, width: number, height: number, phase: DayOffRa
     c.save();
     c.translate(x,y);
     c.scale(direction,1);
-    c.fillStyle = 'rgba(49,67,93,.11)';
+    c.fillStyle = CANVAS_COLORS.shadow;
     c.beginPath();
     c.ellipse(0,30,7,.9,0,0,2*PI);
     c.fill();
@@ -130,9 +131,9 @@ export function paintRace(c: Pen, width: number, height: number, phase: DayOffRa
     const lane = (i%3-1)*1.35*power;
     if (power>.85) {
       const flick = .5+.5*cos(cycle*2);
-      stroke(c,'#809abe',1,[x-12,16+lane],[x-15-5*flick,16+lane]);
-      stroke(c,'#b7c7db',1,[x-10,19+lane],[x-14-3*flick,19+lane]);
-      stroke(c,'#ae9672',1,[x-9,29],[x-10-3*flick,29-2*flick]);
+      stroke(c,CANVAS_COLORS.dustBlue,1,[x-12,16+lane],[x-15-5*flick,16+lane]);
+      stroke(c,CANVAS_COLORS.dustLight,1,[x-10,19+lane],[x-14-3*flick,19+lane]);
+      stroke(c,CANVAS_COLORS.dustWarm,1,[x-9,29],[x-10-3*flick,29-2*flick]);
     }
     draw(i,x,{...resting, cycle, stride:power, sprint:power, crouch:1-power,
       finish:pulse(t,runner.duration,.32)},1,lane);
