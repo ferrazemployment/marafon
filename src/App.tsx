@@ -670,7 +670,7 @@ export const App: React.FC = () => {
   }, [activeTag, state.tags]);
 
   return (
-    <div className={`app-shell theme--${state.deskMood}`}>
+    <div className={`app-shell theme--${state.deskMood} ${view === 'diary' ? 'app-shell--diary' : ''}`}>
       <main className="page-area">
         {view === 'diary' ? <DiarySheet entries={state.diaryEntries} onChange={(entries) => updateState((prev) => ({ ...prev, diaryEntries: entries }))} /> : <NotebookSheet
           monthKey={monthKey}
@@ -701,6 +701,8 @@ export const App: React.FC = () => {
         mobileOpen={mobileMenuOpen}
         onToggleMobile={() => setMobileMenuOpen((v) => !v)}
         onOpenDiary={() => setView('diary')}
+        onOpenNotebook={() => setView('notebook')}
+        diaryOpen={view === 'diary'}
         onJumpMonth={(mk) => { setView('notebook'); setMonthKey(mk); }}
         onJumpToday={() => { setView('notebook'); handleJumpToday(); }}
         onOpenNote={(date) => { setView('notebook'); handleOpenNoteModal(date); }}

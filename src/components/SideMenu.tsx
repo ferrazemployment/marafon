@@ -37,6 +37,8 @@ interface SideMenuProps {
   onToggleMobile: () => void;
   onJumpMonth: (monthKey: string) => void;
   onOpenDiary: () => void;
+  onOpenNotebook: () => void;
+  diaryOpen: boolean;
   onJumpToday: () => void;
   onOpenNote: (dateKey: string) => void;
   onOpenTag: (tagId: string) => void;
@@ -68,6 +70,8 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   onToggleMobile,
   onJumpMonth,
   onOpenDiary,
+  onOpenNotebook,
+  diaryOpen,
   onJumpToday,
   onOpenNote,
   onOpenTag,
@@ -306,7 +310,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
       <nav className="topmenu" aria-label="Menu principal">
         <div className="brand-mark topmenu__brand" aria-label="MARAFON"><span className="brand-mark__text">MARAFON</span><span className="brand-mark__bar" aria-hidden="true" /></div>
         {([['meses', 'Caderno'], ['tags', 'Tags'], ['notes', 'Anotações'], ['arquivo', 'Arquivo']] as const).map(([id, label]) => (
-          <Button key={id} className="topmenu__item" aria-haspopup="dialog" onClick={() => { setPanel(id); if (id === 'tags' || id === 'notes') setTab(id); }}>{label}</Button>
+          <Button key={id} className="topmenu__item" aria-haspopup="dialog" onClick={() => { if (id === 'meses' && diaryOpen) { onOpenNotebook(); setPanel(null); return; } setPanel(id); if (id === 'tags' || id === 'notes') setTab(id); }}>{label}</Button>
         ))}
         <Button className="topmenu__item" onClick={onOpenDiary}>Diário</Button>
         <Button className="topmenu__item" aria-haspopup="dialog" onClick={() => setShowWelcome(true)}>Ajuda</Button>
