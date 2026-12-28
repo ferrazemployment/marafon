@@ -21,7 +21,6 @@ import {
   formatDateShort,
   formatDurationCompact,
   formatMonthShort,
-  formatTimeHHMM,
   getMonthKeyFromDateKey,
   getSessionDurationMs,
 } from "../lib/date";
@@ -314,7 +313,6 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         ))}
         <Button className="topmenu__item" onClick={onOpenDiary}>Diário</Button>
         <Button className="topmenu__item" aria-haspopup="dialog" onClick={() => setShowWelcome(true)}>Ajuda</Button>
-        <span className="topmenu__saved">Salvo {formatTimeHHMM(state.lastSavedAt)}</span>
       </nav>
       {tutorialStep === 'menu' && <div className="welcome-backdrop"><section className="welcome-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-menu-title">
         <h2 id="tutorial-menu-title">O menu do caderno</h2>
@@ -341,9 +339,6 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         <div className="sidemenu__head">
           <div className="sidemenu__title-block">
             <span className="sidemenu__brand"><NotebookTabs size={20} strokeWidth={1.8} /> Meu caderno</span>
-            <span className="sidemenu__saved">
-              {`MARAFON · salvo ${formatTimeHHMM(state.lastSavedAt)}`}
-            </span>
           </div>
           <Button
             type="button"
