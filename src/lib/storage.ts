@@ -11,6 +11,7 @@ export function createEmptyState(deskMood: DeskMood = 'light'): NotebookState {
   return {
     version: 1,
     entries: {},
+    diaryEntries: [],
     tags: {},
     deskMood,
     lastSavedAt: new Date().toISOString(),
@@ -122,6 +123,7 @@ export function createInitialSeedState(): NotebookState {
   return {
     version: 1,
     entries,
+    diaryEntries: [],
     tags,
     deskMood: 'light',
     lastSavedAt: now.toISOString(),
@@ -185,6 +187,7 @@ export function validateNotebookState(input: unknown): NotebookState | null {
   return {
     version: 1,
     entries: obj.entries as Record<string, DayEntry>,
+    diaryEntries: Array.isArray(obj.diaryEntries) ? obj.diaryEntries.filter((entry) => entry && typeof entry.id === 'string' && typeof entry.description === 'string' && Array.isArray(entry.tags)).map((entry) => ({ ...entry, tags: entry.tags.filter((tag: unknown) => tag && typeof tag === 'object' && typeof (tag as Record<string, unknown>).name === 'string').map((tag: Record<string, unknown>) => ({ id: typeof tag.id === 'string' ? tag.id : createId('diarytag'), name: tag.name as string, owner: typeof tag.owner === 'string' ? tag.owner : '', content: typeof tag.content === 'string' ? tag.content : '' })) })) : [],
     tags,
     deskMood,
     lastSavedAt: typeof obj.lastSavedAt === 'string' ? obj.lastSavedAt : new Date().toISOString(),

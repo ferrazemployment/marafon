@@ -55,9 +55,24 @@ export interface DayEntry {
   updatedAt: string;
 }
 
+export interface DiaryTag {
+  id: string;
+  name: string;
+  owner: string;
+  content: string;
+}
+
+export interface DiaryEntry {
+  id: string;
+  description: string;
+  tags: DiaryTag[];
+  createdAt: string;
+}
+
 export interface NotebookState {
   version: 1;
   entries: Record<string, DayEntry>;
+  diaryEntries: DiaryEntry[];
   tags: Record<string, Tag>;
   deskMood: DeskMood;
   lastSavedAt: string;

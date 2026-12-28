@@ -27,6 +27,7 @@ import { PostItModal } from './components/PostItModal';
 import { DayNoteModal } from './components/DayNoteModal';
 import { SideMenu } from './components/SideMenu';
 import { Button } from './components/Button';
+import { DiarySheet } from './components/DiarySheet';
 
 interface ActiveModal {
   tagId: string;
@@ -48,6 +49,7 @@ export const App: React.FC = () => {
       } : tag,
     ])),
   }), [state]);
+  const [view, setView] = useState<'notebook' | 'diary'>('notebook');
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const [pdfMonths, setPdfMonths] = useState<string[]>([]);
   const [pdfCustom, setPdfCustom] = useState(false);
@@ -119,7 +121,7 @@ export const App: React.FC = () => {
   // Keyboard shortcuts for switching months (Alt+ArrowLeft/Right or PageUp/PageDown)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (activeModal || activeNoteDateKey || pdfModalOpen) return;
+      if (view === 'diary' || activeModal || activeNoteDateKey || pdfModalOpen) return;
       if (e.altKey && e.key === 'ArrowLeft') {
         e.preventDefault();
         handleTurnPage('prev');
@@ -136,7 +138,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeModal, activeNoteDateKey, pdfModalOpen, handleTurnPage]);
+  }, [view, activeModal, activeNoteDateKey, pdfModalOpen, handleTurnPage]);
 
   const handleJumpToDate = useCallback((dateKey: string) => {
     const targetMonth = getMonthKeyFromDateKey(dateKey);
@@ -668,9 +670,9 @@ export const App: React.FC = () => {
   }, [activeTag, state.tags]);
 
   return (
-    <div className={`app-shell theme--${state.deskMood}`}>
+    <div className={`app-shell theme--${state.deskMood} ${view === 'diary' ? 'app-shell--diary' : ''}`}>
       <main className="page-area">
-        <NotebookSheet
+        {view === 'diary' ? <DiarySheet entries={state.diaryEntries} onChange={(entries) => updateState((prev) => ({ ...prev, diaryEntries: entries }))} /> : <NotebookSheet
           monthKey={monthKey}
           entries={state.entries}
           tags={visibleState.tags}
@@ -689,7 +691,7 @@ export const App: React.FC = () => {
           onTutorialRaceStarted={() => setTutorialStep('raceWatching')}
           onTutorialRaceFinished={() => setTutorialStep('finish')}
           onTutorialSkipRace={() => setTutorialStep('finish')}
-        />
+        />}
       </main>
 
       <SideMenu
@@ -698,9 +700,12 @@ export const App: React.FC = () => {
         activeFilterTagId={activeFilterTagId}
         mobileOpen={mobileMenuOpen}
         onToggleMobile={() => setMobileMenuOpen((v) => !v)}
-        onJumpMonth={(mk) => setMonthKey(mk)}
-        onJumpToday={handleJumpToday}
-        onOpenNote={handleOpenNoteModal}
+        onOpenDiary={() => setView('diary')}
+        onOpenNotebook={() => setView('notebook')}
+        diaryOpen={view === 'diary'}
+        onJumpMonth={(mk) => { setView('notebook'); setMonthKey(mk); }}
+        onJumpToday={() => { setView('notebook'); handleJumpToday(); }}
+        onOpenNote={(date) => { setView('notebook'); handleOpenNoteModal(date); }}
         onOpenTag={(tagId) => { setActiveModal({ tagId, originDateKey: null }); if (tutorialStep === 'editOpen' && tagId === tutorialTag) setTutorialStep('editDemand'); }}
         onFilterTag={(tagId) => { setActiveFilterTagId(tagId); if (tutorialStep === 'filter' && tagId) setTutorialStep('json'); }}
         onChangeDeskMood={handleChangeDeskMood}
@@ -708,7 +713,7 @@ export const App: React.FC = () => {
         onExportPdf={() => { setPdfMonths([]); setExcludedPdfClients([]); setPdfReview(false); setPdfCustom(false); setPdfYear(Number(monthKey.slice(0, 4))); setPdfModalOpen(true); }}
         onImport={handleImport}
         onResetAll={handleResetAll}
-        onStartTutorial={() => { const today = getTodayDateKey(); setTutorialDate(today); setTutorialClient(null); setTutorialTag(null); setTutorialStep('open'); setActiveFilterTagId(null); handleJumpToDate(today); }}
+        onStartTutorial={() => { setView('notebook'); const today = getTodayDateKey(); setTutorialDate(today); setTutorialClient(null); setTutorialTag(null); setTutorialStep('open'); setActiveFilterTagId(null); handleJumpToDate(today); }}
         tutorialStep={tutorialStep === 'menu' || tutorialStep === 'editOpen' || tutorialStep === 'search' || tutorialStep === 'filter' || tutorialStep === 'json' || tutorialStep === 'pdf' || tutorialStep === 'import' || tutorialStep === 'clean' || tutorialStep === 'race' || tutorialStep === 'raceWatching' ? tutorialStep : null}
         tutorialTag={tutorialTag}
         onTutorialNext={() => {
