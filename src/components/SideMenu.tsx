@@ -36,6 +36,7 @@ interface SideMenuProps {
   mobileOpen: boolean;
   onToggleMobile: () => void;
   onJumpMonth: (monthKey: string) => void;
+  onOpenDiary: () => void;
   onJumpToday: () => void;
   onOpenNote: (dateKey: string) => void;
   onOpenTag: (tagId: string) => void;
@@ -66,6 +67,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
   mobileOpen,
   onToggleMobile,
   onJumpMonth,
+  onOpenDiary,
   onJumpToday,
   onOpenNote,
   onOpenTag,
@@ -306,6 +308,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
         {([['meses', 'Caderno'], ['tags', 'Tags'], ['notes', 'Anotações'], ['arquivo', 'Arquivo']] as const).map(([id, label]) => (
           <Button key={id} className="topmenu__item" aria-haspopup="dialog" onClick={() => { setPanel(id); if (id === 'tags' || id === 'notes') setTab(id); }}>{label}</Button>
         ))}
+        <Button className="topmenu__item" onClick={onOpenDiary}>Diário</Button>
         <Button className="topmenu__item" aria-haspopup="dialog" onClick={() => setShowWelcome(true)}>Ajuda</Button>
         <span className="topmenu__saved">Salvo {formatTimeHHMM(state.lastSavedAt)}</span>
       </nav>
